@@ -833,7 +833,15 @@
   navigator.storage?.persist?.();
   // Offline copy, for the published site. Off on localhost so edits show at once; ?sw turns it on there.
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.search === '?sw')) navigator.serviceWorker.register('sw.js').catch(() => {});
-  load().catch(e => {
+  // Dummy books fill an empty library once, until the real ones come. Removed ones stay removed.
+  async function seed() {
+    await load();
+    if (books.length || localStorage.getItem('samples-shown')) { localStorage.setItem('samples-shown', '1'); return; }
+    await Store.put(SAMPLES.map((b, i) => Store.clean({ ...b, id: 'sample-' + i, sample: true, added: Date.now() - i })));   // fixed ids: two tabs can't add them twice
+    localStorage.setItem('samples-shown', '1');
+    await load();
+  }
+  seed().catch(e => {
     console.error(e);
     $('e-wanted').innerHTML = '<p class="big">This browser isn’t letting the page store anything, so books can’t be saved. Leave private browsing, or open it in another browser.</p>';
     $('wanted').classList.add('is-empty');

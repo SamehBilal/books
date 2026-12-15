@@ -4,6 +4,9 @@ A personal book tracker: what I have, what I want, and what needs replacing. Sea
 
 Open `index.html` in a browser. There is nothing to install.
 
+The first time it opens it is filled with dummy books (`js/samples.js`) so every section shows. Remove them with **More > Remove sample books**
+before adding your own: they count in searches and duplicate warnings. They don't come back.
+
 ## Sections
 The whole page follows **3D Book Shelf** by [Sumit](https://codepen.io/editor/sumit011/pen/01a25663-4d4c-713b-b2fb-edb0513faea3): its paper, type, boxed labels,
 cursor, shelf, unfolding sheet and ink reveal, with Arabic where the original has Japanese. Some sections keep the way their own template moves:
