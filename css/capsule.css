@@ -1,0 +1,134 @@
+/* Every menu, field and button in the shape of the phone menu: a cream capsule with a soft edge and shadow,
+   and a solid ink pill for whatever is chosen. Part of the "menu" switch in More > Try the Midad look.
+   To drop it: delete this file and its lines in index.html and sw.js. */
+.m-menu {
+  --edge: rgba(20,20,20,.16); --fill: #FBFAF7; --lift: 0 3px 10px rgba(24,25,21,.08); --float: 0 12px 30px rgba(24,25,21,.18);
+  --down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23141414' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.500 4.500 3.500 3.500 3.500-3.500'/%3E%3C/svg%3E");
+  --down-w: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.500 4.500 3.500 3.500 3.500-3.500'/%3E%3C/svg%3E");
+}
+
+/* ---------- Buttons ---------- */
+.m-menu .btn { height: 36px; padding: 0 16px; border-color: var(--edge); border-radius: 99px; background: var(--fill); color: var(--ink); box-shadow: var(--lift); }
+.m-menu .btn::after { inset: -4px -3px; }
+.m-menu :is(.btn.solid, .btn.cobalt:not(.shop)) { background: var(--ink); border-color: var(--ink); color: #fff; }
+.m-menu .btn.shop { color: var(--cobalt); }
+.m-menu .btn:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+.m-menu :is(.btn.solid, .btn.cobalt:not(.shop)):hover { background: var(--cobalt); border-color: var(--cobalt); }
+.m-menu .sheet .btn { border-radius: 99px; }
+.m-menu .sheet .btn.small { height: 38px; }
+.m-menu :is(.sheet footer, .pg, .rr-more) .btn { height: 44px; padding: 0 20px; }
+.m-menu .sheet .quick-line .btn { height: 54px; }
+.m-menu button.link { min-height: 36px; padding: 0 14px; border: 1px solid var(--edge); border-radius: 99px; background: var(--fill); font: 600 11.5px/1.2 var(--sans); }
+.m-menu .sheet footer button.link { min-height: 44px; padding-inline: 18px; }
+.m-menu button.link:hover { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+.m-menu button.link.danger:hover { background: var(--stop); border-color: var(--stop); }
+.m-menu :is(.s3-arrow, .sheet .x) { border: 1px solid var(--edge); border-radius: 50%; background: var(--fill); box-shadow: var(--lift); }
+.m-menu :is(.s3-arrow:enabled, .sheet .x):hover { background: var(--ink); color: #fff; }
+.m-menu .sheet .x::before, .m-menu .sheet .x::after { height: 14px; top: 12px; }
+.m-menu .link-row .x { width: 40px; height: 40px; }
+.m-menu .tick { width: 26px; height: 26px; border-color: var(--edge); border-radius: 50%; background: var(--fill); box-shadow: var(--lift); }
+.m-menu .tick:hover { background: var(--ink); }
+
+/* ---------- Choices: the chosen one is the ink pill ---------- */
+.m-menu .chips { width: fit-content; max-width: 100%; gap: 2px; padding: 5px; border: 1px solid var(--edge); border-radius: 25px; background: var(--sheet); box-shadow: var(--lift); }
+.m-menu .chips:empty { display: none; }
+.m-menu :is(.buy-chips, .fix-tabs) { margin-inline: auto; }
+.m-menu .chip { height: 38px; margin: 0; padding: 0 14px; border: 0; border-radius: 99px; color: #5c5f57; }
+.m-menu .chip::after { inset: 0 -1px; }
+.m-menu .chip:hover { background: rgba(20,20,20,.07); color: var(--ink); }
+.m-menu .chip[aria-pressed=true] { background: var(--ink); color: #fff; }
+.m-menu .seg { gap: 6px; }
+.m-menu .seg label { margin: 0; }
+.m-menu :is(.seg span, .tog) { min-height: 38px; padding: 0 15px; border: 1px solid var(--edge); border-radius: 99px; background: var(--fill); box-shadow: var(--lift); }
+.m-menu :is(.seg label:hover span, .tog:hover) { border-color: var(--ink); }
+.m-menu :is(.seg :checked + span, .tog[aria-pressed=true]) { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* On-off boxes become switches */
+.m-menu .sheet .checks label { display: flex; align-items: center; gap: 12px; min-height: 40px; line-height: 1.3; }
+.m-menu .checks input { appearance: none; position: relative; width: 42px; height: 25px; border: 1px solid var(--edge); border-radius: 99px; background: rgba(20,20,20,.12); transition: background-color .22s; }
+.m-menu .checks input::before { content: ""; position: absolute; top: 2px; left: 2px; width: 19px; height: 19px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(20,20,20,.35); transition: transform .22s cubic-bezier(.22,1,.36,1); }
+.m-menu .checks input:checked { background: var(--ink); }
+.m-menu .checks input:checked::before { transform: translateX(17px); }
+
+/* ---------- Fields ---------- */
+.m-menu .find input { height: 44px; padding: 0 18px 0 44px; border-color: var(--edge); border-radius: 99px; box-shadow: var(--lift);
+  background: var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6e65' stroke-width='1.9' stroke-linecap='round'%3E%3Ccircle cx='10.500' cy='10.500' r='6.500'/%3E%3Cpath d='m15.500 15.500 5 5'/%3E%3C/svg%3E") 15px 50% / 20px no-repeat; }
+.m-menu .find input::placeholder { color: #5c5f57; }
+.m-menu .find input:dir(rtl) { padding: 0 44px 0 18px; background-position: calc(100% - 15px) 50%; }
+.m-menu .sheet :is(input:not([type=checkbox], [type=radio], [type=file]), select) { min-height: 46px; padding-inline: 18px; border-color: var(--edge); border-radius: 99px; background-color: var(--fill); }
+.m-menu .sheet textarea { padding: 12px 18px; border-color: var(--edge); border-radius: 22px; background: var(--fill); }
+.m-menu .sheet .quick-line input { min-height: 54px; padding-inline: 22px; }
+.m-menu :is(.find, .sheet) :is(input:not([type=checkbox], [type=radio], [type=file]), select, textarea):focus { border-color: var(--ink); outline: 2px solid var(--ink); outline-offset: -1px; }
+
+/* ---------- Pick lists ---------- */
+.m-menu select { appearance: none; height: 38px; padding: 0 34px 0 16px; border: 1px solid var(--edge); border-radius: 99px; color: var(--ink); text-overflow: ellipsis; box-shadow: var(--lift); background: var(--fill) var(--down) right 13px center / 12px no-repeat; }
+.m-menu .sheet select { padding-block: 0; padding-right: 38px; background: var(--fill) var(--down) right 16px center / 12px no-repeat; }
+.m-menu .room-tools select { height: 38px; padding: 0 34px 0 16px; border-color: var(--edge); border-radius: 99px; background: var(--fill) var(--down) right 13px center / 12px no-repeat; }
+.m-menu select.level { height: 36px; font: 600 11.5px/1 var(--sans); letter-spacing: .02em; text-transform: none; }
+.m-menu select.level:is(.now, .must) { color: #fff; background: var(--cobalt) var(--down-w) right 13px center / 12px no-repeat; border-color: transparent; }
+.m-menu select.level.now { background-color: var(--stop); }
+.m-menu select.level.soon { border-color: var(--cobalt); color: var(--cobalt); }
+.m-menu select.level.maybe { border-style: solid; }
+.m-menu .pg select.level { height: 44px; padding: 0 38px 0 20px; background-position: right 17px center; }
+/* The opened list, where the browser lets a page draw it (Chrome and Edge); others show the device's own. */
+@supports (appearance: base-select) {
+  .m-menu select, .m-menu ::picker(select) { appearance: base-select; }
+  .m-menu select { display: inline-flex; align-items: center; white-space: nowrap; overflow: hidden; }
+  .m-menu select::picker-icon { display: none; }
+  .m-menu ::picker(select) { margin-block: 6px; padding: 6px; max-height: min(420px, 70dvh); border: 1px solid var(--edge); border-radius: 22px; background: var(--sheet); color: var(--ink); box-shadow: var(--float); }
+  .m-menu option { min-height: 40px; padding: 0 14px; border-radius: 99px; background: none; color: var(--ink); font: 600 12.5px/1.3 var(--sans); cursor: var(--c-press); }
+  .m-menu option:is(:hover, :focus-visible) { background: rgba(20,20,20,.08); outline: 0; }
+  .m-menu option:checked { background: var(--ink); color: #fff; }
+  .m-menu option::checkmark { display: none; }
+}
+
+/* ---------- Menus and lists that open ---------- */
+.m-menu #menu { width: 296px; max-height: calc(100dvh - 84px); overflow: auto; padding: 7px; border: 1px solid var(--edge); border-radius: 26px; background: var(--sheet); box-shadow: var(--float); }
+.m-menu #menu button { display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 6px 14px; border-radius: 99px; font-size: 12.5px; line-height: 1.35; transition: background-color .18s, color .18s; }
+.m-menu #menu button::before { content: ""; flex: none; width: 20px; height: 20px; background: currentColor; mask: var(--i) center / contain no-repeat; }
+.m-menu #menu button:is(:hover, [aria-pressed=true]) { background: var(--ink); color: #fff; }
+.m-menu #menu p { padding: 10px 14px 8px; }
+#menu button { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11m-4.500-4.500L12 15l4.500-4.500M4 20h16'/%3E%3C/svg%3E"); }
+#menu [data-act=shopping] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h14l1 13H4zM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500'/%3E%3C/svg%3E"); }
+#menu [data-act=bulk] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h9M4 18h7m6.500-4v8m-4-4h8'/%3E%3C/svg%3E"); }
+#menu [data-act=covers] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16v16H4zM4 16l5-5 5 5 2.500-2.500L20 17M15.500 8.500h.01'/%3E%3C/svg%3E"); }
+#menu [data-act=colours] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round'%3E%3Cpath d='M12 3.500c3.500 4 6 7 6 10.500a6 6 0 0 1-12 0c0-3.500 2.500-6.500 6-10.500z'/%3E%3C/svg%3E"); }
+#menu #tryMidad { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M4 7h8m6 0h2M4 17h2m6 0h8'/%3E%3Ccircle cx='15' cy='7' r='2.500'/%3E%3Ccircle cx='9' cy='17' r='2.500'/%3E%3C/svg%3E"); }
+#menu [data-act=backup] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-6h8v6'/%3E%3C/svg%3E"); }
+#menu [data-act=clear-samples] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'/%3E%3C/svg%3E"); }
+.m-menu .answer { border-color: var(--edge); border-radius: 24px; box-shadow: var(--float); }
+.m-menu .verdict { padding-inline: 20px; }
+.m-menu :is(.found, .quick-list) { padding: 5px; border: 1px solid var(--edge); border-radius: 22px; background: var(--fill); }
+.m-menu :is(.found button, .quick-list li) { border-radius: 16px; }
+.m-menu .quick-list li[aria-selected=true] { background: var(--ink); }
+.m-menu .dupe { border-radius: 22px; padding: 12px 18px; }
+.m-menu .look > nav { padding: 5px 7px; border: 1px solid var(--edge); border-radius: 99px; background: var(--sheet); box-shadow: var(--float); }
+.m-menu .turn { border-radius: 50%; }
+.m-menu .turn:enabled:hover { background: var(--ink); color: #fff; }
+
+/* ---------- Section menu on bigger screens ---------- */
+@media (min-width: 768px) {
+  .m-menu { --top: 148px; scroll-padding-top: 148px; }
+  .m-menu .top { grid-template-rows: 84px 64px; }
+  .m-menu .tabs { padding: 5px; gap: 2px; border: 1px solid var(--edge); border-radius: 99px; background: var(--sheet); box-shadow: var(--lift); }
+  .m-menu .tab-ind { top: 5px; height: 40px; border-radius: 99px; background: var(--ink); }
+  .m-menu .tabs a { height: 40px; margin: 0; padding: 0 14px; gap: 7px; border: 0; border-radius: 99px; color: #5c5f57; }
+  .m-menu .tabs a:not([aria-current]):hover { background: rgba(20,20,20,.07); color: var(--ink); }
+  .m-menu .tabs a[aria-current] { color: #fff; }
+}
+@media (min-width: 1200px) {
+  .m-menu .tabs a::before { content: ""; flex: none; width: 18px; height: 18px; background: currentColor; mask: var(--i) center / contain no-repeat; }
+}
+@media (max-width: 767px) {
+  .m-menu .top .btn { height: 40px; }
+  .m-menu .ab-cap .btn { display: inline-flex; min-height: 40px; padding: 7px 15px; border-radius: 22px; letter-spacing: 0; }
+  .m-menu :is(.acts .level, .mg .move) { height: 40px; }
+  .m-menu .room-tools select { font-size: 13px; }
+  .m-menu .buy-chips { margin-top: -18px; }
+}
+@media (max-width: 359px) {
+  .m-menu .sheet footer { gap: 6px; padding-inline: 12px; }
+  .m-menu .sheet footer :is(.btn, button.link) { padding-inline: 13px; }
+}
+.m-menu .look.tall .bb-item > .bb-side:last-child > .pg { padding-bottom: 96px; }
+.m-font .buyat legend { letter-spacing: .02em; text-transform: none; font-size: 11.5px; }

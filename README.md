@@ -33,7 +33,7 @@ shelf, unfolding sheet and ink reveal, with Arabic where the original has Japane
 ## Midad look (on trial)
 Opening logo, fonts, phone menu, popups and animations after [Midad](https://midad-web-240.pages.dev/). **More > Try the Midad look** switches each one on or off.
 The logo is our own مكتبتي drawn in the same blocky style; Midad's logo isn't used. Covers keep their printed lettering.
-It all lives in `css/midad.css` and `js/midad.js`, with its markup in `index.html`.
+It all lives in `css/midad.css` and `js/midad.js`, with its markup in `index.html`. `css/capsule.css` gives every menu, field and button the shape of the phone menu; the "Phone menu" switch covers it too.
 
 ## Covers
 Covers are worn two-ink prints, as in 3D Book Shelf. A book without a picture gets one of that template's twelve artworks with its own title printed on it.
