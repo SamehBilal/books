@@ -58,7 +58,7 @@
     const qs = tokens(query);
     if (!qs.length) return 0;
     const title = STOP.has(qs[0]) ? norm(book.title).split(' ') : tokens(book.title);
-    const other = tokens([book.author, book.series, book.volume, book.publisher, book.topic, book.isbn].filter(Boolean).join(' '));
+    const other = tokens([book.author, book.translator, book.series, book.volume, book.publisher, book.topic, book.isbn].filter(Boolean).join(' '));
     let sum = 0, found = 0, inTitle = false;
     for (const q of qs) {
       const t1 = Math.max(0, ...title.map(t => wordScore(q, t)));

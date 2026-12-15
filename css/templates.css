@@ -207,3 +207,7 @@
   .look-top { height: 64px; }
   .look-top .box { left: 16px; }
 }
+
+.rr-more { justify-content: center; margin-top: 8px; }
+.rr-more .btn { height: 44px; padding: 0 20px; }
+#series { max-width: 190px; }

@@ -7,6 +7,10 @@ Open `index.html` in a browser. There is nothing to install.
 The first time it opens it is filled with dummy books (`js/samples.js`) so every section shows. Remove them with **More > Remove sample books**
 before adding your own: they count in searches and duplicate warnings. They don't come back.
 
+## My own books
+`js/mybooks.js` lists 291 books (ما وراء الطبيعة, فانتازيا, سافاري, رجفة الخوف, روايات عالمية للجيب) that go into "I have" once in every browser that opens the page.
+Deleted ones stay deleted. The list and covers (`assets/covers/`) come from the `ahmed-khaled-tawfik` project; the cover art belongs to its publishers.
+
 ## Sections
 The whole page follows **3D Book Shelf** by [Sumit](https://codepen.io/editor/sumit011/pen/01a25663-4d4c-713b-b2fb-edb0513faea3): its paper, type, boxed labels,
 cursor, shelf, unfolding sheet and ink reveal, with Arabic where the original has Japanese. Some sections keep the way their own template moves:
@@ -28,7 +32,7 @@ It all lives in `css/midad.css` and `js/midad.js`, with its markup in `index.htm
 
 ## Covers
 Covers are worn two-ink prints, as in 3D Book Shelf. A book without a picture gets one of that template's twelve artworks with its own title printed on it.
-A real cover is printed in one ink, chosen from its main colour. **More > Show covers in their own colours** turns that off.
+Real covers show in their own colours, a little worn. Turn off **More > Show covers in their own colours** to print them in one ink instead.
 The artwork is in `assets/print/` (`c-` covers, `s-` spines, `worn` the worn edge), taken from the template with its lettering removed.
 
 ## Adding books

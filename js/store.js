@@ -1,6 +1,6 @@
 // Books live in this browser's IndexedDB. Backups are plain JSON files.
 (function () {
-  const TEXT = ['title', 'author', 'series', 'volume', 'edition', 'publisher', 'year', 'isbn', 'language', 'topic', 'place',
+  const TEXT = ['title', 'author', 'translator', 'series', 'volume', 'edition', 'publisher', 'year', 'isbn', 'language', 'topic', 'place',
     'lentTo', 'wantEdition', 'hall', 'stand', 'shop', 'price', 'notes', 'tint'];
   const PICK = {
     own: ['yes', 'no', 'gone'],
@@ -9,7 +9,7 @@
     format: ['', 'Hardcover', 'Paperback', 'E-book', 'Audiobook'],
   };
   const BOOL = ['buy', 'top', 'original', 'newEdition', 'fresh', 'letgo', 'sample'];
-  const COVER = /^(data:image\/(webp|jpeg|png);base64,[\w+/=]+|https:\/\/covers\.openlibrary\.org\/[\w./-]+)$/;
+  const COVER = /^(data:image\/(webp|jpeg|png);base64,[\w+/=]+|https:\/\/covers\.openlibrary\.org\/[\w./-]+|assets\/covers\/[\w-]+\.webp)$/;
 
   // A store link: web addresses only, so a backup file can't slip in anything that runs.
   function link(raw) {

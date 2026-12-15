@@ -1,5 +1,5 @@
 // Keeps a copy of the page so it opens offline. Online, the newest files always win.
-const NAME = 'my-library-3';
+const NAME = 'my-library-4';
 const FILES = [
   'index.html',
   'manifest.webmanifest',
@@ -13,6 +13,7 @@ const FILES = [
   'js/lookup.js',
   'js/match.js',
   'js/midad.js',
+  'js/mybooks.js',
   'js/samples.js',
   'js/shelf3d.js',
   'js/store.js',
