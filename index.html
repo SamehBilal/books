@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Maktabty · مكتبتي</title>
 <meta name="theme-color" content="#EDEBE6">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%231F3FB0' d='M1 2h4v12H1z'/%3E%3Cpath fill='%23141414' d='M6 4h3v10H6z'/%3E%3Cpath fill='%23B23A24' d='m10 3 3-.8L16 13l-3 .9z'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23141414' d='M1 2h4v12H1z'/%3E%3Cpath fill='%238A867C' d='M6 4h3v10H6z'/%3E%3Cpath fill='%23B23A24' d='m10 3 3-.8L16 13l-3 .9z'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/maktabty-192.png">
 <link rel="preload" href="assets/fonts/noto-kufi-arabic/noto-kufi-arabic-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/amiri/amiri-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts/newsreader/newsreader.css">
@@ -110,6 +110,22 @@
 
   <section id="go" class="sec" aria-labelledby="h-go"><div class="sec-head"><h2 class="sec-h" id="h-go">To let go</h2><p class="lbl" lang="ar">سأستغني عنها</p></div><div id="b-go"></div></section>
 </main>
+
+<footer class="foot">
+  <div class="foot-books" id="footBooks" aria-hidden="true"></div>
+  <div class="foot-in">
+    <a class="logo" href="#top" aria-label="Maktabty, back to the top"><svg class="logo-mark" viewBox="0 0 32 19" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M0 11h4V7h2v4h2.5V7h2v4H13V7h2v4h7.5V8h-5V1h2v5h5v5H26V6h6v7H2v4h30v2H0zM28 8h2v3h-2zM2.5 4h2v2h-2zM5.5 4h2v2h-2zM11.5 4h2v2h-2zM14.5 4h2v2h-2zM8.5 14h2v2h-2z"/></svg><span class="logo-ar" lang="ar">مكتبتي</span><span class="logo-en">MAKTABTY</span></a>
+    <p class="foot-line">Every book I have, want and read. <span lang="ar" dir="rtl">كل كتاب عندي، أو أريده، أو قرأته.</span></p>
+    <p class="foot-count lbl" id="footCount"></p>
+    <nav class="foot-lists" id="footLists" aria-label="All lists"></nav>
+    <div class="acts foot-acts">
+      <button class="btn solid" data-act="quick">Add books / <span lang="ar" class="ar">أضف كتبًا</span></button>
+      <button class="btn" data-act="shopping">Shopping list / <span lang="ar" class="ar">قائمة الشراء</span></button>
+      <button class="btn" data-act="backup">Save a backup / <span lang="ar" class="ar">نسخة احتياطية</span></button>
+      <a class="btn" href="#top">Back to top / <span lang="ar" class="ar">إلى الأعلى</span> ↑</a>
+    </div>
+  </div>
+</footer>
 
 <dialog id="look" class="look" aria-label="Book"></dialog>
 

@@ -2,7 +2,7 @@
    Arabic stands where the template has Japanese. The books themselves are in templates.css. */
 :root {
   color-scheme: light;
-  --paper: #EDEBE6; --sheet: #F4F2ED; --ink: #141414; --muted: #6D6A63; --cobalt: #1F3FB0;
+  --paper: #EDEBE6; --sheet: #F4F2ED; --ink: #141414; --muted: #6D6A63; --cobalt: #141414; --soft-ink: #3D3B36;
   --line: rgba(20,20,20,.16); --rule: rgba(20,20,20,.9); --stop: #A02A1E; --go: #1C5B43;
   --sans: "Inter Tight", "Noto Sans Arabic", system-ui, sans-serif;
   --serif: "Newsreader", "Markazi Text", Georgia, serif;
@@ -33,7 +33,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .lbl, .btn, .chip, .seg span, .seg legend, .sheet label, .buyat legend, summary, .hint-l { font-family: var(--sans); font-weight: 600; font-size: 10.5px; line-height: 1; letter-spacing: .09em; text-transform: uppercase; }
 .ar, [lang=ar] { letter-spacing: 0; }
 .cob { color: var(--cobalt); }
-.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 25px; padding: 0 11px; border: 1px solid var(--rule); border-radius: 0; background: none; white-space: nowrap; text-decoration: none; transition: background-color .35s var(--ease), color .35s var(--ease), border-color .35s var(--ease); }
+.btn { color: var(--ink); position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 25px; padding: 0 11px; border: 1px solid var(--rule); border-radius: 0; background: none; white-space: nowrap; text-decoration: none; transition: background-color .35s var(--ease), color .35s var(--ease), border-color .35s var(--ease); }
 .btn > span { white-space: pre; }
 .btn::after { content: ""; position: absolute; inset: -8px -3px; }
 .btn:hover, .btn.solid:hover, .btn.cobalt:hover { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
@@ -80,11 +80,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Paper grain over everything */
 .grain { position: fixed; inset: 0; z-index: 40; pointer-events: none; mix-blend-mode: multiply; opacity: .55; }
 .grain, .sheet, .bb-side { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .42 0 0 0 0 .38 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 220px 220px; }
-/* Pointers in the page's ink and blue: an arrow, the same in blue with the logo's dot on anything to press, an open book over covers. */
+/* Pointers in the page's ink: an arrow, the same with the logo's dot on anything to press, an open book over covers. */
 :root {
   --c-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' stroke='%23F4F2EC' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath fill='%23141414' d='M4 3v19.5l5.4-4.6 3.3 7.6 4-1.7-3.3-7.5H21z'/%3E%3C/svg%3E") 4 3, default;
-  --c-press: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' stroke='%23F4F2EC' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath fill='%231F3FB0' d='M4 3v19.5l5.4-4.6 3.3 7.6 4-1.7-3.3-7.5H21z'/%3E%3Cpath fill='%231F3FB0' d='M20.5 20.5h6v6h-6z'/%3E%3C/svg%3E") 4 3, pointer;
-  --c-book: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' stroke='%23F4F2EC' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath fill='%231F3FB0' d='M16 9C13 6 8 5.600 3 6.500V24.500c5-.9 10-.5 13 2.500 3-3 8-3.400 13-2.500V6.500C24 5.600 19 6 16 9z'/%3E%3Cpath fill='none' d='M16 9v18'/%3E%3C/svg%3E") 16 16, pointer;
+  --c-press: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' stroke='%23F4F2EC' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath fill='%23141414' d='M4 3v19.5l5.4-4.6 3.3 7.6 4-1.7-3.3-7.5H21z'/%3E%3Cpath fill='%23141414' d='M20.5 20.5h6v6h-6z'/%3E%3C/svg%3E") 4 3, pointer;
+  --c-book: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' stroke='%23F4F2EC' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath fill='%23141414' d='M16 9C13 6 8 5.600 3 6.500V24.500c5-.9 10-.5 13 2.500 3-3 8-3.400 13-2.500V6.500C24 5.600 19 6 16 9z'/%3E%3Cpath fill='none' d='M16 9v18'/%3E%3C/svg%3E") 16 16, pointer;
 }
 html { cursor: var(--c-arrow); }
 a, button, label, summary, select, .seg span, .pic .btn, .quick-list li { cursor: var(--c-press); }

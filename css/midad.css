@@ -30,7 +30,7 @@ html { --smooth: cubic-bezier(.22,1,.36,1); --slab: cubic-bezier(.76,0,.24,1); -
 @keyframes to-right { to { transform: translateX(105%); } }
 @keyframes to-top { to { transform: translateY(-105%); } }
 @keyframes to-bottom { to { transform: translateY(105%); } }
-.m-load .brand .logo-ar { display: none; }
+.m-load :is(.brand, .foot) .logo-ar { display: none; }
 .m-load .logo-mark { display: block; height: 31px; margin-bottom: 3px; }
 
 /* ---------- Fonts: Noto Kufi Arabic for the page, Amiri for titles. Covers keep their printed lettering ---------- */
@@ -55,7 +55,7 @@ html { --smooth: cubic-bezier(.22,1,.36,1); --slab: cubic-bezier(.76,0,.24,1); -
 .m-pop .sheet .btn { border-radius: 13px; }
 .m-pop .sheet .btn.small { height: 33px; }
 .m-pop .sheet .btn.solid { background: var(--ink); border-color: var(--ink); color: #fff; }
-.m-pop .sheet .btn.solid:hover { background: var(--cobalt); border-color: var(--cobalt); }
+.m-pop .sheet .btn.solid:hover { background: var(--soft-ink); border-color: var(--soft-ink); }
 .m-pop .sheet :is(input:not([type=checkbox], [type=radio], [type=file]), select, textarea, .dupe, .found, .quick-list) { border-radius: 13px; }
 .m-pop .sheet .x { border-radius: 50%; background: rgba(20,20,20,.07); }
 .m-pop .sheet .x:is(.link-row *) { background: none; }
@@ -101,7 +101,7 @@ html { --smooth: cubic-bezier(.22,1,.36,1); --slab: cubic-bezier(.76,0,.24,1); -
   .m-menu .tabs a[aria-current]::after { content: var(--n) / ""; font: 600 11.5px/1.4 var(--sans); letter-spacing: 0; text-transform: none; }
   .m-menu .tabs a:active { transform: scale(.95); }
   .m-menu.m-move .tabs a[aria-current]::before { animation: nav-spring .3s var(--spring); }
-  .m-menu main { padding-bottom: 78px; }
+  .m-menu .foot { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
   .m-menu .s3 { padding-bottom: 88px; }
   .m-menu #toast { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
   .m-menu dialog #toast { bottom: 22px; }

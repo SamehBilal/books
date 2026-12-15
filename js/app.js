@@ -42,9 +42,14 @@
 
   const site = url => new URL(url).hostname.replace(/^www\./, '');
   const links = b => b.links.map(l => `<a class="btn cobalt shop" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><bdi>${esc(l.name || site(l.url))}</bdi> ↗</a>`).join('');
+  // On the cards every action is a round icon, all in one row; its name shows on hover and is read aloud.
+  const tip = en => AR[en] ? `${en} / ${AR[en]}` : en;
+  const ico = (act, b, text, icon, cls = '') => `<button class="ico i-${icon} ${cls}" data-act="${act}" data-id="${b.id}" data-tip="${tip(text)}" aria-label="${text}: ${esc(b.title)}"></button>`;
+  const icoLinks = b => b.links.map(l => `<a class="ico i-shop" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" data-tip="${esc(l.name || site(l.url))} ↗" aria-label="${esc(l.name || site(l.url))}: ${esc(b.title)}"></a>`).join('');
+  const levelLine = b => b.level ? `<p class="ab-lv lbl ${b.level}">${bi(levelName(b))}</p>` : '';
   // Level and store links, wherever a book to buy is shown.
-  const buying = b => `<div class="acts buying"><select class="level ${b.level}" data-level data-id="${b.id}" aria-label="How much you want ${esc(b.title)}">${LEVELS.map(([v, l]) =>
-      `<option value="${v}"${v === b.level ? ' selected' : ''}>${v ? `${l} / ${AR[l]}` : 'Level / الأهمية'}</option>`).join('')}</select>${links(b)}${btn('links', b, b.links.length ? '+' : 'Store link').replace('<button', b.links.length ? '<button aria-label="Add or change store links"' : '<button')}</div>`;
+  const buying = b => `<span class="ico i-flag ${b.level}" data-tip="${b.level ? tip(levelName(b)) : 'Level / الأهمية'}"><select data-level data-id="${b.id}" aria-label="How much you want ${esc(b.title)}">${LEVELS.map(([v, l]) =>
+      `<option value="${v}"${v === b.level ? ' selected' : ''}>${v ? `${l} / ${AR[l]}` : 'Level / الأهمية'}</option>`).join('')}</select></span>${icoLinks(b)}${ico('links', b, 'Store link', 'link')}`;
 
   // Moving a book to another list. Reading is separate from owning, so "To read" leaves the book on its other list too.
   const HOME = { hall: '', stand: '', wantEdition: '' };
@@ -60,6 +65,8 @@
   const there = (k, b) => k === 'library' ? have(b) && !needs(b).length && !b.letgo : k === 'buy' ? is.buy(b) && !b.top : is[k](b);
   const mover = b => `<select class="level move" data-move data-id="${b.id}" aria-label="Move ${esc(b.title)} to another list"><option value="">Move to / ${AR['Move to']}</option>${SECTIONS.filter(([k]) => !there(k, b)).map(([k, l]) =>
       `<option value="${k}">${l} / ${AR[l]}</option>`).join('')}</select>`;
+
+  const icoMover = b => `<span class="ico i-move" data-tip="${tip('Move to')}">${mover(b).replace('class="level move" ', '')}</span>`;
 
   // ---------- Saving ----------
   async function save(changed, message, removed = []) {
@@ -115,6 +122,9 @@
   }));
 
   // ---------- Sections ----------
+  // Writes a part of the page only when it differs, so what hasn't changed doesn't flicker.
+  const drawn = new Map();
+  const put = (id, html) => { if (drawn.get(id) !== html) { drawn.set(id, html); $(id).innerHTML = html; } };
   const empty = (text, act, label) => `<div class="empty"><p>${text}</p>${act ? `<button class="btn cobalt" ${act}>${bi(label)}</button>` : ''}</div>`;
   const shelf = Shelf3D($('wanted'), { onOpen: (id, rect) => byId(id) ? look(id, 0, rect) : openQuick('own'), caption: b => [b.title, b.author, !byId(b.id) ? 'An example. Your books will stand here' : !is.wanted(b) ? status(b) : b.wantEdition ? `${why(b)}: ${b.wantEdition}` : why(b)] });
   let shelfKey = '';
@@ -136,8 +146,8 @@
   // Animated Books (Codrops): a hardcover to buy, a paperback to let go.
   function animated(b, soft) {
     const inside = soft ? (b.notes || 'Give away, sell or donate') : (b.wantEdition || b.notes || 'Any edition');
-    const acts = soft ? btn('gone', b, 'It’s gone', 'solid') + btn('keep', b, 'Keep it')
-      : btn('got', b, 'I bought it', 'solid') + btn('top', b, b.top ? 'Not most wanted' : 'Most wanted');
+    const acts = soft ? ico('gone', b, 'It’s gone', 'out', 'solid') + ico('keep', b, 'Keep it', 'keep')
+      : ico('got', b, 'I bought it', 'check', 'solid') + ico('top', b, b.top ? 'Not most wanted' : 'Most wanted', b.top ? 'starred' : 'star');
     return `<li class="ab ${soft ? 'soft' : 'hard'}" style="--tint:${Cover.tint(b)}">
       <div class="ab-book" data-act="look" data-id="${b.id}" aria-hidden="true">
         <ul class="ab-front"><li>${Cover.html(b)}</li><li></li></ul>
@@ -145,7 +155,7 @@
         <ul class="ab-back"><li></li><li></li></ul>${soft ? '' : '<ul class="ab-spine"><li></li><li></li></ul>'}
       </div>
       <div class="ab-cap"><h3 dir="auto"><button class="plain" data-act="look" data-id="${b.id}">${name(b)}</button></h3>
-        <p class="ab-by lbl" dir="auto">${by(b)}</p><p class="ab-note" dir="auto">${esc(soft ? b.notes : b.wantEdition || b.notes)}</p>${soft ? '' : buying(b)}<div class="acts">${acts}${mover(b)}</div></div></li>`;
+        <p class="ab-by lbl" dir="auto">${by(b)}</p><p class="ab-note" dir="auto">${esc(soft ? b.notes : b.wantEdition || b.notes)}</p>${soft ? '' : levelLine(b)}<div class="acts icos">${acts}${soft ? '' : buying(b)}${icoMover(b)}</div></div></li>`;
   }
   const newest = (a, b) => b.added - a.added;
   function drawBuy() {
@@ -154,13 +164,13 @@
     const full = all.filter(b => buyFilter === 'all' || b.level === buyFilter), list = buyAll || full.length <= 30 ? full : full.slice(0, 24);
     const chips = all.some(b => b.level) ? `<div class="chips buy-chips" role="group" aria-label="Show">${[['all', 'All'], ...LEVELS].map(([k, l]) => [k, l, k === 'all' ? all.length : all.filter(b => b.level === k).length])
       .filter(x => x[2]).map(([k, l, n]) => chip('buytab', k, l, n, k === buyFilter)).join('')}</div>` : '';
-    $('b-buy').innerHTML = list.length ? `<div class="acts buy-acts"><button class="btn cobalt" data-act="shopping">${bi('Shopping list')}</button></div>${chips}<ul class="ab-list">${list.map(b => animated(b)).join('')}</ul>${list.length < full.length ? `<div class="acts rr-more"><button class="btn cobalt" data-act="buyall">${bi('Show all')} <span>(${full.length})</span></button></div>` : ''}`
-      : empty('Books you want to buy go here.', 'data-act="quick" data-as="buy"', 'Add a book to buy');
+    put('b-buy', list.length ? `<div class="acts buy-acts"><button class="btn cobalt" data-act="shopping">${bi('Shopping list')}</button></div>${chips}<ul class="ab-list">${list.map(b => animated(b)).join('')}</ul>${list.length < full.length ? `<div class="acts rr-more"><button class="btn cobalt" data-act="buyall">${bi('Show all')} <span>(${full.length})</span></button></div>` : ''}`
+      : empty('Books you want to buy go here.', 'data-act="quick" data-as="buy"', 'Add a book to buy'));
   }
   function drawGo() {
     const list = books.filter(is.go).sort(newest);
-    $('b-go').innerHTML = list.length ? `<ul class="ab-list">${list.map(b => animated(b, true)).join('')}</ul>`
-      : empty('Nothing to get rid of. Open a book and choose “Get rid of it” to put it here.');
+    put('b-go', list.length ? `<ul class="ab-list">${list.map(b => animated(b, true)).join('')}</ul>`
+      : empty('Nothing to get rid of. Open a book and choose “Get rid of it” to put it here.'));
   }
 
   // Reading Room: every book you have, on wooden boards.
@@ -177,17 +187,18 @@
 
   function perRow() {
     const box = $('b-library'), w = box.clientWidth;
-    const size = w < 520 ? (w - 1) / 3.63 : 150;          // three to a board on a phone
-    box.style.setProperty('--size', size + 'px');
-    return Math.max(2, Math.floor((w - size * .28 + size * .17) / (size * 1.17)));
+    // About 150px a book, three to a board on a phone, then sized so a full board has no space left over.
+    const n = w < 520 ? 3 : Math.max(3, Math.round((w / 150 - .11) / 1.17));
+    box.style.setProperty('--size', Math.max(1, (w - 1) / (n * 1.17 + .11)) + 'px');
+    return n;
   }
   const marks = b => `${b.read === 'done' ? '<i class="done">✓</i>' : ''}${needs(b).length ? '<i class="need">!</i>' : ''}${b.lentTo ? '<i class="lent">Lent</i>' : ''}`;
   function drawLibrary() {
     const mine = books.filter(have), done = mine.filter(b => b.read === 'done').length;
     $('tools').hidden = !mine.length;
     $('count').textContent = mine.length ? `${count(mine.length, 'book', 'books')} / ${done} finished` : '';
-    $('chips').innerHTML = LIB.map(([k, l, f]) => [k, l, mine.filter(f).length]).filter(([k, , n]) => k === 'all' || n || k === libFilter)
-      .map(([k, l, n]) => chip('lib', k, l, n, k === libFilter)).join('');
+    put('chips', LIB.map(([k, l, f]) => [k, l, mine.filter(f).length]).filter(([k, , n]) => k === 'all' || n || k === libFilter)
+      .map(([k, l, n]) => chip('lib', k, l, n, k === libFilter)).join(''));
     // Series worth a place in the list: three books or more.
     const sets = new Map();
     mine.forEach(b => b.series && sets.set(b.series, (sets.get(b.series) || 0) + 1));
@@ -200,21 +211,21 @@
     // A long library starts with a few boards, so the sections below stay within reach.
     const some = Math.ceil(36 / n) * n, list = libAll || full.length <= some + n ? full : full.slice(0, some);
     for (let i = 0; i < list.length; i += n) rows.push(list.slice(i, i + n));
-    $('b-library').innerHTML = !mine.length ? empty('The books you own will line up on these shelves.', 'data-act="quick" data-as="own"', 'Add a book you have')
+    put('b-library', !mine.length ? empty('The books you own will line up on these shelves.', 'data-act="quick" data-as="own"', 'Add a book you have')
       : !list.length ? empty('No books here.')
       : rows.map(r => `<div class="rr-row">${r.map(b => `<button class="rr-book" data-act="look" data-id="${b.id}" style="--tint:${Cover.tint(b)}" aria-label="${esc(b.title)}${b.author ? ', ' + esc(b.author) : ''}. ${esc(status(b))}">
-          <span class="rr-slab"></span>${Cover.html(b)}<span class="rr-marks">${marks(b)}</span></button>`).join('')}</div>`).join('') + (list.length < full.length ? `<div class="acts rr-more"><button class="btn cobalt" data-act="liball">${bi('Show all')} <span>(${full.length})</span></button></div>` : '');
+          <span class="rr-slab"></span>${Cover.html(b)}<span class="rr-marks">${marks(b)}</span></button>`).join('')}</div>`).join('') + (list.length < full.length ? `<div class="acts rr-more"><button class="btn cobalt" data-act="liball">${bi('Show all')} <span>(${full.length})</span></button></div>` : ''));
   }
 
   // Manga Reading List
   function drawRead() {
     const list = books.filter(is.read).sort((a, b) => (b.read === 'reading') - (a.read === 'reading') || newest(a, b));
-    $('b-read').innerHTML = list.length ? `<div class="mg-grid">${list.map(b => `<article class="mg" style="--avg:${Cover.tint(b)}">
+    put('b-read', list.length ? `<div class="mg-grid">${list.map(b => `<article class="mg" style="--avg:${Cover.tint(b)}">
         <div class="mg-pic" data-act="look" data-id="${b.id}" aria-hidden="true">${Cover.html(b)}</div>
         <h3 dir="auto"><button class="plain" data-act="look" data-id="${b.id}">${name(b)}</button></h3>
         <p class="lbl">${b.read === 'reading' ? 'Reading now' : have(b) ? 'On your shelf' : 'Not bought yet'}</p>
-        ${b.read === 'reading' ? btn('finish', b, 'Finished it', 'cobalt') : btn('start', b, 'Start reading')}${mover(b)}</article>`).join('')}</div>`
-      : empty('Your reading list is clear.', 'data-act="quick" data-as="read"', 'Add something to read');
+        <div class="acts icos">${b.read === 'reading' ? ico('finish', b, 'Finished it', 'check', 'solid') : ico('start', b, 'Start reading', 'read', 'solid')}${icoMover(b)}</div></article>`).join('')}</div>`
+      : empty('Your reading list is clear.', 'data-act="quick" data-as="read"', 'Add something to read'));
   }
 
   // Book Shelf (realvjy): the picked book faces you, the rest show their spines.
@@ -222,15 +233,15 @@
   function drawFix() {
     const all = books.filter(is.fix);
     if (!all.some(FIX.find(x => x[0] === fixFilter)[2])) fixFilter = 'all';
-    $('fixTabs').innerHTML = FIX.map(([k, l, f]) => [k, l, all.filter(f).length]).filter(x => x[2]).map(([k, l, n]) => chip('fixtab', k, l, n, k === fixFilter)).join('');
+    put('fixTabs', FIX.map(([k, l, f]) => [k, l, all.filter(f).length]).filter(x => x[2]).map(([k, l, n]) => chip('fixtab', k, l, n, k === fixFilter)).join(''));
     const list = all.filter(FIX.find(x => x[0] === fixFilter)[2]).sort(newest);
     const b = list.find(x => x.id === fixPick) || list[0];
     fixPick = b?.id;
     const x = document.querySelector('.fx-row')?.scrollLeft || 0;
-    $('b-fix').innerHTML = !b ? empty('Photocopies, wrong editions and worn-out books go here until you replace them.')
+    put('b-fix', !b ? empty('Photocopies, wrong editions and worn-out books go here until you replace them.')
       : `<div class="fx-scene"><div class="fx-row">${list.map(i => `<button class="fx-book ${i === b ? 'on' : ''}" data-act="pick" data-id="${i.id}" aria-pressed="${i === b}" aria-label="${esc(i.title)}">
           <span class="fx-spine">${Cover.spine(i)}</span><span class="fx-cover">${Cover.html(i)}</span></button>`).join('')}</div></div>
-        <div class="fx-info" id="fxInfo"></div>`;
+        <div class="fx-info" id="fxInfo"></div>`);
     if (!b) return;
     document.querySelector('.fx-row').scrollLeft = x;
     fixInfo(b);
@@ -238,7 +249,7 @@
   function fixInfo(b) {
     $('fxInfo').innerHTML = `<h3 dir="auto">${name(b)}</h3><p class="fx-by lbl cob" dir="auto">${by(b)}</p>
       <p>You need ${needs(b).join(' and ')}.${b.wantEdition ? ` <bdi>${esc(b.wantEdition)}</bdi>` : ''}</p>${b.notes ? `<p dir="auto">${esc(b.notes)}</p>` : ''}
-      ${buying(b)}<div class="acts">${btn('replaced', b, 'I replaced it', 'solid')}${btn('top', b, b.top ? 'Not most wanted' : 'Most wanted')}${btn('look', b, 'Open')}${mover(b)}</div>`;
+      ${levelLine(b)}<div class="acts icos">${ico('replaced', b, 'I replaced it', 'check', 'solid')}${ico('top', b, b.top ? 'Not most wanted' : 'Most wanted', b.top ? 'starred' : 'star')}${buying(b)}${ico('look', b, 'Open', 'read')}${icoMover(b)}</div>`;
   }
   // Picking only swaps classes, so the books slide instead of being redrawn.
   function pick(b) {
@@ -250,13 +261,24 @@
     fixInfo(b);
   }
 
+  // The foot of the page: a row of your own books, then the way to everything else.
+  function drawFoot() {
+    const mine = books.filter(have), n = { have: mine.length, buy: books.filter(is.buy).length, done: books.filter(b => b.read === 'done').length };
+    const step = Math.max(1, Math.floor(mine.length / 70));
+    put('footBooks', mine.filter((b, i) => i % step === 0).slice(0, 70).map((b, i) => `<i style="--h:${[100, 92, 96, 88, 98, 90][i % 6]}%">${Cover.spine(b)}</i>`).join(''));
+    put('footLists', SECTIONS.map(([k, l]) => `<a class="lbl" href="#${k}">${bi(l)}</a>`).join(''));
+    put('footCount', [[n.have, 'I have', 'عندي'], [n.buy, 'to buy', 'للشراء'], [n.done, 'finished', 'قرأتها']].map(([x, en, ar]) => `<span><b>${x}</b> ${en} / <bdi lang="ar" class="ar">${ar}</bdi></span>`).join(''));
+  }
+
   function render() {
     // Redrawing replaces buttons, so put the keyboard focus back where it was.
     const f = document.activeElement?.closest?.('main [data-act]'), home = f?.closest('section')?.id;
     const sel = f && `[data-act="${f.dataset.act}"]` + (f.dataset.id ? `[data-id="${f.dataset.id}"]` : f.dataset.k ? `[data-k="${f.dataset.k}"]` : '');
-    $('tabs').innerHTML = '<div class="tab-ind" aria-hidden="true"></div>' + SECTIONS.map(([k, l]) => `<a class="lbl" href="#${k}" data-k="${k}">${bi(l)} <i>${books.filter(is[k]).length}</i></a>`).join('');
+    // The main menu is made once; after that only its numbers change.
+    if (!$('tabs').firstChild) $('tabs').innerHTML = '<div class="tab-ind" aria-hidden="true"></div>' + SECTIONS.map(([k, l]) => `<a class="lbl" href="#${k}" data-k="${k}">${bi(l)} <i></i></a>`).join('');
+    SECTIONS.forEach(([k]) => { const i = $('tabs').querySelector(`[data-k=${k}] i`), n = String(books.filter(is[k]).length); if (i.textContent !== n) i.textContent = n; });
     spy();
-    drawWanted(); drawBuy(); drawLibrary(); drawRead(); drawFix(); drawGo();
+    drawWanted(); drawBuy(); drawLibrary(); drawRead(); drawFix(); drawGo(); drawFoot();
     $('clearSamples').hidden = !books.some(b => b.sample);
     if (sel && home) document.querySelector(`#${home} button${sel}`)?.focus({ preventScroll: true });
     if (!$('answer').hidden) answer();
@@ -799,6 +821,12 @@
 
   // ---------- Clicks ----------
   const fromSearch = () => Match.isbn13($('q').value) ? { isbn: $('q').value.trim() } : { title: $('q').value.trim() };
+  // A menu inside a section redraws that section only.
+  function redraw(draw, box, el) {
+    draw();
+    dispatchEvent(new Event('drawn'));
+    $(box).querySelector(`.chip[data-k="${el.dataset.k}"]`)?.focus({ preventScroll: true });
+  }
   const ACT = {
     add: (b, el) => openForm({ ...AS[el.dataset.as || 'own'], ...('q' in el.dataset ? fromSearch() : {}) }, true),
     quick: (b, el) => openQuick(el.dataset.as),
@@ -819,16 +847,16 @@
     keep: b => change(b, { letgo: false }, 'Keeping it'),
     level: (b, el) => change(b, { level: b.level === el.dataset.v ? '' : el.dataset.v }),
     links: b => { openForm(b); $('linksRow').scrollIntoView({ block: 'center' }); ([...$('linkRows').querySelectorAll('.l-url')].find(i => !i.value) || $('linkAdd')).focus(); },
-    buytab: (b, el) => { buyFilter = el.dataset.k; buyAll = false; render(); },
+    buytab: (b, el) => { buyFilter = el.dataset.k; buyAll = false; redraw(drawBuy, 'b-buy', el); },
     buyall: () => { const at = $('b-buy').querySelectorAll('.ab').length; buyAll = true; drawBuy(); dispatchEvent(new Event('drawn')); $('b-buy').querySelectorAll('.ab')[at]?.querySelector('.plain').focus({ preventScroll: true }); },
     top: b => change(b, { top: !b.top }, b.top ? 'Off the most wanted shelf' : 'On the most wanted shelf'),
     start: b => change(b, { read: 'reading' }, 'Marked as reading'),
     finish: b => change(b, { read: 'done' }, 'Marked as finished'),
     tog: (b, el) => change(b, { [el.dataset.k]: !b[el.dataset.k], ...(el.dataset.k === 'buy' && b.buy ? { top: false } : {}) }),
     reading: (b, el) => change(b, { read: b.read === el.dataset.v ? '' : el.dataset.v }),
-    lib: (b, el) => { libFilter = el.dataset.k; libAll = false; render(); },
+    lib: (b, el) => { libFilter = el.dataset.k; libAll = false; redraw(drawLibrary, 'chips', el); },
     liball: () => { const at = $('b-library').querySelectorAll('.rr-book').length; libAll = true; drawLibrary(); dispatchEvent(new Event('drawn')); $('b-library').querySelectorAll('.rr-book')[at]?.focus({ preventScroll: true }); },
-    fixtab: (b, el) => { fixFilter = el.dataset.k; render(); },
+    fixtab: (b, el) => { fixFilter = el.dataset.k; redraw(drawFix, 'fixTabs', el); },
     bulk: () => { $('bulkForm').reset(); $('bulkForm').oninput(); $('bulk').showModal(); },
     samples: () => save(SAMPLES.map((b, i) => ({ ...b, sample: true, added: Date.now() - i })), 'Sample books added. Remove them from More.'),
     'clear-samples': () => save([], 'Sample books removed', books.filter(b => b.sample)),

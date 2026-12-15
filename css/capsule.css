@@ -13,7 +13,7 @@
 .m-menu :is(.btn.solid, .btn.cobalt:not(.shop)) { background: var(--ink); border-color: var(--ink); color: #fff; }
 .m-menu .btn.shop { color: var(--cobalt); }
 .m-menu .btn:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
-.m-menu :is(.btn.solid, .btn.cobalt:not(.shop)):hover { background: var(--cobalt); border-color: var(--cobalt); }
+.m-menu :is(.btn.solid, .btn.cobalt:not(.shop)):hover { background: var(--soft-ink); border-color: var(--soft-ink); }
 .m-menu .sheet .btn { border-radius: 99px; }
 .m-menu .sheet .btn.small { height: 38px; }
 .m-menu :is(.sheet footer, .pg, .rr-more) .btn { height: 44px; padding: 0 20px; }
@@ -28,6 +28,12 @@
 .m-menu .link-row .x { width: 40px; height: 40px; }
 .m-menu .tick { width: 26px; height: 26px; border-color: var(--edge); border-radius: 50%; background: var(--fill); box-shadow: var(--lift); }
 .m-menu .tick:hover { background: var(--ink); }
+
+.m-menu .ico { border-color: var(--edge); border-radius: 50%; background: var(--fill); box-shadow: var(--lift); }
+.m-menu .ico::after { border-radius: 99px; }
+.m-menu .ico select { width: 100%; height: 100%; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; color: transparent; }
+.m-menu .foot-lists { gap: 2px; padding: 5px; border: 1px solid var(--edge); border-radius: 25px; background: var(--sheet); box-shadow: var(--lift); }
+.m-menu .foot-lists a { border: 0; border-radius: 99px; }
 
 /* ---------- Choices: the chosen one is the ink pill ---------- */
 .m-menu .chips { width: fit-content; max-width: 100%; gap: 2px; padding: 5px; border: 1px solid var(--edge); border-radius: 25px; background: var(--sheet); box-shadow: var(--lift); }
