@@ -10,25 +10,31 @@
 <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 <link rel="stylesheet" href="assets/fonts/newsreader/newsreader.css">
 <link rel="stylesheet" href="assets/fonts/inter-tight/inter-tight.css">
+<link rel="stylesheet" href="assets/fonts/instrument-serif/instrument-serif.css">
+<link rel="stylesheet" href="assets/fonts/markazi-text/markazi-text.css">
+<link rel="stylesheet" href="assets/fonts/noto-sans-arabic/noto-sans-arabic.css">
 <link rel="stylesheet" href="assets/vendor/bookblock/bookblock.css">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/templates.css">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#top"><span lang="ar" dir="rtl">مكتبتي</span> Maktabty</a>
+  <a class="brand logo" href="#top"><span class="logo-ar" lang="ar">مكتبتي</span><span class="logo-en">MAKTABTY</span></a>
   <div class="find" id="find" role="search">
-    <input id="q" type="search" autocomplete="off" dir="auto" placeholder="Do I already have it?" aria-label="Search your books by title, author or ISBN" aria-controls="answer">
+    <input id="q" type="search" autocomplete="off" dir="auto" placeholder="Do I have it? / هل عندي؟" aria-label="Search your books by title, author or ISBN" aria-controls="answer">
     <div class="answer" id="answer" aria-live="polite" hidden></div>
   </div>
-  <button class="btn solid" data-act="quick">Add books</button>
-  <button class="btn" id="more" popovertarget="menu" aria-label="More: add a list, back up, restore">More</button>
+  <div class="top-acts">
+    <button class="btn" data-act="quick">Add books<span class="wide-only"> / <span lang="ar" class="ar">أضف كتبًا</span></span></button>
+    <button class="btn" id="more" popovertarget="menu" aria-label="More: add a list, back up, restore">More<span class="wide-only"> / <span lang="ar" class="ar">المزيد</span></span></button>
+  </div>
   <div id="menu" popover>
     <button data-act="shopping">Shopping list</button>
     <button data-act="bulk">Add a list of books</button>
     <button data-act="restore">Import from Goodreads or Book List</button>
     <button data-act="fromBookList" id="fromBookList" hidden></button>
     <button data-act="covers" id="covers">Find missing covers</button>
+    <button data-act="colours" id="colours" aria-pressed="false">Show covers in their own colours</button>
     <button data-act="backup">Save a backup file</button>
     <button data-act="restore">Restore from a backup</button>
     <button data-act="clear-samples" id="clearSamples" hidden>Remove sample books</button>
@@ -39,29 +45,27 @@
 
 <main id="top">
   <section id="wanted" class="sec s3 is-empty" aria-labelledby="h-wanted">
-    <h1 class="sec-h" id="h-wanted">Most wanted</h1>
+    <h1 class="vh" id="h-wanted">Most wanted</h1>
     <div class="s3-body">
       <div class="s3-shelf" tabindex="0" role="group" aria-label="Most wanted books. Use the arrow keys to browse and Enter to open."><div class="s3-stage" aria-hidden="true"></div></div>
       <div class="s3-foot">
         <button class="s3-arrow prev" aria-label="Previous book"><svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true"><path d="M5 1 1 5l4 4M1 5h16" stroke="currentColor" stroke-width="1.2"/></svg></button>
         <div class="s3-cap" aria-live="polite">
-          <div class="s3-line s3-title"></div><div class="s3-line s3-sub"></div><div class="s3-line s3-why"></div>
-          <button class="btn cobalt s3-open">Open</button>
+          <div class="s3-line s3-title"></div><div class="s3-line s3-sub lbl"></div><div class="s3-line s3-why"></div>
+          <button class="btn cobalt s3-open"><svg width="8" height="9" viewBox="0 0 8 9" aria-hidden="true"><path d="m0 .5 8 4-8 4z" fill="currentColor"/></svg><span id="openText">Open / <span lang="ar" class="ar">افتح</span></span></button>
         </div>
         <button class="s3-arrow next" aria-label="Next book"><svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true"><path d="m13 1 4 4-4 4M17 5H1" stroke="currentColor" stroke-width="1.2"/></svg></button>
       </div>
     </div>
     <div class="empty" id="e-wanted"></div>
+    <div class="s3-end lbl"><span id="endCount"></span><a href="#buy">All my lists / <span lang="ar" class="ar">كل القوائم</span> ↓</a></div>
   </section>
 
-  <section id="buy" class="sec" aria-labelledby="h-buy"><h2 class="sec-h" id="h-buy">Want to buy</h2><div id="b-buy"></div></section>
+  <section id="buy" class="sec" aria-labelledby="h-buy"><div class="sec-head"><h2 class="sec-h" id="h-buy">Want to buy</h2><p class="lbl" lang="ar">أريد شراءها</p></div><div id="b-buy"></div></section>
 
   <section id="library" class="sec room" aria-labelledby="h-library">
     <div class="room-in">
-      <div class="room-bar">
-        <h2 class="sec-h" id="h-library">Books I have</h2>
-        <div class="room-count" id="count"></div>
-      </div>
+      <div class="sec-head"><h2 class="sec-h" id="h-library">Books I have</h2><p class="lbl" lang="ar">كتبي</p><p class="room-count lbl" id="count"></p></div>
       <div class="room-tools" id="tools">
         <div class="chips" id="chips" role="group" aria-label="Show"></div>
         <label>Sort by <select id="sort"><option value="added">Newest added</option><option value="title">Title</option><option value="author">Author</option></select></label>
@@ -70,15 +74,15 @@
     </div>
   </section>
 
-  <section id="read" class="sec manga" aria-labelledby="h-read"><h2 class="sec-h" id="h-read">Want to read</h2><div id="b-read"></div></section>
+  <section id="read" class="sec" aria-labelledby="h-read"><div class="sec-head"><h2 class="sec-h" id="h-read">Want to read</h2><p class="lbl" lang="ar">أريد قراءتها</p></div><div id="b-read"></div></section>
 
   <section id="fix" class="sec fix" aria-labelledby="h-fix">
-    <h2 class="sec-h" id="h-fix">Needs a better copy</h2>
+    <div class="sec-head"><h2 class="sec-h" id="h-fix">Needs a better copy</h2><p class="lbl" lang="ar">تحتاج نسخة أفضل</p></div>
     <div class="fix-tabs chips" id="fixTabs" role="group" aria-label="Show"></div>
     <div id="b-fix"></div>
   </section>
 
-  <section id="go" class="sec" aria-labelledby="h-go"><h2 class="sec-h" id="h-go">To let go</h2><div id="b-go"></div></section>
+  <section id="go" class="sec" aria-labelledby="h-go"><div class="sec-head"><h2 class="sec-h" id="h-go">To let go</h2><p class="lbl" lang="ar">سأستغني عنها</p></div><div id="b-go"></div></section>
 </main>
 
 <dialog id="look" class="look" aria-label="Book"></dialog>
@@ -213,6 +217,8 @@
 </dialog>
 
 <input type="file" id="restoreFile" accept=".json,.csv,application/json,text/csv" class="vh" tabindex="-1" aria-hidden="true">
+<div class="grain" aria-hidden="true"></div>
+<div class="cursor" id="cursor" aria-hidden="true"><div class="cursor-ring"></div><div class="cursor-dot"></div><div class="cursor-label">OPEN<br><span lang="ar" class="ar">افتح</span></div></div>
 <div id="toast" popover="manual" role="status"></div>
 
 <script src="assets/vendor/bookblock/modernizr.custom.js"></script>

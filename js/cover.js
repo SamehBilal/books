@@ -1,10 +1,27 @@
-// Covers: the book's own picture, or one of the Reading Room cover designs picked from its title.
+// Covers as worn two-ink prints, like the tapes in "3D Book Shelf" by Sumit. A book without a picture
+// gets one of that template's twelve artworks with its own title printed on it; a real cover is
+// printed in one ink on the same paper (or kept in its own colours, see More).
 (function () {
-  //            l    c    h   accent light
-  const INKS = [[33, .075, 245, 75, 1], [57, .145, 25, 85, 1], [37, .075, 155, 120, 1], [82, .12, 95, 30, 0], [30, .07, 295, 80, 1],
-    [72, .07, 185, 25, 0], [85, .035, 225, 245, 0], [60, .12, 48, 220, 1], [29, .02, 60, 45, 1], [36, .11, 12, 75, 1], [91, .03, 85, 262, 0], [42, .16, 265, 95, 1]];
-  const ART = ['sun', 'stripes', 'rings', 'dots', 'arch', 'split', 'waves', 'grid'];
+  const DARK = '#2b2823', CREAM = '#e0d2b8', BLUE = '#17469e';
+  // base: spine colour. cover: title ink, then the free area as left, top, right, bottom in %. spine: title ink.
+  const ART = {
+    noon: { base: '#d5c5a9', cover: [BLUE, 8, 8.5, 92, 30], spine: BLUE },
+    valley: { base: '#2b2823', cover: [CREAM, 8, 8.5, 68, 38], spine: CREAM },
+    bluehour: { base: '#0d4596', cover: [CREAM, 50, 15, 94, 46], spine: CREAM },
+    river: { base: '#d5c0a6', cover: [DARK, 10, 8.5, 90, 34], spine: DARK, stamp: CREAM },
+    summer: { base: '#2b2823', cover: [CREAM, 10, 8.5, 90, 34], spine: CREAM },
+    green: { base: '#0f5a42', cover: [CREAM, 10, 8.5, 90, 36], spine: CREAM },
+    observer: { base: '#d5c5a9', cover: [DARK, 8, 7.5, 92, 26], spine: DARK, stamp: CREAM },
+    birds: { base: '#d5c0a6', cover: [CREAM, 10, 8.5, 90, 35], spine: DARK },
+    storm: { base: '#d5c5a9', cover: [DARK, 10, 8.5, 90, 31.5], spine: DARK, stamp: CREAM },
+    tide: { base: '#0d4596', cover: [CREAM, 8, 9, 92, 33], spine: CREAM },
+    war: { base: '#2b2823', cover: [CREAM, 10, 8, 90, 28], spine: CREAM },
+    door: { base: '#66201d', cover: [CREAM, 10, 8.5, 90, 29], spine: CREAM },
+  };
+  const NAMES = Object.keys(ART);
+  const INK = { black: '#2b2823', blue: '#0d4596', green: '#0f5a42', red: '#8a2420', cream: '#d5c5a9' };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const arabic = s => /\p{Script=Arabic}/u.test(s);
 
   function hash(s) {
     let h = 2166136261;
@@ -12,33 +29,49 @@
     h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13;
     return h >>> 0;
   }
-  function look(b) {
-    const h = hash(b.title + '|' + b.author);
-    const [l, c, hue, a, light] = INKS[h % INKS.length];
-    return { l, c, hue, a, light, art: ART[(h >>> 8) % ART.length] };
+  // Two artworks leave only a narrow space for the title, so long words don't get those.
+  const WIDE = NAMES.filter(k => k !== 'bluehour' && k !== 'valley');
+  const art = b => { const of = /\S{9}/.test(b.title) ? WIDE : NAMES; return of[hash(b.title + '|' + b.author) % of.length]; };
+  // The ink nearest to the picture's own colour.
+  function ink(b) {
+    if (!b.tint) return 'black';
+    const [r, g, l] = [1, 3, 5].map(i => parseInt(b.tint.slice(i, i + 2), 16)), max = Math.max(r, g, l), d = max - Math.min(r, g, l);
+    if (d < 22 || d / max < .16) return 'black';
+    const hue = (max === r ? (g - l) / d + 6 : max === g ? (l - r) / d + 2 : (r - g) / d + 4) * 60 % 360;
+    return hue > 180 && hue < 290 ? 'blue' : hue >= 75 && hue <= 180 ? 'green' : hue > 32 && hue < 75 ? 'black' : 'red';
   }
-  const isLight = hex => {
-    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-    return r * .299 + g * .587 + b * .114 > 150;
-  };
-  const tint = b => { const k = look(b); return b.cover && b.tint ? b.tint : `oklch(${k.l}% ${k.c} ${k.hue})`; };
-  const paperInk = b => (b.cover && b.tint ? !isLight(b.tint) : look(b).light) ? 'light' : '';
-  const vars = b => { const k = look(b); return `--l:${k.l}%;--c:${k.c};--h:${k.hue};--a:${k.a};--tint:${tint(b)}`; };
+  const pale = b => b.tint && [1, 3, 5].every(i => parseInt(b.tint.slice(i, i + 2), 16) > 165);
+  const tint = b => b.cover ? INK[ink(b)] : ART[art(b)].base;
 
+  // The largest lettering that fits a box of w by h (both in % of the cover's width).
+  function fit(title, w, h) {
+    const ar = arabic(title), char = ar ? .5 : .55, lead = ar ? .95 : .98, words = title.trim().split(/\s+/);
+    for (let fs = ar ? 33 : 25; fs > 5; fs -= .5) {
+      let lines = 1, at = 0, ok = true;
+      for (const word of words) {
+        const len = word.length * char * fs;
+        if (len > w) { ok = false; break; }
+        if (at && at + len + .25 * fs > w) { lines++; at = len; } else at += len + (at ? .25 * fs : 0);
+      }
+      if (ok && lines * lead * fs <= h) return fs;
+    }
+    return 5.5;
+  }
+  const img = b => `<img src="${esc(b.cover)}" alt="" loading="lazy" draggable="false">`;
   function html(b) {
-    if (b.cover) return `<span class="cov has-img" style="${vars(b)}"><img src="${esc(b.cover)}" alt="" loading="lazy" draggable="false"></span>`;
-    const k = look(b), n = b.title.length, word = Math.max(...b.title.split(/\s+/).map(w => w.length));
-    const fs = Math.min(n < 14 ? 15 : n < 28 ? 12.5 : n < 50 ? 10 : 8, 125 / word);
-    return `<span class="cov p-${k.art} ${k.light ? 'light' : ''}" style="${vars(b)};--fs:${fs.toFixed(1)}"><span class="art"></span>` +
-      `<b dir="auto">${esc(b.title)}</b><small dir="auto">${esc(b.author)}</small></span>`;
+    if (b.cover) return `<span class="cov has-img" style="--ink:${INK[ink(b)]}">${img(b)}</span>`;
+    const k = art(b), [color, l, t, r, e] = ART[k].cover, stamp = ART[k].stamp;
+    return `<span class="cov" style="color:${color};background-image:url(assets/print/c-${k}.webp)"><small dir="auto">${esc(b.author)}</small>` +
+      `<b dir="auto"${arabic(b.title) ? ' class="ar"' : ''} style="inset:${t}% ${100 - r}% ${100 - e}% ${l}%;font-size:${fit(b.title, r - l, (e - t) / .6)}cqw"><span>${esc(b.title)}</span></b><i lang="ar"${stamp ? ` style="color:${stamp}"` : ''}>كتاب</i></span>`;
   }
-  const spine = b => {
-    const k = look(b);
-    return `<span class="spn p-${k.art} ${paperInk(b)}" style="${vars(b)};--n:${Math.max(1, b.title.length)}"><span class="spn-art"><span class="art"></span></span>` +
-      `<b><bdi>${esc(b.title)}</bdi></b></span>`;
-  };
+  function spine(b) {
+    const k = b.cover ? (pale(b) ? 'cream' : ink(b)) : art(b), color = b.cover ? (k === 'cream' ? DARK : CREAM) : ART[k].spine, ar = arabic(b.title);
+    const last = b.author.trim().split(/\s+/).pop() || '';
+    return `<span class="spn" style="color:${color};--ink:${INK[ink(b)]};background-image:url(assets/print/s-${k}.webp);--fs:${(ar ? 136 : 98) / Math.max(1, b.title.length)}cqh">` +
+      `${b.cover ? `<span class="spn-pic">${img(b)}</span>` : ''}<b${ar ? ' class="ar"' : ''}><bdi>${esc(b.title)}</bdi></b><small dir="auto">${esc(last)}</small><i lang="ar">كتاب</i></span>`;
+  }
 
-  // Shrink any picture to a small WebP and note its average colour for the spine.
+  // Shrink any picture to a small WebP and note its average colour for the ink.
   async function fromBlob(blob) {
     const img = await createImageBitmap(blob);
     if (img.width < 10) throw new Error('empty image');

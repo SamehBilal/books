@@ -5,7 +5,10 @@ A personal book tracker: what I have, what I want, and what needs replacing. Sea
 Open `index.html` in a browser. There is nothing to install.
 
 ## Sections
-| Section | What goes there | Design from the `templates` repo |
+The whole page follows **3D Book Shelf** by [Sumit](https://codepen.io/editor/sumit011/pen/01a25663-4d4c-713b-b2fb-edb0513faea3): its paper, type, boxed labels,
+cursor, shelf, unfolding sheet and ink reveal, with Arabic where the original has Japanese. Some sections keep the way their own template moves:
+
+| Section | What goes there | Movement from the `templates` repo |
 |---|---|---|
 | Most wanted | The books you want most, new or replacements | 3D Book Shelf (Sumit) |
 | Want to buy | Books you don't have yet | Animated Books, hardcover (Marco Barría, Codrops) |
@@ -14,6 +17,11 @@ Open `index.html` in a browser. There is nothing to install.
 | Needs a better copy | Copies that need the original, another edition, or a new one | Book Shelf (realvjy) |
 | To let go | Books to give away, sell or donate | Animated Books, paperback |
 | Opening a book | Details, status, notes and related books | Book Preview with BookBlock (Codrops) |
+
+## Covers
+Covers are worn two-ink prints, as in 3D Book Shelf. A book without a picture gets one of that template's twelve artworks with its own title printed on it.
+A real cover is printed in one ink, chosen from its main colour. **More > Show covers in their own colours** turns that off.
+The artwork is in `assets/print/` (`c-` covers, `s-` spines, `worn` the worn edge), taken from the template with its lettering removed.
 
 ## Adding books
 - **Add books** (quick): type a title, press Enter, type the next. Suggestions come from a built-in list of well-known books in Arabic
@@ -44,6 +52,7 @@ Titles, authors and ISBNs you add or look up are sent to openlibrary.org, and Ar
 - `js/match.js`: search and duplicate detection, English and Arabic. Test with `node tests/match.test.js`.
 - `js/lookup.js`: the online catalogues. `js/import.js`: Goodreads and book-list files. Test with `node tests/import.test.js`.
 - `js/store.js`: saving, and checking of backup files. `js/cover.js`: covers and spines. `js/shelf3d.js`: the 3D shelf. `js/app.js`: the rest.
-- `css/app.css`: page, search and forms. `css/templates.css`: the template designs.
+- `css/app.css`: page, search and forms. `css/templates.css`: covers, shelf and sections.
+- Fonts (Open Font License): Newsreader, Inter Tight and Instrument Serif; Markazi Text and Noto Sans Arabic for Arabic.
 
 The Codrops designs may be used and built upon, but not republished as they are.
