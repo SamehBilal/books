@@ -302,3 +302,19 @@ window.MY_BOOKS = [
   id, title, author, volume, tint, translator, own: 'yes', cover: `assets/covers/${id}.webp`,
   series: { paranormal: 'ما وراء الطبيعة', fantasia: 'فانتازيا', safari: 'سافاري', shivers: 'رجفة الخوف', alamiya: 'روايات عالمية للجيب' }[id.split('-')[0]],
 }));
+// Added later, in batches: a browser gets only the batches it hasn't had, so deleted books stay deleted.
+// Each line: id, title, author, translator, publisher, year, ISBN, topic, cover's main colour, series, number in the series.
+MY_BOOKS.push(...[
+  ['mine-humans', 'البشر', 'مات هيج', 'دلال نصر الله', 'كلمات / عصير الكتب', '2022', '', 'رواية', '#185161'],
+  ['mine-zorba', 'زوربا اليوناني', 'نيكوس كازانتزاكيس', 'نور الدين محمود', 'عصير الكتب', '2021', '9789778581065', 'رواية', '#464488'],
+  ['mine-thedry', 'القحط', 'جين هاربر', 'إسراء محمود', 'عصير الكتب', '2022', '9789776902541', 'جريمة', '#b56b2f', 'آرون فولك', '1'],
+  ['mine-flight', 'نظرية الطيران', 'سيبيواي جلوريا إندلوفو', 'سراج سراج', 'عصير الكتب', '2022', '9789776902985', 'رواية', '#c97a4f'],
+  ['mine-spoon', 'حكايات السيدة ملعقة', 'آلف برويسن', 'بثينة الإبراهيم', 'منشورات تكوين', '2022', '9789921775259', 'قصص', '#d16458'],
+  ['mine-mindhunter', 'صائد الأفكار: داخل وحدة النخبة للجرائم التسلسلية في مكتب التحقيقات الفيدرالي', 'جون دوجلاس، مارك أولشاكر', 'فادي الطويل', 'عصير الكتب', '2022', '9789776902831', 'جريمة', '#c2a3a1'],
+  ['mine-uncertainty', 'عصر الضبابية: سنوات الفيزياء الساطعة والمظلمة 1895 - 1945', 'توبياس هورتر', 'محمد رمضان حسين', 'عصير الكتب', '2024', '9789779922492', 'علوم', '#4e524f'],
+  ['mine-tower', 'برج', 'باي ميونج هون', 'منار الديناري', 'عصير الكتب', '2023', '9789779923024', 'خيال علمي', '#a2727e'],
+  ['mine-rabbit', 'عامل الأرنب', 'آنتي توماينين', 'سليمان يوسف', 'عصير الكتب', '2023', '', 'جريمة', '#56493a', 'عامل الأرنب', '1'],
+  ['mine-moose', 'معضلة الغزال الأمريكي', 'آنتي توماينين', 'بيتر إسحق إبراهيم', 'عصير الكتب', '2024', '9789779922935', 'جريمة', '#565143', 'عامل الأرنب', '2'],
+].map(([id, title, author, translator, publisher, year, isbn, topic, tint, series = '', volume = '']) => ({
+  id, title, author, translator, publisher, year, isbn, topic, tint, series, volume, language: 'العربية', own: 'yes', batch: 2, cover: `assets/covers/${id}.webp`,
+})));

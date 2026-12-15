@@ -7,8 +7,8 @@ Open `index.html` in a browser. There is nothing to install.
 Dummy books for trying the design are in `js/samples.js`. They no longer load by themselves: an empty library offers them, and **More > Remove sample books** clears them.
 
 ## My own books
-`js/mybooks.js` lists 291 books (ما وراء الطبيعة, فانتازيا, سافاري, رجفة الخوف, روايات عالمية للجيب) that go into "I have" once in every browser that opens the page.
-Deleted ones stay deleted. The list and covers (`assets/covers/`) come from the `ahmed-khaled-tawfik` project; the cover art belongs to its publishers.
+`js/mybooks.js` lists 301 books (291 from ما وراء الطبيعة, فانتازيا, سافاري, رجفة الخوف and روايات عالمية للجيب, then 10 novels and others as batch 2) that go into "I have" once in every browser that opens the page.
+Deleted ones stay deleted. To add more books later, give them the next `batch` number: browsers that already have the earlier ones get only the new batch. The first list and covers (`assets/covers/`) come from the `ahmed-khaled-tawfik` project; the cover art belongs to its publishers.
 
 `js/tobuy.js` does the same for 198 books in "To buy", marked Maybe. Different editions of one title are separate, with the edition noted.
 

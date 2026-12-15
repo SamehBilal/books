@@ -986,13 +986,16 @@
     }).catch(() => {}), 1500);
     if (document.readyState === 'complete') go(); else addEventListener('load', go);
   }
-  // The owner's books (js/mybooks.js) go in once per browser, skipping any already there.
+  // The owner's books (js/mybooks.js) go in once per browser, batch by batch, skipping any already there.
   async function ownBooks() {
-    if (!window.MY_BOOKS || localStorage.getItem('my-books') === '1') return;
+    if (!window.MY_BOOKS) return;
+    const had = +localStorage.getItem('my-books') || 0, last = Math.max(...MY_BOOKS.map(b => b.batch || 1));
+    if (had >= last) return;
     const ids = new Set(books.map(b => b.id)), now = Date.now(), mine = books.filter(b => have(b) && !b.sample);
-    const add = MY_BOOKS.filter(b => !ids.has(b.id) && !mine.some(x => Match.same(x, b))).map((b, i) => Store.clean({ ...b, added: now - i }));
+    const add = MY_BOOKS.filter(b => (b.batch || 1) > had && !ids.has(b.id) && !mine.some(x => Match.same(x, b)))
+      .sort((a, b) => (b.batch || 1) - (a.batch || 1)).map((b, i) => Store.clean({ ...b, added: now - i }));
     if (add.length) { await Store.put(add); await read(); }
-    localStorage.setItem('my-books', '1');
+    localStorage.setItem('my-books', last);
   }
   // The same for the books to buy (js/tobuy.js), unless they are already on some list.
   async function booksToBuy() {
