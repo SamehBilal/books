@@ -14,10 +14,10 @@
     s.className = 'splash';
     const end = () => { s.classList.add('done'); later(200, () => { s.classList.add('gone'); playing = false; }); };
     if (calm.matches) return end();
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      s.classList.add('playing');
-      later(680, () => { s.classList.replace('playing', 'leaving'); later(170, end); });
-    }));
+    // Timers, not frames: a page opened in the background draws none, and would stay covered.
+    later(40, () => s.classList.add('playing'));
+    later(720, () => s.classList.replace('playing', 'leaving'));
+    later(890, end);
   }
 
   // Cards rise in a wave the first time each one comes on screen.
