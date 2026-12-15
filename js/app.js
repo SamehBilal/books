@@ -32,12 +32,13 @@
     'Want this one': 'أريدها', 'Don’t want it': 'لا أريدها', 'Only this one': 'هذه فقط', 'You have another edition': 'عندك طبعة أخرى', Close: 'إغلاق', 'It’s a copy, need the original': 'نسخة وأحتاج الأصل', 'Old, need a new one': 'قديم وأحتاج جديدًا', 'Get rid of it': 'أستغني عنه',
     'Move to': 'انقل إلى', 'Show all': 'اعرض الكل', All: 'الكل', 'Not read': 'لم أقرأه', 'Lent out': 'مُعار', 'Need the original': 'أحتاج الأصل', 'Different edition': 'طبعة مختلفة', 'Old, need new': 'قديم',
     'Add a book to buy': 'أضف كتابًا', 'Add a book you have': 'أضف كتابًا', 'Add something to read': 'أضف كتابًا',
+    'I have it': 'عندي', 'I don’t have it': 'ليس عندي', 'Have it': 'عندي', 'Want it': 'أريده', No: 'لا',
     'Add your first books': 'أضف كتبك', 'Paste a list': 'الصق قائمة', 'Try it with sample books': 'أمثلة',
   };
   const bi = en => AR[en] ? `${en} / <span lang="ar" class="ar">${AR[en]}</span>` : en;
   const why = b => have(b) ? `Have it, need ${needs(b).join(' and ')}` : eds(b).some(have) ? 'You have another edition, want this one' : b.own === 'gone' ? 'Had it once, want it back' : 'Don’t have it yet';
   const status = b => [
-    have(b) ? 'You have it' + (needs(b).length ? `, but need ${needs(b).join(' and ')}` : '') : eds(b).some(have) ? 'You have another edition' : b.own === 'gone' ? 'You had it and let it go' : 'You don’t have it',
+    have(b) ? 'You have it' + (needs(b).length ? `, but need ${needs(b).join(' and ')}` : '') : eds(b).some(have) ? 'You have another edition' : b.own === 'gone' ? 'You had it and let it go' : b.own === 'ask' ? 'Not marked yet' : 'You don’t have it',
     have(b) && (enough(b) ? 'one edition is enough' : eds(b).some(is.buy) && 'want another edition too'),
     is.buy(b) && (b.top ? 'on your most wanted shelf' : 'on your buy list'), (is.buy(b) || needs(b).length) && b.level && levelName(b).toLowerCase(), b.lentTo && `lent to ${b.lentTo}`, b.letgo && 'marked to let go',
     b.read === 'want' && 'want to read', b.read === 'reading' && 'reading now', b.read === 'done' && 'finished',
@@ -70,8 +71,8 @@
   // Moving a book to another list. Reading is separate from owning, so "To read" leaves the book on its other list too.
   const HOME = { hall: '', stand: '', wantEdition: '' };
   const MOVE = {
-    wanted: b => [have(b) && needs(b).length ? { top: true } : { own: have(b) ? 'no' : b.own, buy: true, top: true, letgo: false }, 'Moved to your most wanted shelf'],
-    buy: b => [{ own: have(b) ? 'no' : b.own, buy: true, top: false, place: '' }, 'Moved to your buy list'],
+    wanted: b => [have(b) && needs(b).length ? { top: true } : { own: b.own === 'gone' ? 'gone' : 'no', buy: true, top: true, letgo: false }, 'Moved to your most wanted shelf'],
+    buy: b => [{ own: b.own === 'gone' ? 'gone' : 'no', buy: true, top: false, place: '' }, 'Moved to your buy list'],
     library: b => [{ own: 'yes', buy: false, top: false, level: '', original: false, newEdition: false, fresh: false, letgo: false, edition: b.edition || (have(b) ? '' : b.wantEdition), ...HOME }, 'Moved to the books you have'],
     read: b => [{ read: 'want' }, 'Added to your reading list'],
     fix: b => [{ own: 'yes', buy: false, letgo: false, top: false, newEdition: true }, 'Moved to Better copy, as needing a different edition'],
@@ -97,7 +98,7 @@
       throw e;
     }
     books = books.filter(b => !ids.has(b.id)).concat(fresh);
-    render();
+    if ($('marker').open) { stale = true; markRows(); if ($('look').open) drawPages(); } else render();          // the page behind is redrawn when that window closes
     // Bought one of several editions: are the others still wanted?
     const got = changed.length === 1 && have(fresh[0]) && !before.some(have) ? fresh[0] : null, more = got ? eds(got).filter(is.buy).length : 0;
     if (message) toast(more ? `${message}. ${more === 1 ? 'Another edition is' : `${more} other editions are`} still on your buy list.` : message, async () => {
@@ -110,7 +111,7 @@
   }
   const change = (b, patch, message) => save([{ ...b, ...patch }], message);
   // A cover that came with the page keeps the colour listed for it now, even if its picture was replaced since.
-  const TINT = new Map([...(window.MY_BOOKS || []), ...(window.TO_BUY || [])].map(b => [b.cover, b.tint]));
+  const TINT = new Map([...(window.MY_BOOKS || []), ...(window.TO_BUY || []), ...(window.AKT_BOOKS || [])].map(b => [b.cover, b.tint]));
   async function read() { books = (await Store.all()).map(Store.clean); books.forEach(b => { b.tint = TINT.get(b.cover) || b.tint; }); }
   async function load() { await read(); render(); }
 
@@ -302,6 +303,11 @@
     if (!$('answer').hidden) answer();
     if ($('look').open) drawPages();
     if ($('shopping').open) drawShopping();
+    if ($('marker').open) markRows();
+    const unmarked = books.filter(b => b.own === 'ask').length;
+    $('sortNote').hidden = $('sortMenu').hidden = !unmarked;
+    $('sortNote').innerHTML = `<b>${count(unmarked, 'book', 'books')} not marked yet</b> <span>Which ones do you have? / <span lang="ar" class="ar">أيها عندك؟</span></span>`;
+    $('sortMenu').textContent = `Mark which books I have (${unmarked})`;
     dispatchEvent(new Event('drawn'));
     const lists = bookListHere();
     $('fromBookList').hidden = !lists.length;
@@ -309,6 +315,44 @@
     const at = localStorage.getItem('lastBackup');
     $('backupNote').textContent = at ? `Last backup: ${new Date(+at).toLocaleDateString()}` : 'Your books are stored in this browser only. Save a backup file now and then.';
   }
+
+  // ---------- Books not marked yet: have it, want it, or no ----------
+  const GROUP = new Map((window.AKT_BOOKS || []).map((b, i) => [b.id, [b.group, i]]));
+  let sorting = [], stale = false;
+  const MARKS = [['yes', 'Have it', 'check', b => have(b)], ['buy', 'Want it', 'shop', b => is.buy(b)], ['no', 'No', 'cross', b => b.own === 'no' && !b.buy]];
+  function openSort() {
+    // The list is fixed while the window is open, so a marked book stays put and can be changed.
+    sorting = books.filter(b => b.own === 'ask').sort((a, b) => (GROUP.get(a.id)?.[1] ?? 1e6) - (GROUP.get(b.id)?.[1] ?? 1e6)).map(b => b.id);
+    $('sortPick').value = '';
+    $('marker').showModal();
+    drawSort();
+  }
+  const group = id => GROUP.get(id)?.[0] || 'other';
+  const shown = () => sorting.filter(id => byId(id) && (!$('sortPick').value || group(id) === $('sortPick').value));
+  function drawSort() {
+    $('sortList').innerHTML = shown().map(byId).map(b => `<li data-id="${b.id}"><button type="button" class="sort-book" data-act="look" data-id="${b.id}"><span class="mini">${Cover.html(b)}</span><span><b dir="auto">${name(b)}</b><span dir="auto">${[by(b), esc(b.series)].filter(Boolean).join(' · ')}</span></span></button>
+      <span class="sort-acts">${MARKS.map(([v, text, icon]) => `<button type="button" class="tog lbl" data-act="mark" data-v="${v}" data-id="${b.id}" aria-label="${text}: ${esc(b.title)}">${glyph(icon)}<span>${bi(text)}</span></button>`).join('')}</span></li>`).join('');
+    $('sortList').parentElement.scrollTop = 0;
+    markRows();
+  }
+  function markRows() {
+    const open = id => byId(id)?.own === 'ask', now = $('sortPick').value, left = sorting.filter(open), here = shown().filter(open).length;
+    $('sortList').querySelectorAll('li').forEach(li => {
+      const b = byId(li.dataset.id);
+      if (b) MARKS.forEach(([v, , , on]) => li.querySelector(`[data-v=${v}]`).setAttribute('aria-pressed', on(b)));
+    });
+    $('sortPick').innerHTML = [['', 'All', 'الكل'], ...(window.AKT_GROUPS || []), ['other', 'Others', 'أخرى']].filter(([k]) => !k || sorting.some(id => group(id) === k))
+      .map(([k, en, ar]) => `<option value="${k}"${k === now ? ' selected' : ''}>${en}${ar && ` / ${ar}`} (${left.filter(id => !k || group(id) === k).length})</option>`).join('');
+    $('sortAll').hidden = !now || !here;
+    $('sortAll').textContent = `I have all ${here}`;
+    $('sortLeft').textContent = left.length ? `${left.length} left to mark` : 'All marked';
+  }
+  const asMark = { yes: { own: 'yes', buy: false }, buy: { own: 'no', buy: true }, no: { own: 'no', buy: false } };
+  // Pressing the chosen one again takes the mark back.
+  function mark(b, el) { return change(b, MARKS.find(m => m[0] === el.dataset.v)[3](b) ? { own: 'ask', buy: false } : asMark[el.dataset.v]); }
+  $('sortPick').onchange = drawSort;
+  $('sortAll').onclick = () => { const all = shown().map(byId).filter(b => b.own === 'ask'); save(all.map(b => ({ ...b, ...asMark.yes })), `${count(all.length, 'book', 'books')} marked as yours`); };
+  $('marker').addEventListener('close', () => { if (stale) { stale = false; render(); } });
 
   // ---------- "Do I already have it?" ----------
   function answer() {
@@ -325,7 +369,7 @@
     else if (own && wanted) [kind, head] = ['want', 'You have one edition, and want another'];
     else if (own && enough(own)) [kind, head] = ['own', 'You already have it, and one edition is enough'];
     else if (own) [kind, head] = needs(own).length ? ['want', `You have it, but need ${needs(own).join(' and ')}`] : ['own', 'You already have it'];
-    else if (other) [kind, head] = is.buy(other) ? ['want', 'You don’t have it. It’s on your buy list'] : other.own === 'gone' ? ['want', 'You had it and let it go'] : ['none', 'You don’t have it'];
+    else if (other) [kind, head] = is.buy(other) ? ['want', 'You don’t have it. It’s on your buy list'] : other.own === 'gone' ? ['want', 'You had it and let it go'] : other.own === 'ask' ? ['want', 'It’s listed, but you haven’t marked if you have it'] : ['none', 'You don’t have it'];
     else if (hits.length) {
       const n = hits.filter(h => have(h.book)).length;
       [kind, head] = ['some', hits[0].score < Match.NEAR ? 'No exact match. Is it one of these?' : hits.length === 1 ? (n ? 'You have a book that matches' : '1 match, and you don’t have it') : `${hits.length} matches, ${n ? `${n} you have` : 'none you have'}`];
@@ -355,7 +399,7 @@
     const toBuy = is.buy(b) || needs(b).length > 0;
     const kin = books.filter(x => x !== b && !Match.same(x, b) && ((b.series && Match.norm(x.series) === Match.norm(b.series)) || (b.author && Match.norm(x.author) === Match.norm(b.author))))
       .sort((x, y) => (y.series === b.series) - (x.series === b.series) || inSeries(x, y));
-    const main = is.buy(b) ? ibtn('got', b, 'I bought it', 'check', 'cobalt') : needs(b).length ? ibtn('replaced', b, 'I replaced it', 'check', 'cobalt') : b.letgo ? ibtn('gone', b, 'It’s gone', 'out', 'cobalt') : '';
+    const main = is.buy(b) ? ibtn('got', b, 'I bought it', 'check', 'cobalt') : needs(b).length ? ibtn('replaced', b, 'I replaced it', 'check', 'cobalt') : b.letgo ? ibtn('gone', b, 'It’s gone', 'out', 'cobalt') : b.own === 'ask' ? ibtn('got', b, 'I have it', 'check', 'cobalt') + ibtn('lack', b, 'I don’t have it', 'cross') : '';
     return [
       [`<div class="pg">${rise(b.author && `<p class="pg-by lbl" dir="auto">${by(b)}</p>`)}${rise(`<h2 dir="auto">${name(b)}</h2>`)}
         ${rise([b.year, b.publisher, b.language, b.format].some(Boolean) && `<p class="pg-meta lbl">${[b.year, b.publisher, b.language, b.format].filter(Boolean).map(v => `<bdi>${esc(v)}</bdi>`).join(' / ')}</p>`)}
@@ -888,6 +932,8 @@
     got: b => change(b, { own: 'yes', buy: false, top: false, level: '', edition: b.edition || b.wantEdition, wantEdition: '', hall: '', stand: '' }, 'Moved to the books you have'),
     replaced: b => change(b, { original: false, newEdition: false, fresh: false, top: false, level: '', wantEdition: '', hall: '', stand: '' }, 'Marked as replaced'),
     gone: b => change(b, { own: 'gone', letgo: false, top: false, buy: false }, 'Marked as gone. Search will still remember it.'),
+    lack: b => change(b, { own: 'no' }, 'Marked as not yours. Search will still remember it.'),
+    sort: openSort, mark,
     keep: b => change(b, { letgo: false }, 'Keeping it'),
     eds: b => $('look').open && looking === b.id ? bb.jump(EDS + 1) : look(b.id, EDS),
     enough: b => {
@@ -1010,6 +1056,14 @@
     if (add.length) { await Store.put(add); await read(); }
     localStorage.setItem('my-tobuy', '1');
   }
+  // And every other book of the Ahmed Khaled Tawfik project (js/aktbooks.js), not marked yet.
+  async function aktBooks() {
+    if (!window.AKT_BOOKS || localStorage.getItem('my-akt') === '1') return;
+    const now = Date.now(), mine = [...books];
+    const add = AKT_BOOKS.filter(b => !mine.some(x => x.id === b.id || Match.same(x, b))).map((b, i) => Store.clean({ ...b, added: now - i }));
+    if (add.length) { await Store.put(add); await read(); }
+    localStorage.setItem('my-akt', '1');
+  }
   // The dummy books that used to load by themselves are cleared once. Ones added later by hand stay until removed from More.
   async function start() {
     await read();
@@ -1020,6 +1074,7 @@
     }
     await ownBooks();
     await booksToBuy();
+    await aktBooks();
     render();
     if (navigator.onLine) payCovers();
   }

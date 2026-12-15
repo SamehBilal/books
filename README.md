@@ -30,6 +30,10 @@ shelf, unfolding sheet and ink reveal, with Arabic where the original has Japane
 | To let go | Books to give away, sell or donate | Animated Books, paperback |
 | Opening a book | Details, status, notes and related books | Book Preview with BookBlock (Codrops) |
 
+## Books not marked yet
+`js/aktbooks.js` adds every other book in the ahmed-khaled-tawfik project once per browser: his own, the series he took part in, Lasheen, books he introduced, books about him, writers he influenced and books he loved.
+They don't count as yours until marked: **Which ones do you have?** (over Books I have, or in More) lists them with **Have it**, **Want it** and **No**. `own: 'ask'` is that state.
+
 ## Editions
 Books with the same title and author are treated as editions of one book. The opened book has an Editions page: **One is enough** takes the other editions off the buy list, **Want another edition** adds one to it.
 "Swap for another edition" is separate: it means the copy you have should be replaced, and puts it in Better copy.
@@ -63,7 +67,7 @@ and a total. Set the hall, stand, shop and price when editing a book. Tick a boo
 
 ## The app, and offline
 **More > Install the app** shows screenshots and installs Maktabty on a phone or computer (on iPhone and iPad: Share > Add to Home Screen).
-After the first visit every page file, cover, font and picture (about 17 MB) is saved, so opening, searching, adding, editing, the shopping list and backups all work without internet.
+After the first visit every page file, cover, font and picture (about 20 MB) is saved, so opening, searching, adding, editing, the shopping list and backups all work without internet.
 Finding new covers and details, and opening store links, needs a connection; covers asked for while offline are looked up when it is back. A phone set to save data is asked before the download.
 - Holding the app's icon offers **Do I have it?**, **Add books** and **Shopping list**. On Android, sharing a page from a store to Maktabty starts a book to buy with its link. On a computer, backup files open with the app.
 - `manifest.webmanifest` describes the app, `js/pwa.js` does the saving, installing and opening, and `sw.js` answers from the saved copy. New scripts and stylesheets go in the list in `sw.js`.

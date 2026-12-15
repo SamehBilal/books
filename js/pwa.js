@@ -54,7 +54,7 @@
     $('appHow').hidden = here || !!offer;
     $('appBar').max = all || 1; $('appBar').value = done; $('appBar').hidden = state !== 'busy';
     $('appSave').hidden = !['ask', 'part'].includes(state);
-    $('appState').textContent = { none: 'Offline saving works on the published site.', wait: 'Getting ready to save your library for offline…', ask: 'Your phone is set to save data, so the covers haven’t been downloaded yet (about 17 MB).',
+    $('appState').textContent = { none: 'Offline saving works on the published site.', wait: 'Getting ready to save your library for offline…', ask: 'Your phone is set to save data, so the covers haven’t been downloaded yet (about 20 MB).',
       busy: `Saving for offline: ${done} of ${all}`, part: `${done} of ${all} pictures saved. The rest download when you’re online.`, ready: 'Saved on this device. Everything opens without internet.' }[state];
   }
 

@@ -101,6 +101,7 @@
 #menu [data-act=colours] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round'%3E%3Cpath d='M12 3.500c3.500 4 6 7 6 10.500a6 6 0 0 1-12 0c0-3.500 2.500-6.500 6-10.500z'/%3E%3C/svg%3E"); }
 #menu #tryMidad { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'%3E%3Cpath d='M4 7h8m6 0h2M4 17h2m6 0h8'/%3E%3Ccircle cx='15' cy='7' r='2.500'/%3E%3Ccircle cx='9' cy='17' r='2.500'/%3E%3C/svg%3E"); }
 #menu [data-act=backup] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-6h8v6'/%3E%3C/svg%3E"); }
+#menu #sortMenu { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.500 6.500 2 2 3.500-4M3.500 17l2 2L9 15M13 7h8M13 17.500h8'/%3E%3C/svg%3E"); }
 #menu #appMenu { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 2.500h10v19H7zM12 7v7m-2.500-2.500L12 14l2.500-2.500M11 18.500h2'/%3E%3C/svg%3E"); }
 #menu [data-act=clear-samples] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'/%3E%3C/svg%3E"); }
 .m-menu .answer { border-color: var(--edge); border-radius: 24px; box-shadow: var(--float); }
@@ -139,3 +140,5 @@
 }
 .m-menu .look.tall .bb-item > .bb-side:last-child > .pg { padding-bottom: 96px; }
 .m-font .buyat legend { letter-spacing: .02em; text-transform: none; font-size: 11.5px; }
+.m-menu .sort-note { border-radius: 24px; border-color: var(--edge); box-shadow: var(--lift); }
+.m-menu .sort-acts .tog { border-radius: 99px; }

@@ -264,3 +264,30 @@ details[open] summary { margin-bottom: 14px; }
 .app-state { display: grid; gap: 10px; justify-items: start; }
 .app-state progress { width: 100%; height: 6px; accent-color: var(--ink); }
 @media (max-width: 767px) { .app-shots { margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; } }
+
+/* ---------- Books not marked yet ---------- */
+#sortMenu[hidden], .sort-note[hidden] { display: none !important; }
+.sort-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; width: fit-content; max-width: 100%; margin: 0 auto 26px; padding: 13px 24px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); font-size: 14px; line-height: 1.5; }
+.sort-note:hover { background: var(--ink); color: #fff; }
+#marker .sheet-in { height: min(860px, 100dvh - 26px); }
+.sort-body { flex: 1; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; padding-top: 0; }
+.sort-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: end; gap: 12px; margin-inline: -26px; padding: 16px 26px 12px; background: var(--sheet); border-bottom: 1px solid var(--line); }
+.sort-top label { flex: 1; min-width: 0; }
+.sheet #sortPick { height: 46px; padding-block: 0; font: 600 13px/44px var(--sans); text-overflow: ellipsis; }
+.sort-list { margin: 0; padding: 0; list-style: none; }
+.sort-list li { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.sort-book { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 0; border: 0; background: none; color: inherit; text-align: start; }
+.sort-book > span:last-child { flex: 1; min-width: 0; display: grid; gap: 3px; line-height: 1.45; }
+.sort-book b { font: 700 18px/1.4 var(--serif); }
+.sort-book b + span { font-size: 13px; color: var(--muted); }
+.sort-book .mini { width: 44px; height: 68px; }
+.sort-acts { flex: none; display: flex; gap: 6px; }
+.sort-acts .tog { width: auto; min-height: 42px; padding: 0 14px; white-space: nowrap; }
+@media (max-width: 767px) {
+  .sort-top { flex-wrap: wrap; margin-inline: -16px; padding-inline: 16px; }
+  .sort-top label { flex-basis: 100%; }
+  .sort-list li { flex-wrap: wrap; gap: 10px; }
+  .sort-book { flex-basis: 100%; }
+  .sort-acts { width: 100%; }
+  .m-menu .sort-acts .tog, .sort-acts .tog { flex: 1 1 auto; min-width: 0; justify-content: center; gap: 5px; padding: 0 4px; }
+}

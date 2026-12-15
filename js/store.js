@@ -3,7 +3,7 @@
   const TEXT = ['title', 'author', 'translator', 'series', 'volume', 'edition', 'publisher', 'year', 'isbn', 'language', 'topic', 'place',
     'lentTo', 'wantEdition', 'hall', 'stand', 'shop', 'price', 'notes', 'tint'];
   const PICK = {
-    own: ['yes', 'no', 'gone'],
+    own: ['yes', 'no', 'gone', 'ask'],           // ask: not marked yet
     read: ['', 'want', 'reading', 'done'],
     level: ['', 'now', 'must', 'soon', 'maybe'],
     format: ['', 'Hardcover', 'Paperback', 'E-book', 'Audiobook'],
@@ -35,6 +35,7 @@
     b.cover = COVER.test(raw.cover) ? raw.cover : '';
     b.added = Number(raw.added) || Date.now();
     b.updated = Number(raw.updated) || Date.now();
+    if (b.own === 'ask' && (b.buy || b.top)) b.own = 'no';
     // A book can't be both here and gone: drop whatever doesn't apply.
     if (b.own === 'yes') b.buy = false;
     else { b.original = b.newEdition = b.fresh = b.letgo = b.enough = false; b.lentTo = ''; }

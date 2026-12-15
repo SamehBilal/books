@@ -52,6 +52,7 @@
     <button class="btn" id="more" popovertarget="menu" aria-label="More: add a list, back up, restore">More<span class="wide-only"> / <span lang="ar" class="ar">المزيد</span></span></button>
   </div>
   <div id="menu" popover>
+    <button data-act="sort" id="sortMenu" hidden></button>
     <button data-act="shopping">Shopping list</button>
     <button data-act="bulk">Add a list of books</button>
     <button data-act="restore">Import from Goodreads or Book List</button>
@@ -91,6 +92,7 @@
   <section id="library" class="sec room" aria-labelledby="h-library">
     <div class="room-in">
       <div class="sec-head"><h2 class="sec-h" id="h-library">Books I have</h2><p class="lbl" lang="ar">كتبي</p><p class="room-count lbl" id="count"></p></div>
+      <button class="sort-note" data-act="sort" id="sortNote" hidden></button>
       <div class="room-tools" id="tools">
         <div class="chips" id="chips" role="group" aria-label="Show"></div>
         <label id="seriesPick" hidden>Series <select id="series"></select></label>
@@ -154,8 +156,9 @@
         <label><input type="radio" name="own" value="yes"><span>I have it</span></label>
         <label><input type="radio" name="own" value="no"><span>I don’t have it</span></label>
         <label><input type="radio" name="own" value="gone"><span>I had it, it’s gone</span></label>
+        <label><input type="radio" name="own" value="ask"><span>Not marked yet</span></label>
       </fieldset>
-      <div class="checks" data-when="no gone"><label><input type="checkbox" name="buy"> Want to buy</label></div>
+      <div class="checks" data-when="no gone ask"><label><input type="checkbox" name="buy"> Want to buy</label></div>
       <div class="checks" data-when="yes">
         <label><input type="checkbox" name="original"> It’s a copy, I need the original</label>
         <label><input type="checkbox" name="newEdition"> I want to swap it for a different edition</label>
@@ -296,6 +299,17 @@
   </div>
 </dialog>
 
+<dialog id="marker" class="sheet" aria-labelledby="sort-h">
+  <div class="sheet-in">
+    <header><h2 id="sort-h">Which ones do you have?</h2><button type="button" class="x" data-close aria-label="Close"></button></header>
+    <div class="sheet-body sort-body">
+      <div class="sort-top"><label>Show <select id="sortPick"></select></label><button type="button" class="btn small" id="sortAll"></button></div>
+      <ul class="sort-list" id="sortList"></ul>
+    </div>
+    <footer><span id="sortLeft" role="status"></span><span class="grow"></span><button type="button" class="btn solid" data-close>Done</button></footer>
+  </div>
+</dialog>
+
 <dialog id="appBox" class="sheet" aria-labelledby="app-h">
   <div class="sheet-in">
     <header><h2 id="app-h">Install Maktabty</h2><button type="button" class="x" data-close aria-label="Close"></button></header>
@@ -325,6 +339,7 @@
 <script src="js/samples.js"></script>
 <script src="js/mybooks.js"></script>
 <script src="js/tobuy.js"></script>
+<script src="js/aktbooks.js"></script>
 <script src="js/midad.js"></script>
 <script src="js/app.js"></script>
 <script src="js/pwa.js"></script>
