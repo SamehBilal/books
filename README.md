@@ -10,6 +10,12 @@ Dummy books for trying the design are in `js/samples.js`. They no longer load by
 `js/mybooks.js` lists 291 books (ما وراء الطبيعة, فانتازيا, سافاري, رجفة الخوف, روايات عالمية للجيب) that go into "I have" once in every browser that opens the page.
 Deleted ones stay deleted. The list and covers (`assets/covers/`) come from the `ahmed-khaled-tawfik` project; the cover art belongs to its publishers.
 
+`js/tobuy.js` does the same for 198 books in "To buy", marked Maybe. Different editions of one title are separate, with the edition noted.
+
+## Moving books between lists
+**Move to** is on every card and in the opened book: To buy, I have, To read, Better copy, Let go, Most wanted. Each move can be undone.
+"To read" is added on top of the book's other list, because reading a book and owning it are separate.
+
 ## Sections
 The whole page follows **3D Book Shelf** by [Sumit](https://codepen.io/editor/sumit011/pen/01a25663-4d4c-713b-b2fb-edb0513faea3): its paper, type, boxed labels,
 cursor, shelf, unfolding sheet and ink reveal, with Arabic where the original has Japanese. Some sections keep the way their own template moves:

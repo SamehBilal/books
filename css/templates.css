@@ -211,3 +211,10 @@
 .rr-more { justify-content: center; margin-top: 8px; }
 .rr-more .btn { height: 44px; padding: 0 20px; }
 #series { max-width: 190px; }
+.ab-cap { grid-template-columns: minmax(0, 1fr); }
+.ab-cap .acts { max-width: 100%; }
+.acts .move { height: 25px; max-width: 100%; }
+@media (max-width: 760px) { .acts .move { height: 33px; } }
+.ab.far .ab-book > * { display: none; }
+.mg .move { display: block; width: 100%; height: 29px; margin-top: 8px; }
+.pg .move { height: 44px; padding: 0 12px; }
