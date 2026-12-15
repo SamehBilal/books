@@ -5,10 +5,23 @@
   const PICK = {
     own: ['yes', 'no', 'gone'],
     read: ['', 'want', 'reading', 'done'],
+    level: ['', 'now', 'must', 'soon', 'maybe'],
     format: ['', 'Hardcover', 'Paperback', 'E-book', 'Audiobook'],
   };
   const BOOL = ['buy', 'top', 'original', 'newEdition', 'fresh', 'letgo', 'sample'];
   const COVER = /^(data:image\/(webp|jpeg|png);base64,[\w+/=]+|https:\/\/covers\.openlibrary\.org\/[\w./-]+)$/;
+
+  // A store link: web addresses only, so a backup file can't slip in anything that runs.
+  function link(raw) {
+    let text = String(raw?.url ?? '').trim();
+    if (!text) return null;
+    if (!/^[a-z][a-z\d+.-]*:/i.test(text) || /^[^/:]+\.[^/:]+:\d/.test(text)) text = 'https://' + text;
+    try {
+      const u = new URL(text);
+      if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.') || text.length > 2000) return null;
+      return { name: String(raw.name ?? '').trim().slice(0, 80), url: u.href };
+    } catch { return null; }
+  }
 
   // Only known fields, in known shapes: backup files are checked through here too.
   function clean(raw) {
@@ -17,6 +30,7 @@
     for (const k of TEXT) b[k] = raw[k] == null ? '' : String(raw[k]).trim().slice(0, 5000);
     for (const k in PICK) b[k] = PICK[k].includes(raw[k]) ? raw[k] : PICK[k][0];
     for (const k of BOOL) b[k] = raw[k] === true;
+    b.links = (Array.isArray(raw.links) ? raw.links : []).map(link).filter(Boolean).slice(0, 20);
     b.tint = /^#[0-9a-f]{6}$/.test(b.tint) ? b.tint : '';
     b.cover = COVER.test(raw.cover) ? raw.cover : '';
     b.added = Number(raw.added) || Date.now();
@@ -47,7 +61,7 @@
   const tell = r => { channel?.postMessage('changed'); return r; };
 
   window.Store = {
-    clean,
+    clean, link,
     async all() {
       db = db || await open();
       return run('readonly', s => s.getAll());

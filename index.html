@@ -120,12 +120,23 @@
         <label><input type="checkbox" name="letgo"> I want to get rid of it</label>
       </div>
       <div class="checks"><label id="topRow"><input type="checkbox" name="top"> <b>Most wanted</b> <span class="hint">shows on the top shelf</span></label></div>
+      <fieldset class="seg" id="levelRow"><legend>How much do you want it?</legend>
+        <label><input type="radio" name="level" value="now"><span>Now now</span></label>
+        <label><input type="radio" name="level" value="must"><span>Must have</span></label>
+        <label><input type="radio" name="level" value="soon"><span>Soon</span></label>
+        <label><input type="radio" name="level" value="maybe"><span>Maybe</span></label>
+        <label><input type="radio" name="level" value=""><span>Not set</span></label>
+      </fieldset>
       <label id="wantEditionRow">Which edition do you want?<input name="wantEdition" dir="auto" placeholder="Publisher, translator, hardcover…"></label>
       <fieldset class="buyat" id="buyAt"><legend>Where to buy it</legend>
         <label>Book fair hall<input name="hall" dir="auto" autocomplete="off"></label>
         <label>Stand<input name="stand" dir="auto" autocomplete="off" placeholder="B14"></label>
         <label>Shop or publisher<input name="shop" dir="auto" list="shops" autocomplete="off"><datalist id="shops"></datalist></label>
         <label>Price (EGP)<input name="price" inputmode="decimal" autocomplete="off"></label>
+      </fieldset>
+      <fieldset class="links" id="linksRow"><legend>Store links</legend>
+        <div id="linkRows"></div>
+        <button type="button" class="btn small" id="linkAdd">Add another link</button>
       </fieldset>
 
       <fieldset class="seg"><legend>Reading</legend>
@@ -166,6 +177,13 @@
           <label><input type="radio" name="as" value="read"><span>Want to read</span></label>
         </fieldset>
         <label id="qPlaceRow">Where they’re kept <span class="hint">stays until you change it</span><input name="place" dir="auto" list="places" autocomplete="off"></label>
+        <fieldset class="seg" id="qLevelRow" hidden><legend>How much do you want them?</legend>
+        <label><input type="radio" name="level" value="now"><span>Now now</span></label>
+        <label><input type="radio" name="level" value="must"><span>Must have</span></label>
+        <label><input type="radio" name="level" value="soon"><span>Soon</span></label>
+        <label><input type="radio" name="level" value="maybe"><span>Maybe</span></label>
+        <label><input type="radio" name="level" value="" checked><span>Not set</span></label>
+        </fieldset>
       </div>
       <div>
         <label for="qTitle">Title, author or ISBN</label>

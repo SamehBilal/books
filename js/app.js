@@ -1,6 +1,6 @@
 (function () {
   const $ = id => document.getElementById(id), esc = Cover.esc;
-  let books = [], libFilter = 'all', fixFilter = 'all', fixPick = null, rowSize = 0;
+  let books = [], libFilter = 'all', fixFilter = 'all', fixPick = null, rowSize = 0, buyFilter = 'all';
   const byId = id => books.find(b => b.id === id);
 
   // ---------- What each book is ----------
@@ -12,9 +12,14 @@
     fix: b => needs(b).length > 0, go: b => b.letgo,
   };
   const SECTIONS = [['wanted', 'Most wanted'], ['buy', 'To buy'], ['library', 'I have'], ['read', 'To read'], ['fix', 'Better copy'], ['go', 'Let go']];
+  // How much a book to buy is wanted, most urgent first. Not set comes before "maybe".
+  const LEVELS = [['now', 'Now now'], ['must', 'Must have'], ['soon', 'Soon'], ['', 'Not set'], ['maybe', 'Maybe']];
+  const levelName = b => b.level ? LEVELS.find(l => l[0] === b.level)[1] : '';
+  const rank = b => LEVELS.findIndex(l => l[0] === b.level);
   // Labels in two languages, as on the template's boxes.
   const AR = {
     'Most wanted': 'الأهم', 'Not most wanted': 'ليست الأهم', 'To buy': 'للشراء', 'I have': 'عندي', 'To read': 'للقراءة', 'Better copy': 'نسخة أفضل', 'Let go': 'أستغني',
+    'Now now': 'حالًا', 'Must have': 'لازم', Soon: 'قريبًا', Maybe: 'ربما', 'Not set': 'غير محدد', 'Store link': 'رابط متجر',
     'I bought it': 'اشتريته', 'I replaced it': 'استبدلته', 'It’s gone': 'خرج', 'Keep it': 'يبقى', Open: 'افتح', Edit: 'تعديل', 'I have it now': 'صار عندي', 'Shopping list': 'قائمة الشراء',
     'Want to buy': 'أريد شراءه', 'Want to read': 'أريد قراءته', Reading: 'أقرؤه', Finished: 'قرأته', 'Start reading': 'ابدأ القراءة', 'Finished it': 'أنهيته',
     'Need another edition': 'أحتاج طبعة أخرى', 'It’s a copy, need the original': 'نسخة وأحتاج الأصل', 'Old, need a new one': 'قديم وأحتاج جديدًا', 'Get rid of it': 'أستغني عنه',
@@ -26,7 +31,7 @@
   const why = b => have(b) ? `Have it, need ${needs(b).join(' and ')}` : b.own === 'gone' ? 'Had it once, want it back' : 'Don’t have it yet';
   const status = b => [
     have(b) ? 'You have it' + (needs(b).length ? `, but need ${needs(b).join(' and ')}` : '') : b.own === 'gone' ? 'You had it and let it go' : 'You don’t have it',
-    is.buy(b) && (b.top ? 'on your most wanted shelf' : 'on your buy list'), b.lentTo && `lent to ${b.lentTo}`, b.letgo && 'marked to let go',
+    is.buy(b) && (b.top ? 'on your most wanted shelf' : 'on your buy list'), (is.buy(b) || needs(b).length) && b.level && levelName(b).toLowerCase(), b.lentTo && `lent to ${b.lentTo}`, b.letgo && 'marked to let go',
     b.read === 'want' && 'want to read', b.read === 'reading' && 'reading now', b.read === 'done' && 'finished',
   ].filter(Boolean).join(' · ');
   const by = b => b.author ? esc(b.author) : '';
@@ -34,6 +39,12 @@
   const btn = (act, b, text, cls = '') => `<button class="btn small ${cls}" data-act="${act}" data-id="${b.id}">${bi(text)}</button>`;
   const where = b => [b.hall && `Hall ${b.hall}`, b.stand, b.shop].filter(Boolean).join(' · ');
   const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+  const site = url => new URL(url).hostname.replace(/^www\./, '');
+  const links = b => b.links.map(l => `<a class="btn cobalt shop" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><bdi>${esc(l.name || site(l.url))}</bdi> ↗</a>`).join('');
+  // Level and store links, wherever a book to buy is shown.
+  const buying = b => `<div class="acts buying"><select class="level ${b.level}" data-level data-id="${b.id}" aria-label="How much you want ${esc(b.title)}">${LEVELS.map(([v, l]) =>
+      `<option value="${v}"${v === b.level ? ' selected' : ''}>${v ? `${l} / ${AR[l]}` : 'Level / الأهمية'}</option>`).join('')}</select>${links(b)}${btn('links', b, b.links.length ? '+' : 'Store link').replace('<button', b.links.length ? '<button aria-label="Add or change store links"' : '<button')}</div>`;
 
   // ---------- Saving ----------
   async function save(changed, message, removed = []) {
@@ -116,12 +127,16 @@
         <ul class="ab-back"><li></li><li></li></ul>${soft ? '' : '<ul class="ab-spine"><li></li><li></li></ul>'}
       </div>
       <div class="ab-cap"><h3 dir="auto"><button class="plain" data-act="look" data-id="${b.id}">${name(b)}</button></h3>
-        <p class="ab-by lbl" dir="auto">${by(b)}</p><p class="ab-note" dir="auto">${esc(soft ? b.notes : b.wantEdition || b.notes)}</p><div class="acts">${acts}</div></div></li>`;
+        <p class="ab-by lbl" dir="auto">${by(b)}</p><p class="ab-note" dir="auto">${esc(soft ? b.notes : b.wantEdition || b.notes)}</p>${soft ? '' : buying(b)}<div class="acts">${acts}</div></div></li>`;
   }
   const newest = (a, b) => b.added - a.added;
   function drawBuy() {
-    const list = books.filter(is.buy).sort((a, b) => b.top - a.top || newest(a, b));
-    $('b-buy').innerHTML = list.length ? `<div class="acts buy-acts"><button class="btn cobalt" data-act="shopping">${bi('Shopping list')}</button></div><ul class="ab-list">${list.map(b => animated(b)).join('')}</ul>`
+    const all = books.filter(is.buy).sort((a, b) => rank(a) - rank(b) || b.top - a.top || newest(a, b));
+    if (!all.some(b => b.level === buyFilter)) buyFilter = 'all';
+    const list = all.filter(b => buyFilter === 'all' || b.level === buyFilter);
+    const chips = all.some(b => b.level) ? `<div class="chips buy-chips" role="group" aria-label="Show">${[['all', 'All'], ...LEVELS].map(([k, l]) => [k, l, k === 'all' ? all.length : all.filter(b => b.level === k).length])
+      .filter(x => x[2]).map(([k, l, n]) => chip('buytab', k, l, n, k === buyFilter)).join('')}</div>` : '';
+    $('b-buy').innerHTML = list.length ? `<div class="acts buy-acts"><button class="btn cobalt" data-act="shopping">${bi('Shopping list')}</button></div>${chips}<ul class="ab-list">${list.map(b => animated(b)).join('')}</ul>`
       : empty('Books you want to buy go here.', 'data-act="quick" data-as="buy"', 'Add a book to buy');
   }
   function drawGo() {
@@ -194,7 +209,7 @@
   function fixInfo(b) {
     $('fxInfo').innerHTML = `<h3 dir="auto">${name(b)}</h3><p class="fx-by lbl cob" dir="auto">${by(b)}</p>
       <p>You need ${needs(b).join(' and ')}.${b.wantEdition ? ` <bdi>${esc(b.wantEdition)}</bdi>` : ''}</p>${b.notes ? `<p dir="auto">${esc(b.notes)}</p>` : ''}
-      <div class="acts">${btn('replaced', b, 'I replaced it', 'solid')}${btn('top', b, b.top ? 'Not most wanted' : 'Most wanted')}${btn('look', b, 'Open')}</div>`;
+      ${buying(b)}<div class="acts">${btn('replaced', b, 'I replaced it', 'solid')}${btn('top', b, b.top ? 'Not most wanted' : 'Most wanted')}${btn('look', b, 'Open')}</div>`;
   }
   // Picking only swaps classes, so the books slide instead of being redrawn.
   function pick(b) {
@@ -260,6 +275,7 @@
   const facts = b => fact('Edition', b.edition) + fact('Looking for', b.wantEdition) + (is.buy(b) || needs(b).length ? fact('Buy at', where(b)) : '') + fact('Price', b.price && `EGP ${b.price}`) +
     fact('Series', b.series) + fact('Topic', b.topic) + fact('Kept in', b.place) + fact('ISBN', b.isbn);
   function pages(b) {
+    const toBuy = is.buy(b) || needs(b).length > 0;
     const kin = books.filter(x => x !== b && (Match.same(x, b) || (b.series && Match.norm(x.series) === Match.norm(b.series)) || (b.author && Match.norm(x.author) === Match.norm(b.author))));
     const main = is.buy(b) ? btn('got', b, 'I bought it', 'cobalt') : needs(b).length ? btn('replaced', b, 'I replaced it', 'cobalt') : b.letgo ? btn('gone', b, 'It’s gone', 'cobalt') : '';
     return [
@@ -267,12 +283,13 @@
         ${rise([b.year, b.publisher, b.language, b.format].some(Boolean) && `<p class="pg-meta lbl">${[b.year, b.publisher, b.language, b.format].filter(Boolean).map(v => `<bdi>${esc(v)}</bdi>`).join(' / ')}</p>`)}
         ${rise(`<p class="pg-status">${esc(status(b))}.</p>`)}
         ${rise(facts(b) && `<dl>${facts(b)}</dl>`)}
-        ${rise(`<div class="acts">${main}${btn('edit', b, 'Edit')}</div>`)}
+        ${rise(`<div class="acts">${main}${toBuy ? links(b) : ''}${toBuy ? btn('links', b, 'Store link') : ''}${btn('edit', b, 'Edit')}</div>`)}
         ${rise(`<p class="pg-links lbl">Reviews: <a href="https://www.goodreads.com/search?q=${encodeURIComponent(`${b.title} ${b.author}`.trim())}" target="_blank" rel="noopener">Goodreads</a> / <a href="https://www.abjjad.com/search?kw=${encodeURIComponent(b.title)}" target="_blank" rel="noopener" lang="ar" class="ar">أبجد</a></p>`)}</div>`,
       `<div class="pg-cover"><div class="poster">${Cover.html(b)}</div></div>`],
       [`<div class="pg"><h3>The book</h3><div class="togs">${have(b)
           ? onoff(b, 'original', 'It’s a copy, need the original') + onoff(b, 'newEdition', 'Need another edition') + onoff(b, 'fresh', 'Old, need a new one') + onoff(b, 'letgo', 'Get rid of it')
           : onoff(b, 'buy', 'Want to buy')}${!have(b) || needs(b).length ? onoff(b, 'top', 'Most wanted') : ''}</div>
+        ${toBuy ? `<h3>How much you want it</h3><div class="togs row">${LEVELS.filter(l => l[0]).map(([v, l]) => `<button class="tog lbl" data-act="level" data-v="${v}" data-id="${b.id}" aria-pressed="${b.level === v}">${bi(l)}</button>`).join('')}</div>` : ''}
         ${have(b) || is.buy(b) ? '' : `<div class="acts">${btn('got', b, 'I have it now')}</div>`}</div>`,
       `<div class="pg"><h3>Reading</h3><div class="togs">${[['want', 'Want to read'], ['reading', 'Reading'], ['done', 'Finished']].map(([v, l]) =>
           `<button class="tog lbl" data-act="reading" data-v="${v}" data-id="${b.id}" aria-pressed="${b.read === v}">${bi(l)}</button>`).join('')}</div>
@@ -375,7 +392,7 @@
   const form = $('form'), F = form.elements;
   let editing = null, pic = { cover: '', tint: '' };
   const AS = { own: { own: 'yes' }, buy: { own: 'no', buy: true }, read: { own: 'no', read: 'want' } };
-  const FIELDS = ['title', 'author', 'isbn', 'series', 'volume', 'edition', 'publisher', 'year', 'language', 'format', 'topic', 'place', 'lentTo', 'wantEdition', 'hall', 'stand', 'shop', 'price', 'notes', 'own', 'read'];
+  const FIELDS = ['title', 'author', 'isbn', 'series', 'volume', 'edition', 'publisher', 'year', 'language', 'format', 'topic', 'place', 'lentTo', 'wantEdition', 'hall', 'stand', 'shop', 'price', 'notes', 'own', 'read', 'level'];
   const CHECKS = ['buy', 'top', 'original', 'newEdition', 'fresh', 'letgo'];
 
   function openForm(b, isNew) {
@@ -383,8 +400,9 @@
     b = Store.clean({ ...b, id: editing?.id });
     form.reset();
     FIELDS.forEach(k => { F[k].value = b[k]; });
-    F.read.forEach(r => { r.checked = r.value === b.read; });   // RadioNodeList can't select an empty value
+    ['read', 'level'].forEach(k => F[k].forEach(r => { r.checked = r.value === b[k]; }));   // RadioNodeList can't select an empty value
     CHECKS.forEach(k => { F[k].checked = b[k]; });
+    linksForm(b.links);
     pic = { cover: b.cover, tint: b.tint };
     asked++;                                              // drop answers still on their way for another book
     $('edit-h').textContent = isNew ? 'Add a book' : 'Edit book';
@@ -396,13 +414,28 @@
     $('edit').showModal();
     if (isNew) F.title.focus();
   }
-  const draft = () => ({ ...Object.fromEntries(FIELDS.map(k => [k, F[k].value])), ...Object.fromEntries(CHECKS.map(k => [k, F[k].checked])), ...pic });
+  // One row per store: a name if you want one, and the link. There is always an empty row to paste into.
+  function linkRow(l = {}) {
+    $('linkRows').insertAdjacentHTML('beforeend', `<div class="link-row"><input class="l-name" dir="auto" autocomplete="off" placeholder="Store name" aria-label="Store name" value="${esc(l.name)}">
+      <input class="l-url" type="url" dir="ltr" autocomplete="off" placeholder="https://…" aria-label="Link to the book in that store" value="${esc(l.url)}"><button type="button" class="x" aria-label="Remove this link"></button></div>`);
+  }
+  function linksForm(list) { $('linkRows').textContent = ''; list.forEach(linkRow); if (!list.length) linkRow(); }
+  const linkRows = () => [...$('linkRows').children].map(el => ({ el: el.querySelector('.l-url'), name: el.querySelector('.l-name').value, url: el.querySelector('.l-url').value }));
+  $('linkAdd').onclick = () => { linkRow(); $('linkRows').lastElementChild.querySelector('.l-url').focus(); };
+  $('linkRows').onclick = e => {
+    const x = e.target.closest('.x');
+    if (!x) return;
+    x.parentElement.remove();
+    if (!$('linkRows').children.length) linkRow();
+    $('linkAdd').focus();
+  };
+  const draft = () => ({ links: linkRows().map(Store.link).filter(Boolean), ...Object.fromEntries(FIELDS.map(k => [k, F[k].value])), ...Object.fromEntries(CHECKS.map(k => [k, F[k].checked])), ...pic });
   function sync() {
     const d = draft();
     form.querySelectorAll('[data-when]').forEach(el => { el.hidden = !el.dataset.when.split(' ').includes(d.own); });
     const wants = d.own === 'yes' ? d.original || d.newEdition || d.fresh : d.buy || d.top;
     $('topRow').parentElement.hidden = d.own === 'yes' && !wants;
-    $('wantEditionRow').hidden = $('buyAt').hidden = !wants;
+    $('wantEditionRow').hidden = $('buyAt').hidden = $('levelRow').hidden = $('linksRow').hidden = !wants;
     $('noPic').hidden = !pic.cover;
     $('pic').innerHTML = Cover.html({ ...d, title: d.title || 'Title' });
     const twin = d.title.trim() || d.isbn.trim() ? books.filter(b => b.id !== editing?.id && Match.same(b, d)) : [];
@@ -411,13 +444,15 @@
     $('dupe').classList.toggle('own', twin.some(have));
     $('save').textContent = editing ? 'Save changes' : twin.length ? 'Add it anyway' : 'Add book';
   }
-  form.addEventListener('input', () => { F.title.setCustomValidity(''); sync(); });
+  form.addEventListener('input', e => { F.title.setCustomValidity(''); if (e.target.matches('.l-url')) e.target.setCustomValidity(''); sync(); });
   // "Want to buy" off means it can't be most wanted either.
   F.buy.addEventListener('change', () => { if (!F.buy.checked) F.top.checked = false; sync(); });
   F.top.addEventListener('change', () => { if (F.top.checked && F.own.value !== 'yes') F.buy.checked = true; sync(); });
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (!F.title.value.trim()) { F.title.setCustomValidity('Write the title first.'); F.title.reportValidity(); return; }
+    const bad = $('linksRow').hidden ? null : linkRows().find(l => l.url.trim() && !Store.link(l));
+    if (bad) { bad.el.setCustomValidity('That isn’t a web address. Copy it from the store’s page, like https://store.com/book'); bad.el.reportValidity(); return; }
     await save([{ ...(editing || { added: Date.now() }), ...draft() }], editing ? 'Changes saved' : 'Book added');
     $('edit').close();
     $('q').value = ''; $('answer').hidden = true;
@@ -507,7 +542,7 @@
     $('qTitle').value = '';
     $('places').innerHTML = [...new Set(books.map(x => x.place).filter(Boolean))].map(v => `<option value="${esc(v)}">`).join('');
     say(''); drawPicks(); drawAdded();
-    $('qPlaceRow').hidden = Q.as.value !== 'own';
+    quickRows();
     $('quick').showModal();
     $('qTitle').focus();
   }
@@ -525,7 +560,9 @@
     $('qAdded').innerHTML = added.length ? `<h3>${count(added.length, 'book', 'books')} added</h3><ul class="added">${added.map(id => byId(id)).filter(Boolean).map(b =>
       `<li><span class="mini">${Cover.html(b)}</span><span><b dir="auto">${name(b)}</b><span dir="auto">${by(b)}</span></span><button type="button" class="link" data-undo="${b.id}" aria-label="Remove ${esc(b.title)}">Remove</button></li>`).join('')}</ul>` : '';
   }
-  $('quickForm').addEventListener('change', () => { $('qPlaceRow').hidden = Q.as.value !== 'own'; });
+  function quickRows() { $('qPlaceRow').hidden = Q.as.value !== 'own'; $('qLevelRow').hidden = Q.as.value !== 'buy'; }
+  $('quickForm').addEventListener('change', quickRows);
+  const quickLevel = () => Q.as.value === 'buy' ? Q.level.value : '';
   $('qTitle').oninput = () => {
     const text = $('qTitle').value.trim(), turnNo = ++webTurn;
     sel = -1; sureOf = ''; say('');
@@ -560,7 +597,7 @@
     const b = { ...withAuthor({ title: p.title, author: p.author || '' }), isbn: p.isbn || spareIsbn, year: p.year || '' };
     const twin = books.find(x => Match.same(x, b));
     if (twin && !anyway) { say(`<b dir="auto">${name(twin)}</b><br>${esc(status(twin))}. Press Enter again to add it anyway.`, have(twin)); return false; }
-    const [made] = await save([{ ...b, ...AS[Q.as.value], place: Q.as.value === 'own' ? Q.place.value : '', added: Date.now() }]);
+    const [made] = await save([{ ...b, ...AS[Q.as.value], place: Q.as.value === 'own' ? Q.place.value : '', level: quickLevel(), added: Date.now() }]);
     spareIsbn = '';
     added.unshift(made.id);
     say(''); drawAdded();
@@ -604,7 +641,7 @@
     $('qTitle').focus();
   };
   $('qFull').onclick = () => {
-    const b = { ...withAuthor(Match.parseLine($('qTitle').value)), ...AS[Q.as.value], place: Q.place.value };
+    const b = { ...withAuthor(Match.parseLine($('qTitle').value)), ...AS[Q.as.value], place: Q.as.value === 'own' ? Q.place.value : '', level: quickLevel() };
     $('quick').close();
     openForm(b, true);
   };
@@ -718,10 +755,10 @@
     const sum = l => l.reduce((n, b) => n + amount(b), 0);
     $('shoppingList').innerHTML = !list.length ? '<p>Nothing to buy. Books you want, and copies that need replacing, show up here.</p>'
       : [...groups].sort(([a], [b]) => a[0] - b[0] || order(a.slice(1), b.slice(1))).map(([key, g]) => `<section class="sl"><h3>${g.title}<span class="hint">${count(g.books.length, 'book', 'books')}${sum(g.books) ? ` · ${egp(sum(g.books))}` : ''}</span></h3>
-        <ul>${g.books.sort((a, b) => order(a.stand || '~', b.stand || '~') || b.top - a.top || order(a.title, b.title)).map(b => `<li>
+        <ul>${g.books.sort((a, b) => order(a.stand || '~', b.stand || '~') || rank(a) - rank(b) || b.top - a.top || order(a.title, b.title)).map(b => `<li>
           <button class="tick" data-act="${have(b) ? 'replaced' : 'got'}" data-id="${b.id}" aria-label="Bought: ${esc(b.title)}"></button>
           ${b.stand ? `<b class="stand"><bdi>${esc(b.stand)}</bdi></b>` : ''}<span class="mini">${Cover.html(b)}</span>
-          <span class="sl-t"><b dir="auto"><button class="plain" data-act="edit" data-id="${b.id}">${name(b)}</button></b><span dir="auto">${[by(b), esc(b.wantEdition), key[0] < 3 && esc(b.shop), b.top && 'Most wanted'].filter(Boolean).join(' · ')}</span>${have(b) ? `<span>Replaces yours: needs ${needs(b).join(' and ')}</span>` : ''}</span>
+          <span class="sl-t"><b dir="auto"><button class="plain" data-act="edit" data-id="${b.id}">${name(b)}</button></b><span dir="auto">${[by(b), esc(b.wantEdition), key[0] < 3 && esc(b.shop), levelName(b), b.top && 'Most wanted'].filter(Boolean).join(' · ')}</span>${have(b) ? `<span>Replaces yours: needs ${needs(b).join(' and ')}</span>` : ''}${b.links.length ? `<span class="acts">${links(b)}</span>` : ''}</span>
           ${b.price ? `<span class="sl-p">${amount(b) ? egp(amount(b)) : esc(b.price)}</span>` : ''}</li>`).join('')}</ul></section>`).join('');
     const total = sum(list), bare = list.filter(b => !amount(b)).length;
     $('shoppingSum').textContent = total ? `${egp(total)}${bare ? `, ${bare} without a price` : ''}` : '';
@@ -745,10 +782,13 @@
     },
     edit: b => openForm(b), look: (b, el) => look(b.id, 0, (el.closest('li, article, .rr-book') || el).querySelector('.cov')?.getBoundingClientRect()), pick,
     colours: () => { const on = document.documentElement.classList.toggle('true-colours'); localStorage.setItem('colours', on ? 'own' : 'print'); $('colours').setAttribute('aria-pressed', on); },
-    got: b => change(b, { own: 'yes', buy: false, top: false, edition: b.edition || b.wantEdition, wantEdition: '', hall: '', stand: '' }, 'Moved to the books you have'),
-    replaced: b => change(b, { original: false, newEdition: false, fresh: false, top: false, wantEdition: '', hall: '', stand: '' }, 'Marked as replaced'),
+    got: b => change(b, { own: 'yes', buy: false, top: false, level: '', edition: b.edition || b.wantEdition, wantEdition: '', hall: '', stand: '' }, 'Moved to the books you have'),
+    replaced: b => change(b, { original: false, newEdition: false, fresh: false, top: false, level: '', wantEdition: '', hall: '', stand: '' }, 'Marked as replaced'),
     gone: b => change(b, { own: 'gone', letgo: false, top: false, buy: false }, 'Marked as gone. Search will still remember it.'),
     keep: b => change(b, { letgo: false }, 'Keeping it'),
+    level: (b, el) => change(b, { level: b.level === el.dataset.v ? '' : el.dataset.v }),
+    links: b => { openForm(b); $('linksRow').scrollIntoView({ block: 'center' }); ([...$('linkRows').querySelectorAll('.l-url')].find(i => !i.value) || $('linkAdd')).focus(); },
+    buytab: (b, el) => { buyFilter = el.dataset.k; render(); },
     top: b => change(b, { top: !b.top }, b.top ? 'Off the most wanted shelf' : 'On the most wanted shelf'),
     start: b => change(b, { read: 'reading' }, 'Marked as reading'),
     finish: b => change(b, { read: 'done' }, 'Marked as finished'),
@@ -773,6 +813,12 @@
     if (el.dataset.id && !b) return;
     ACT[el.dataset.act](b, el);
   });
+  document.addEventListener('change', async e => {
+    const s = e.target.closest('[data-level]'), b = s && byId(s.dataset.id), home = s?.closest('section')?.id;
+    if (!b) return;
+    await change(b, { level: s.value }, s.value ? `Marked “${levelName({ level: s.value })}”` : 'Level cleared');
+    document.querySelector(`#${home} select[data-id="${b.id}"]`)?.focus({ preventScroll: true });
+  });
   $('sort').onchange = e => { localStorage.setItem('sort', e.target.value); drawLibrary(); };
   if (SORT[localStorage.getItem('sort')]) $('sort').value = localStorage.getItem('sort');
 
@@ -794,6 +840,8 @@
     if (on && ind) { ind.style.width = on.offsetWidth + 'px'; ind.style.transform = `translateX(${on.offsetLeft}px)`; }
     if (on) $('tabs').scrollLeft = on.offsetLeft - ($('tabs').clientWidth - on.offsetWidth) / 2;
   }
+  // A short last section can't reach the middle of the screen, so the end of the page counts as it.
+  addEventListener('scroll', () => { if (here !== 'go' && scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) { here = 'go'; spy(); } }, { passive: true });
   const seen = new IntersectionObserver(es => { es.forEach(x => { if (x.isIntersecting) here = x.target.id; }); spy(); }, { rootMargin: '-35% 0px -60% 0px' });
   SECTIONS.forEach(([k]) => seen.observe($(k)));
 
@@ -836,9 +884,15 @@
   // Dummy books fill an empty library once, until the real ones come. Removed ones stay removed.
   async function seed() {
     await load();
-    if (books.length || localStorage.getItem('samples-shown')) { localStorage.setItem('samples-shown', '1'); return; }
+    if (books.length || localStorage.getItem('samples-shown')) {
+      // Dummy books from before there were levels get theirs.
+      const old = localStorage.getItem('samples-shown') === '2' ? [] : books.filter(b => b.sample && !b.level).map(b => ({ ...b, level: SAMPLES.find(s => s.title === b.title)?.level || '' })).filter(b => b.level);
+      localStorage.setItem('samples-shown', '2');
+      if (old.length) { await Store.put(old); await load(); }
+      return;
+    }
     await Store.put(SAMPLES.map((b, i) => Store.clean({ ...b, id: 'sample-' + i, sample: true, added: Date.now() - i })));   // fixed ids: two tabs can't add them twice
-    localStorage.setItem('samples-shown', '1');
+    localStorage.setItem('samples-shown', '2');
     await load();
   }
   seed().catch(e => {

@@ -174,6 +174,7 @@
 .ink { position: absolute; inset: -6%; width: 112%; height: 112%; z-index: 5; pointer-events: none; }
 .togs { display: grid; justify-items: start; gap: 8px; }
 .tog { min-height: 33px; padding: 0 13px; border: 1px solid var(--rule); background: none; text-align: start; transition: background-color .35s var(--ease), color .35s var(--ease); }
+.togs.row { display: flex; flex-wrap: wrap; }
 .tog[aria-pressed=true] { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
 .look-top { position: absolute; z-index: 1000; inset: 0 0 auto; height: 84px; display: grid; place-items: center; pointer-events: none; }
 .look-top .box { position: absolute; left: 32px; pointer-events: auto; }
@@ -201,7 +202,8 @@
   .ab-book { zoom: .75; }
   .ab-cap h3 { font-size: 23px; }
   .mg-grid { gap: 36px 16px; }
-  .fx-row { padding-inline: 14px; }
+  .fx-scene { max-width: none; margin-inline: -16px; width: auto; }
+  .fx-row { padding-inline: 30px; }
   .look-top { height: 64px; }
   .look-top .box { left: 16px; }
 }

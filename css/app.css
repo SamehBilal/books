@@ -13,7 +13,8 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scroll-behavior: smooth; scroll-padding-top: 124px; }
+html:has(dialog[open]) { overflow: hidden; }
+html { scrollbar-gutter: stable; scroll-behavior: smooth; scroll-padding-top: 124px; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 500 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
 ul { list-style: none; }
@@ -83,7 +84,8 @@ button { cursor: pointer; }
 .cursor { position: fixed; top: 0; left: 0; width: 58px; height: 58px; margin: -29px 0 0 -29px; pointer-events: none; z-index: 100; display: none; will-change: transform; }
 .cursor.on { display: block; }
 .cursor.off { visibility: hidden; }
-.own-cursor :is(body, .top, main):not(dialog), .own-cursor :is(.top, main) *:not(input, select) { cursor: none; }
+.own-cursor body, .own-cursor :is(.top, main) *:not(input, select, #menu, #menu *) { cursor: none; }
+.own-cursor :is(dialog, [popover]) { cursor: auto; }
 .cursor-ring { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--ink); transition: transform .5s var(--ease), background-color .4s var(--ease), border-color .4s var(--ease); }
 .cursor-dot { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--ink); transition: transform .4s var(--ease); }
 .cursor-label { position: absolute; inset: 0; display: grid; place-items: center; place-content: center; text-align: center; font: 600 10px/1.35 var(--sans); letter-spacing: .1em; color: #fff; transform: scale(0); transition: transform .45s var(--ease); }
@@ -210,6 +212,20 @@ details[open] summary { margin-bottom: 14px; }
 .added li { padding-inline: 0; border-top: 1px solid var(--line); }
 
 /* Where to buy, shopping list, imports */
+.level { height: 25px; padding: 0 6px; border: 1px solid var(--rule); border-radius: 0; background: var(--paper); font: 600 10.5px/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; }
+.level.now { background: var(--stop); border-color: var(--stop); color: #fff; }
+.level.must { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+.level.soon { border-color: var(--cobalt); color: var(--cobalt); }
+.level.maybe { border-style: dashed; }
+.level option { background: var(--sheet); color: var(--ink); }
+.shop { max-width: 100%; text-transform: none; letter-spacing: .02em; }
+.shop bdi { overflow: hidden; text-overflow: ellipsis; }
+.links { border: 0; margin: 0; padding: 0; min-width: 0; }
+.links legend { padding: 0; margin-bottom: 4px; font: 600 10.5px/1 var(--sans); letter-spacing: .09em; text-transform: uppercase; }
+.link-row { display: grid; grid-template-columns: 1fr 2fr 44px; gap: 0 12px; align-items: end; margin-bottom: 6px; }
+.link-row .x { height: 42px; }
+.links .btn { margin-top: 6px; }
+.buy-chips { justify-content: center; margin: -24px 0 52px; }
 .buyat { display: grid; grid-template-columns: 1fr 1fr 2fr 1fr; gap: 12px; border: 0; margin: 0; padding: 0; min-width: 0; }
 .buyat legend { padding: 0; margin-bottom: 10px; }
 .buy-acts { justify-content: center; margin: -22px 0 52px; }
@@ -228,6 +244,9 @@ details[open] summary { margin-bottom: 14px; }
 .sheet .gr-row select { width: auto; margin: 0; }
 @media (max-width: 620px) {
   .buyat { grid-template-columns: 1fr 1fr; }
+  .link-row { grid-template-columns: 1fr 44px; margin-bottom: 14px; }
+  .link-row .l-name { grid-column: 1 / -1; }
+  .level { height: 33px; }
 }
 @media print {
   body:has(#shopping[open]) > :not(#shopping) { display: none !important; }

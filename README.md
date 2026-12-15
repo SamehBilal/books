@@ -37,6 +37,9 @@ The artwork is in `assets/print/` (`c-` covers, `s-` spines, `worn` the worn edg
   When both apps are on one address, the menu offers to bring the lists over directly.
 
 ## Buying
+Each book to buy has a level: **Now now**, **Must have**, **Soon** or **Maybe**. The list is sorted by it and can be filtered by it.
+**Store link** saves links to the book in online stores, with an optional name for each. They show as buttons that open the store in a new tab.
+
 **Shopping list** gathers the books to buy and the copies to replace: the book fair hall by hall in stand order, then shop by shop, with prices
 and a total. Set the hall, stand, shop and price when editing a book. Tick a book once it's bought. It prints as a paper list.
 
