@@ -5,7 +5,7 @@ html { --smooth: cubic-bezier(.22,1,.36,1); --slab: cubic-bezier(.76,0,.24,1); -
 
 /* ---------- Opening logo: each piece slides into its own window, then out again ---------- */
 .splash, .logo-mark { display: none; }
-.m-load .splash { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; background: var(--paper); color: var(--ink); transition: opacity .18s ease-out; animation: splash-away 0s 8s forwards; }
+.m-load .splash { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; background: var(--paper); color: var(--ink); transition: opacity .35s ease-out; animation: splash-away 0s 8s forwards; }
 .m-load .splash.done { opacity: 0; pointer-events: none; }
 .m-load .splash.gone { display: none; }
 @keyframes splash-away { to { visibility: hidden; } }   /* never traps the page if the script fails */
@@ -13,16 +13,16 @@ html { --smooth: cubic-bezier(.22,1,.36,1); --slab: cubic-bezier(.76,0,.24,1); -
 .mark svg { overflow: hidden; }
 .mark path { opacity: 0; transform-box: view-box; }
 .still .mark path { opacity: 1; }
-.playing .mark path { opacity: 1; animation: .36s var(--slab) both; }
+.playing .mark path { opacity: 1; animation: .85s var(--slab) both; }
 .playing .mk-mim path { animation-name: from-right; }
-.playing .mk-tail path { animation-name: from-left; animation-duration: .32s; animation-delay: 40ms; }
-.playing .mk-kaf path { animation-name: from-top; animation-duration: .27s; animation-delay: 90ms; }
-.playing .mk-teeth path { animation-name: from-bottom; animation-duration: .27s; animation-delay: 115ms; }
-.leaving .mark path { opacity: 1; animation: .2s var(--slab) forwards; }
+.playing .mk-tail path { animation-name: from-left; animation-duration: .8s; animation-delay: .1s; }
+.playing .mk-kaf path { animation-name: from-top; animation-duration: .7s; animation-delay: .25s; }
+.playing .mk-teeth path { animation-name: from-bottom; animation-duration: .7s; animation-delay: .35s; }
+.leaving .mark path { opacity: 1; animation: .45s var(--slab) forwards; }
 .leaving .mk-mim path { animation-name: to-left; }
-.leaving .mk-tail path { animation-name: to-right; animation-delay: 20ms; }
-.leaving .mk-kaf path { animation-name: to-top; animation-delay: 35ms; }
-.leaving .mk-teeth path { animation-name: to-bottom; animation-delay: 40ms; }
+.leaving .mk-tail path { animation-name: to-right; animation-delay: 40ms; }
+.leaving .mk-kaf path { animation-name: to-top; animation-delay: 70ms; }
+.leaving .mk-teeth path { animation-name: to-bottom; animation-delay: 80ms; }
 @keyframes from-right { from { transform: translateX(105%); } }
 @keyframes from-left { from { transform: translateX(-105%); } }
 @keyframes from-top { from { transform: translateY(-105%); } }
@@ -111,7 +111,6 @@ html { --smooth: cubic-bezier(.22,1,.36,1); --slab: cubic-bezier(.76,0,.24,1); -
 @keyframes nav-spring { 0% { transform: scale(.86); } 55% { transform: scale(1.1); } }
 
 /* ---------- Animations. The cards and the slide between sections are in js/midad.js ---------- */
-.sweep { position: fixed; inset: 0 0 auto; z-index: 115; height: 2.5px; background: var(--cobalt); transform: scaleX(0); transform-origin: left; pointer-events: none; }
 .m-move main { overflow-x: clip; }   /* the slide between sections must not widen the page */
 .m-move :is(.btn, .chip, .tog, .s3-arrow, .mg, .x) { transition: transform .14s var(--smooth), background-color .14s ease, color .14s ease, border-color .14s ease; }
 .m-move :is(.btn, .chip, .tog, .s3-arrow, .x):active { transform: scale(.965); }

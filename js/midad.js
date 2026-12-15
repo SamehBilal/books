@@ -12,13 +12,13 @@
     const s = $('splash'), later = (ms, f) => setTimeout(f, ms);
     playing = true;
     s.className = 'splash';
-    const end = () => { s.classList.add('done'); later(200, () => { s.classList.add('gone'); playing = false; }); };
+    const end = () => { s.classList.add('done'); later(350, () => { s.classList.add('gone'); playing = false; }); };
     // With animations turned off on the device, the logo just shows for a moment.
-    if (calm.matches) { s.classList.add('still'); return later(700, end); }
+    if (calm.matches) { s.classList.add('still'); return later(1500, end); }
     // Timers, not frames: a page opened in the background draws none, and would stay covered.
     later(40, () => s.classList.add('playing'));
-    later(720, () => s.classList.replace('playing', 'leaving'));
-    later(890, end);
+    later(1900, () => s.classList.replace('playing', 'leaving'));
+    later(2420, end);
   }
 
   // Cards rise in a wave the first time each one comes on screen.
@@ -43,13 +43,12 @@
   // If the books can't be loaded, the page still has to say so.
   setTimeout(() => { if (!opened && on('load')) { opened = true; play(); } }, 4000);
 
-  // Going to a section: jump there and slide it in from its side, with a line sweeping across the top.
+  // Going to a section: jump there and slide it in from its side.
   $('tabs').addEventListener('click', e => {
     const a = e.target.closest('a'), all = [...$('tabs').querySelectorAll('a')];
     if (!a || !moving() || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const from = all.findIndex(x => x.hasAttribute('aria-current')), to = all.indexOf(a);
     $(a.dataset.k).scrollIntoView({ behavior: 'instant' });
-    $('sweep').animate([{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(.75)', opacity: 1, offset: .65 }, { transform: 'none', opacity: 0 }], { duration: 380, easing: SMOOTH });
     if (from !== to) $(a.dataset.k).animate([{ opacity: .32, transform: `translateX(${to > from ? 18 : -18}px)` }, { opacity: 1, transform: 'none' }], { duration: 210, easing: SMOOTH });
   });
 
