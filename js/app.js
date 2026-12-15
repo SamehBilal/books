@@ -21,6 +21,7 @@
   const by = b => b.author ? esc(b.author) : '';
   const name = b => esc(b.title + (b.volume ? `, vol. ${b.volume}` : ''));
   const btn = (act, b, text, cls = '') => `<button class="btn small ${cls}" data-act="${act}" data-id="${b.id}">${text}</button>`;
+  const where = b => [b.hall && `Hall ${b.hall}`, b.stand, b.shop].filter(Boolean).join(' · ');
   const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
   // ---------- Saving ----------
@@ -106,7 +107,7 @@
   const newest = (a, b) => b.added - a.added;
   function drawBuy() {
     const list = books.filter(is.buy).sort((a, b) => b.top - a.top || newest(a, b));
-    $('b-buy').innerHTML = list.length ? `<ul class="ab-list">${list.map(b => animated(b)).join('')}</ul>`
+    $('b-buy').innerHTML = list.length ? `<div class="acts buy-acts"><button class="btn" data-act="shopping">Shopping list</button></div><ul class="ab-list">${list.map(b => animated(b)).join('')}</ul>`
       : empty('Books you want to buy go here.', 'data-act="quick" data-as="buy"', 'Add a book to buy');
   }
   function drawGo() {
@@ -205,6 +206,10 @@
     if (sel && home) document.querySelector(`#${home} button${sel}`)?.focus({ preventScroll: true });
     if (!$('answer').hidden) answer();
     if ($('look').open) drawPages();
+    if ($('shopping').open) drawShopping();
+    const lists = bookListHere();
+    $('fromBookList').hidden = !lists.length;
+    $('fromBookList').textContent = `Bring in ${count(lists.length, 'book', 'books')} from Book List`;
     const at = localStorage.getItem('lastBackup');
     $('backupNote').textContent = at ? `Last backup: ${new Date(+at).toLocaleDateString()}` : 'Your books are stored in this browser only. Save a backup file now and then.';
   }
@@ -245,8 +250,9 @@
     const main = is.buy(b) ? btn('got', b, 'I bought it', 'solid') : needs(b).length ? btn('replaced', b, 'I replaced it', 'solid') : b.letgo ? btn('gone', b, 'It’s gone', 'solid') : '';
     return [
       [`<div class="pg"><h2 dir="auto">${name(b)}</h2><p class="pg-by" dir="auto">${by(b)}</p><p class="pg-status">${esc(status(b))}</p>
-        <dl>${fact('Edition', b.edition)}${fact('Looking for', b.wantEdition)}${fact('Publisher', b.publisher)}${fact('Year', b.year)}${fact('Series', b.series)}${fact('Language', b.language)}${fact('Format', b.format)}${fact('Topic', b.topic)}${fact('Kept in', b.place)}${fact('ISBN', b.isbn)}</dl>
-        <div class="acts">${main}${btn('edit', b, 'Edit')}</div></div>`,
+        <dl>${fact('Edition', b.edition)}${fact('Looking for', b.wantEdition)}${is.buy(b) || needs(b).length ? fact('Buy at', where(b)) : ''}${fact('Price', b.price && `EGP ${b.price}`)}${fact('Publisher', b.publisher)}${fact('Year', b.year)}${fact('Series', b.series)}${fact('Language', b.language)}${fact('Format', b.format)}${fact('Topic', b.topic)}${fact('Kept in', b.place)}${fact('ISBN', b.isbn)}</dl>
+        <div class="acts">${main}${btn('edit', b, 'Edit')}</div>
+        <p class="pg-links">Reviews: <a href="https://www.goodreads.com/search?q=${encodeURIComponent(`${b.title} ${b.author}`.trim())}" target="_blank" rel="noopener">Goodreads</a> · <a href="https://www.abjjad.com/search?kw=${encodeURIComponent(b.title)}" target="_blank" rel="noopener" lang="ar">أبجد</a></p></div>`,
       `<div class="pg-cover">${Cover.html(b)}</div>`],
       [`<div class="pg"><h3>The book</h3><div class="togs">${have(b)
           ? onoff(b, 'original', 'It’s a copy, need the original') + onoff(b, 'newEdition', 'Need another edition') + onoff(b, 'fresh', 'Old, need a new one') + onoff(b, 'letgo', 'Get rid of it')
@@ -312,7 +318,7 @@
   const form = $('form'), F = form.elements;
   let editing = null, pic = { cover: '', tint: '' };
   const AS = { own: { own: 'yes' }, buy: { own: 'no', buy: true }, read: { own: 'no', read: 'want' } };
-  const FIELDS = ['title', 'author', 'isbn', 'series', 'volume', 'edition', 'publisher', 'year', 'language', 'format', 'topic', 'place', 'lentTo', 'wantEdition', 'notes', 'own', 'read'];
+  const FIELDS = ['title', 'author', 'isbn', 'series', 'volume', 'edition', 'publisher', 'year', 'language', 'format', 'topic', 'place', 'lentTo', 'wantEdition', 'hall', 'stand', 'shop', 'price', 'notes', 'own', 'read'];
   const CHECKS = ['buy', 'top', 'original', 'newEdition', 'fresh', 'letgo'];
 
   function openForm(b, isNew) {
@@ -328,7 +334,7 @@
     $('del').hidden = isNew;
     $('found').innerHTML = '';
     $('moreFields').open = !isNew && ['series', 'volume', 'edition', 'publisher', 'place', 'lentTo'].some(k => b[k]);
-    for (const [id, k] of [['topics', 'topic'], ['places', 'place']]) $(id).innerHTML = [...new Set(books.map(x => x[k]).filter(Boolean))].map(v => `<option value="${esc(v)}">`).join('');
+    for (const [id, k] of [['topics', 'topic'], ['places', 'place'], ['shops', 'shop']]) $(id).innerHTML = [...new Set(books.map(x => x[k]).filter(Boolean))].map(v => `<option value="${esc(v)}">`).join('');
     sync();
     $('edit').showModal();
     if (isNew) F.title.focus();
@@ -339,7 +345,7 @@
     form.querySelectorAll('[data-when]').forEach(el => { el.hidden = !el.dataset.when.split(' ').includes(d.own); });
     const wants = d.own === 'yes' ? d.original || d.newEdition || d.fresh : d.buy || d.top;
     $('topRow').parentElement.hidden = d.own === 'yes' && !wants;
-    $('wantEditionRow').hidden = !wants;
+    $('wantEditionRow').hidden = $('buyAt').hidden = !wants;
     $('noPic').hidden = !pic.cover;
     $('pic').innerHTML = Cover.html({ ...d, title: d.title || 'Title' });
     const twin = d.title.trim() || d.isbn.trim() ? books.filter(b => b.id !== editing?.id && Match.same(b, d)) : [];
@@ -371,7 +377,7 @@
   $('photo').onchange = e => { const f = e.target.files[0]; if (f) setPic(() => Cover.fromBlob(f), () => toast('That picture couldn’t be opened. Try a JPG or PNG.')); e.target.value = ''; };
   $('noPic').onclick = () => { pic = { cover: '', tint: '' }; sync(); };
 
-  // Open Library lookup for the open form: the ISBN if there is one, else title and author.
+  // Online lookup for the open form: the ISBN if there is one, else title and author.
   let results = [], asked = 0;
   $('lookup').onclick = async () => {
     const d = draft(), isbn = Match.isbn13(d.isbn) || Match.isbn13(d.title), turnNo = ++asked;
@@ -380,15 +386,15 @@
     let html;
     try {
       let docs = await Lookup.find(isbn || `${d.title} ${d.author}`);
-      if (!docs.length && !isbn && d.author.trim()) docs = await Lookup.find(d.title);   // the author may be filed in other letters
+      if (!isbn && d.author.trim() && !docs.some(x => Match.same({ title: x.title }, { title: d.title }))) docs = await Lookup.find(d.title);   // the author may be filed in other letters
       if (turnNo !== asked) return;
       results = docs;
       html = docs.length ? `<ul class="found">${docs.map((x, i) => `<li><button type="button" data-n="${i}">${thumb(x)}<span><b dir="auto">${esc(x.title)}</b><span dir="auto">${esc(x.author)}${x.year ? ` · ${+x.year}` : ''}</span></span></button></li>`).join('')}</ul>`
         : '<p class="hint">Nothing found. Fill it in yourself and add a photo of the cover.</p>';
-    } catch { html = '<p class="hint">Couldn’t reach Open Library. Check your connection and try again.</p>'; }
+    } catch { html = '<p class="hint">Couldn’t reach the book catalogues. Check your connection and try again.</p>'; }
     if (turnNo === asked) $('found').innerHTML = html;
   };
-  const thumb = x => x.coverId ? `<img src="https://covers.openlibrary.org/b/id/${+x.coverId}-S.jpg" alt="">` : '<span class="nopic"></span>';
+  const thumb = x => x.covers?.length ? `<img src="${esc(x.covers[0])}" alt="" loading="lazy" onerror="this.className='nopic';this.removeAttribute('src')">` : '<span class="nopic"></span>';
   $('found').onclick = async e => {
     const x = results[e.target.closest('[data-n]')?.dataset.n];
     if (!x) return;
@@ -399,14 +405,15 @@
     if (isIsbn || !keep(typed, x.title)) F.title.value = x.title;
     if (x.author && !keep(F.author.value || (isIsbn ? '' : typed), x.author)) F.author.value = x.author;
     F.year.value = F.year.value || x.year;
+    F.publisher.value = F.publisher.value || x.publisher;
+    if (F.publisher.value) $('moreFields').open = true;
     $('found').innerHTML = '';
     sync();
-    // Keep a copy so covers work offline; fall back to the link if the copy is refused.
-    if (x.coverId) await setPic(() => Lookup.picture(x.coverId), () => { pic = { cover: `https://covers.openlibrary.org/b/id/${x.coverId}-M.jpg`, tint: '' }; });
+    if (x.covers.length) await setPic(() => Lookup.picture(x.covers), () => toast('That cover couldn’t be downloaded. You can add a photo instead.'));
   };
 
   // ---------- Covers in the background, one a second, only when the match is certain ----------
-  const queue = [], tried = new Set();
+  const queue = [], tried = new Set(), hints = new Map();        // hints: cover links that came with an import
   let working = false;
   function wantCovers(ids) {
     queue.push(...ids.filter(id => !tried.has(id) && !queue.includes(id)));
@@ -420,7 +427,7 @@
       $('covers').textContent = `Finding covers, ${queue.length + 1} to go`;
       if (!b || b.cover) continue;
       try {
-        const got = await Lookup.coverFor(b);
+        const got = (hints.has(id) && await Lookup.picture(hints.get(id)).catch(() => null)) || await Lookup.coverFor(b);
         failed = 0;
         tried.add(id);
         if (got && byId(id) && !byId(id).cover) { await save([{ ...byId(id), ...got }]); found++; }
@@ -451,7 +458,7 @@
   function drawPicks() {
     $('qList').innerHTML = picks.map((p, i) => {
       const mine = books.find(b => Match.same(b, p));
-      return `<li role="option" id="qo${i}" data-n="${i}" aria-selected="${i === sel}">${p.coverId ? thumb(p) : ''}<span><b dir="auto">${esc(p.title)}</b><span dir="auto">${esc(p.author)}</span></span>${mine ? `<em>${have(mine) ? 'You have it' : 'Already listed'}</em>` : ''}</li>`;
+      return `<li role="option" id="qo${i}" data-n="${i}" aria-selected="${i === sel}">${p.covers?.length ? thumb(p) : ''}<span><b dir="auto">${esc(p.title)}</b><span dir="auto">${esc(p.author)}</span></span>${mine ? `<em>${have(mine) ? 'You have it' : 'Already listed'}</em>` : ''}</li>`;
     }).join('');
     $('qTitle').setAttribute('aria-expanded', picks.length > 0);
     sel >= 0 ? $('qTitle').setAttribute('aria-activedescendant', 'qo' + sel) : $('qTitle').removeAttribute('aria-activedescendant');
@@ -475,7 +482,7 @@
       if (turnNo !== webTurn) return;
       docs.filter(d => Lookup.arabic(text) === Lookup.arabic(d.title)).forEach(d => {
         const twin = picks.findIndex(p => Match.same(p, d));
-        if (twin < 0) picks.push(d); else if (d.coverId && !picks[twin].coverId) picks[twin] = { ...picks[twin], coverId: d.coverId, year: d.year };
+        if (twin < 0) picks.push(d); else if (d.covers.length && !picks[twin].covers?.length) picks[twin] = { ...picks[twin], covers: d.covers, year: d.year };
       });
       drawPicks();
     }, 500);
@@ -500,7 +507,7 @@
     spareIsbn = '';
     added.unshift(made.id);
     say(''); drawAdded();
-    (p.coverId ? Lookup.picture(p.coverId).then(async got => { if (byId(made.id)) { tried.add(made.id); await save([{ ...byId(made.id), ...got }]); } }, () => {}) : Promise.resolve(wantCovers([made.id]))).then(drawAdded);
+    (p.covers?.length ? Lookup.picture(p.covers).then(async got => { if (byId(made.id)) { tried.add(made.id); await save([{ ...byId(made.id), ...got }]); } }, () => {}) : Promise.resolve(wantCovers([made.id]))).then(drawAdded);
     return true;
   }
   $('quickForm').onsubmit = async e => {
@@ -514,7 +521,7 @@
       let d;
       try { [d] = await Lookup.find(isbn); } catch { /* same answer as not found */ }
       if (d) { if (!await quickAdd({ ...d, isbn })) { $('qTitle').value = isbn; if (sureOf === isbn) { await quickAdd({ ...d, isbn }, true); $('qTitle').value = ''; sureOf = ''; } else sureOf = isbn; } }
-      else { spareIsbn = isbn; say('Open Library doesn’t know that ISBN. Type the title and it’ll be saved with the number.'); }
+      else { spareIsbn = isbn; say('The online catalogues don’t know that ISBN. Type the title and it’ll be saved with the number.'); }
       return;
     }
     const p = sel >= 0 ? picks[sel] : Match.parseLine(text), key = p.title + '|' + p.author;
@@ -575,7 +582,7 @@
   function backup() {
     const a = document.createElement('a'), day = new Date().toISOString().slice(0, 10);
     a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'my-library', version: 1, saved: new Date().toISOString(), books }, null, 1)], { type: 'application/json' }));
-    a.download = `my-library-${day}.json`;
+    a.download = `maktabty-${day}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     localStorage.setItem('lastBackup', Date.now());
@@ -584,16 +591,86 @@
   $('restoreFile').onchange = async e => {
     const f = e.target.files[0];
     if (!f) return;
-    let data;
-    try { data = JSON.parse(await f.text()); } catch { /* answered just below */ }
+    const text = await f.text(), shelves = Import.goodreads(text);
     e.target.value = '';
-    if (data?.app !== 'my-library' || !Array.isArray(data.books)) { toast('That isn’t a My Library backup file.'); return; }
+    if (shelves) return openGoodreads(shelves);
+    let data;
+    try { data = JSON.parse(text); } catch { /* answered just below */ }
+    if (data?.app === 'book-list') return bringIn(Import.bookList(data.lists));
+    if (data?.app !== 'my-library' || !Array.isArray(data.books)) { toast('That isn’t a Maktabty backup, a Book List export or a Goodreads export.'); return; }
     // Merge: the newer version of each book wins, and nothing here is removed.
     const incoming = data.books.filter(b => b && b.title).map(Store.clean).filter(b => { const mine = byId(b.id); return !mine || b.updated > mine.updated; });
     if (incoming.length) await Store.put(incoming);
     await load();
     toast(incoming.length ? `${count(incoming.length, 'book', 'books')} restored` : 'Everything in that backup is already here');
   };
+
+  // ---------- Import ----------
+  async function bringIn(list) {
+    const add = [];
+    for (const b of list) if (!books.concat(add).some(x => Match.same(x, b))) add.push(b);
+    const skipped = list.length - add.length, had = skipped ? `, ${skipped} already here` : '';
+    if (!add.length) { toast(list.length ? 'Those books are all here already' : 'There are no books in that file'); return; }
+    const now = Date.now();
+    const made = await save(add.map(({ covers, ...b }, i) => ({ ...b, added: b.added || now - i })), `${count(add.length, 'book', 'books')} added${had}`);
+    made.forEach((b, i) => { if (add[i].covers?.length) hints.set(b.id, add[i].covers); });
+    wantCovers(made.map(b => b.id));
+  }
+  // Book List keeps its lists in this same browser when both apps are on one address.
+  function bookListHere() {
+    let lists;
+    try { lists = JSON.parse(localStorage.getItem('bl-lists'))?.lists; } catch { /* not ours to fix */ }
+    return lists ? Import.bookList(lists).filter(b => !books.some(x => Match.same(x, b))) : [];
+  }
+
+  let shelves = [];
+  const SHELF = { read: 'Read', 'currently-reading': 'Currently reading', 'to-read': 'Want to read' };
+  function openGoodreads(rows) {
+    shelves = rows;
+    const names = [...new Set(rows.map(r => r.shelf))];
+    $('grShelves').innerHTML = names.map((s, i) => `<label class="gr-row"><span><b dir="auto">${esc(SHELF[s] || s)}</b> <span class="hint">${count(rows.filter(r => r.shelf === s).length, 'book', 'books')}</span></span>
+      <select data-n="${i}" aria-label="${esc(SHELF[s] || s)}: do you have them?"><option value="">Choose…</option><option value="own">I have them</option><option value="buy">I want to buy them</option><option value="no">I don’t have them</option><option value="skip">Don’t import</option></select></label>`).join('');
+    $('grForm').names = names;
+    $('grForm').onchange();
+    $('gr').showModal();
+  }
+  function grBooks() {
+    const pick = Object.fromEntries([...$('grShelves').querySelectorAll('select')].map(s => [$('grForm').names[s.dataset.n], s.value]));
+    const to = { own: { own: 'yes' }, buy: { own: 'no', buy: true }, no: { own: 'no' } };
+    return { ready: Object.values(pick).every(Boolean), list: shelves.filter(r => to[pick[r.shelf]]).map(r => ({ ...r.book, ...(r.owned ? to.own : to[pick[r.shelf]]) })) };
+  }
+  $('grForm').onchange = () => {
+    const { ready, list } = grBooks(), marked = shelves.filter(r => r.owned).length;
+    $('grGo').disabled = !ready || !list.length;
+    $('grGo').textContent = ready && list.length ? `Import ${count(list.length, 'book', 'books')}` : 'Import';
+    $('grNote').textContent = marked ? `${count(marked, 'book is', 'books are')} marked as owned on Goodreads and will be added as books you have.` : '';
+  };
+  $('grForm').onsubmit = async e => { e.preventDefault(); const { list } = grBooks(); $('gr').close(); await bringIn(list); };
+
+  // ---------- Shopping list: the fair hall by hall, then shop by shop ----------
+  const amount = b => parseFloat(String(b.price).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.').replace(/[,٬]/g, '')) || 0;
+  const egp = n => `EGP ${n.toLocaleString('en', { maximumFractionDigits: 2 })}`;
+  const order = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true });
+  function drawShopping() {
+    const list = books.filter(b => is.buy(b) || needs(b).length), groups = new Map();
+    for (const b of list) {
+      const key = b.hall ? `1${b.hall}` : b.stand ? '2' : b.shop ? `3${b.shop}` : '4';
+      if (!groups.has(key)) groups.set(key, { title: b.hall ? `Book fair, hall ${esc(b.hall)}` : b.stand ? 'Book fair, hall not set' : b.shop ? `<bdi>${esc(b.shop)}</bdi>` : 'No place set yet', books: [] });
+      groups.get(key).books.push(b);
+    }
+    const sum = l => l.reduce((n, b) => n + amount(b), 0);
+    $('shoppingList').innerHTML = !list.length ? '<p>Nothing to buy. Books you want, and copies that need replacing, show up here.</p>'
+      : [...groups].sort(([a], [b]) => a[0] - b[0] || order(a.slice(1), b.slice(1))).map(([key, g]) => `<section class="sl"><h3>${g.title}<span class="hint">${count(g.books.length, 'book', 'books')}${sum(g.books) ? ` · ${egp(sum(g.books))}` : ''}</span></h3>
+        <ul>${g.books.sort((a, b) => order(a.stand || '~', b.stand || '~') || b.top - a.top || order(a.title, b.title)).map(b => `<li>
+          <button class="tick" data-act="${have(b) ? 'replaced' : 'got'}" data-id="${b.id}" aria-label="Bought: ${esc(b.title)}"></button>
+          ${b.stand ? `<b class="stand"><bdi>${esc(b.stand)}</bdi></b>` : ''}<span class="mini">${Cover.html(b)}</span>
+          <span class="sl-t"><b dir="auto"><button class="plain" data-act="edit" data-id="${b.id}">${name(b)}</button></b><span dir="auto">${[by(b), esc(b.wantEdition), key[0] < 3 && esc(b.shop), b.top && 'Most wanted'].filter(Boolean).join(' · ')}</span>${have(b) ? `<span>Replaces yours: needs ${needs(b).join(' and ')}</span>` : ''}</span>
+          ${b.price ? `<span class="sl-p">${amount(b) ? egp(amount(b)) : esc(b.price)}</span>` : ''}</li>`).join('')}</ul></section>`).join('');
+    const total = sum(list), bare = list.filter(b => !amount(b)).length;
+    $('shoppingSum').textContent = total ? `${egp(total)}${bare ? `, ${bare} without a price` : ''}` : '';
+    $('print').hidden = !list.length;
+  }
+  $('print').onclick = () => print();
 
   // ---------- Clicks ----------
   const fromSearch = () => Match.isbn13($('q').value) ? { isbn: $('q').value.trim() } : { title: $('q').value.trim() };
@@ -607,11 +684,11 @@
       if (!bare.length) return toast('Every book has a cover');
       toast(`Looking for ${count(bare.length, 'cover', 'covers')}. You can keep using the page.`);
       const { found, offline } = await wantCovers(bare);
-      toast(offline ? 'Couldn’t reach Open Library. Try again when you’re online.' : found ? `${count(found, 'cover', 'covers')} found` : 'No more covers found. You can add your own photos.');
+      toast(offline ? 'Couldn’t reach the book catalogues. Try again when you’re online.' : found ? `${count(found, 'cover', 'covers')} found` : 'No more covers found. You can add your own photos.');
     },
     edit: b => openForm(b), look: b => look(b.id), pick,
-    got: b => change(b, { own: 'yes', buy: false, top: false, edition: b.edition || b.wantEdition, wantEdition: '' }, 'Moved to the books you have'),
-    replaced: b => change(b, { original: false, newEdition: false, fresh: false, top: false, wantEdition: '' }, 'Marked as replaced'),
+    got: b => change(b, { own: 'yes', buy: false, top: false, edition: b.edition || b.wantEdition, wantEdition: '', hall: '', stand: '' }, 'Moved to the books you have'),
+    replaced: b => change(b, { original: false, newEdition: false, fresh: false, top: false, wantEdition: '', hall: '', stand: '' }, 'Marked as replaced'),
     gone: b => change(b, { own: 'gone', letgo: false, top: false, buy: false }, 'Marked as gone. Search will still remember it.'),
     keep: b => change(b, { letgo: false }, 'Keeping it'),
     top: b => change(b, { top: !b.top }, b.top ? 'Off the most wanted shelf' : 'On the most wanted shelf'),
@@ -624,6 +701,8 @@
     bulk: () => { $('bulkForm').reset(); $('bulkForm').oninput(); $('bulk').showModal(); },
     samples: () => save(SAMPLES.map((b, i) => ({ ...b, sample: true, added: Date.now() - i })), 'Sample books added. Remove them from More.'),
     'clear-samples': () => save([], 'Sample books removed', books.filter(b => b.sample)),
+    shopping: () => { drawShopping(); $('shopping').showModal(); },
+    fromBookList: () => bringIn(bookListHere()),
     backup, restore: () => $('restoreFile').click(),
   };
   document.addEventListener('click', e => {
@@ -660,6 +739,8 @@
 
   Store.onChange(load);
   navigator.storage?.persist?.();
+  // Offline copy, for the published site. Off on localhost so edits show at once; ?sw turns it on there.
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.search === '?sw')) navigator.serviceWorker.register('sw.js').catch(() => {});
   load().catch(e => {
     console.error(e);
     $('e-wanted').innerHTML = '<p class="big">This browser isn’t letting the page store anything, so books can’t be saved. Leave private browsing, or open it in another browser.</p>';

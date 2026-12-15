@@ -1,4 +1,4 @@
-# My Library
+# Maktabty · مكتبتي
 
 A personal book tracker: what I have, what I want, and what needs replacing. Search it before buying a book.
 
@@ -17,20 +17,32 @@ Open `index.html` in a browser. There is nothing to install.
 
 ## Adding books
 - **Add books** (quick): type a title, press Enter, type the next. Suggestions come from a built-in list of well-known books in Arabic
-  (`js/known.js`, works offline) and from Open Library. Typing an author lists their books; click each one you have.
+  (`js/known.js`, works offline) and from Open Library and the Internet Archive. Typing an author lists their books; click each one you have.
   A USB barcode scanner works in the same box.
 - **More > Add a list of books**: one per line, `title - author`. Also takes columns pasted from Excel.
 - **More > Find missing covers** looks for covers of every book without one.
+- **More > Import from Goodreads or Book List** takes a Goodreads export (My Books > Import and export > Export library)
+  or a JSON export of the [book-list](https://github.com/SamehBilal/book-list) app. Books already here are skipped.
+  When both apps are on one address, the menu offers to bring the lists over directly.
+
+## Buying
+**Shopping list** gathers the books to buy and the copies to replace: the book fair hall by hall in stand order, then shop by shop, with prices
+and a total. Set the hall, stand, shop and price when editing a book. Tick a book once it's bought. It prints as a paper list.
+
+## On a phone
+Opened from a web address (https), the page can be installed from the browser's menu and then works offline. `sw.js` lists the files it keeps:
+add new files there (`node tests/import.test.js` checks that none is missing). Books added on one device don't appear on another by themselves: move them with a backup file.
 
 ## Your data
 Books are stored in the browser (IndexedDB), separately for each browser, device and address.
 Use **More > Save a backup file** regularly. **Restore from a backup** merges: the newer version of each book wins and nothing is removed,
 so it also moves books between devices.
 
-Titles, authors and ISBNs you add or look up are sent to openlibrary.org to find details and covers. Nothing else leaves the browser.
+Titles, authors and ISBNs you add or look up are sent to openlibrary.org, and Arabic ones to archive.org, to find details and covers. Nothing else leaves the browser.
 
 ## Code
 - `js/match.js`: search and duplicate detection, English and Arabic. Test with `node tests/match.test.js`.
+- `js/lookup.js`: the online catalogues. `js/import.js`: Goodreads and book-list files. Test with `node tests/import.test.js`.
 - `js/store.js`: saving, and checking of backup files. `js/cover.js`: covers and spines. `js/shelf3d.js`: the 3D shelf. `js/app.js`: the rest.
 - `css/app.css`: page, search and forms. `css/templates.css`: the template designs.
 

@@ -1,7 +1,7 @@
 // Books live in this browser's IndexedDB. Backups are plain JSON files.
 (function () {
   const TEXT = ['title', 'author', 'series', 'volume', 'edition', 'publisher', 'year', 'isbn', 'language', 'topic', 'place',
-    'lentTo', 'wantEdition', 'notes', 'tint'];
+    'lentTo', 'wantEdition', 'hall', 'stand', 'shop', 'price', 'notes', 'tint'];
   const PICK = {
     own: ['yes', 'no', 'gone'],
     read: ['', 'want', 'reading', 'done'],
