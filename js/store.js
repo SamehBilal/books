@@ -8,7 +8,7 @@
     level: ['', 'now', 'must', 'soon', 'maybe'],
     format: ['', 'Hardcover', 'Paperback', 'E-book', 'Audiobook'],
   };
-  const BOOL = ['buy', 'top', 'original', 'newEdition', 'fresh', 'letgo', 'sample'];
+  const BOOL = ['buy', 'top', 'original', 'newEdition', 'fresh', 'letgo', 'enough', 'sample'];
   const COVER = /^(data:image\/(webp|jpeg|png);base64,[\w+/=]+|https:\/\/covers\.openlibrary\.org\/[\w./-]+|assets\/covers\/[\w-]+\.webp)$/;
 
   // A store link: web addresses only, so a backup file can't slip in anything that runs.
@@ -37,7 +37,7 @@
     b.updated = Number(raw.updated) || Date.now();
     // A book can't be both here and gone: drop whatever doesn't apply.
     if (b.own === 'yes') b.buy = false;
-    else { b.original = b.newEdition = b.fresh = b.letgo = false; b.lentTo = ''; }
+    else { b.original = b.newEdition = b.fresh = b.letgo = b.enough = false; b.lentTo = ''; }
     if (b.top && b.own !== 'yes') b.buy = true;
     if (b.top && b.own === 'yes' && !(b.original || b.newEdition || b.fresh)) b.top = false;
     return b;

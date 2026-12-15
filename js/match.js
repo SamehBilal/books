@@ -101,6 +101,13 @@
     return aa.some(x => x.length > 1 && ab.some(y => wordScore(x, y) >= 0.65));
   }
 
+  // Editions of one work, found fast: books are sorted into boxes by their main title once, then compared inside the box.
+  function editions(books) {
+    const key = b => tokens(mainTitle(b.title)).sort().join(' '), box = new Map();
+    books.forEach(b => { const k = key(b); box.has(k) ? box.get(k).push(b) : box.set(k, [b]); });
+    return b => (box.get(key(b)) || []).filter(x => x !== b && x.id !== b.id && same(x, b));
+  }
+
   // "3. أولاد حارتنا - نجيب محفوظ" -> title and author. Also takes / | tabs (from Excel) and "تأليف".
   function parseLine(line) {
     const s = String(line).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim()
@@ -109,6 +116,6 @@
     return { title: (m ? m[1] : s).trim(), author: m ? m[2].replace(/\s*\t+\s*/g, ' ').trim() : '' };
   }
 
-  const api = { parseLine, norm, tokens, isbn13, NEAR, score, search, same };
+  const api = { parseLine, norm, tokens, isbn13, NEAR, score, search, same, editions };
   if (typeof module !== 'undefined') module.exports = api; else root.Match = api;
 })(this);

@@ -30,6 +30,10 @@ shelf, unfolding sheet and ink reveal, with Arabic where the original has Japane
 | To let go | Books to give away, sell or donate | Animated Books, paperback |
 | Opening a book | Details, status, notes and related books | Book Preview with BookBlock (Codrops) |
 
+## Editions
+Books with the same title and author are treated as editions of one book. The opened book has an Editions page: **One is enough** takes the other editions off the buy list, **Want another edition** adds one to it.
+"Swap for another edition" is separate: it means the copy you have should be replaced, and puts it in Better copy.
+
 ## Midad look (on trial)
 Opening logo, fonts, phone menu, popups and animations after [Midad](https://midad-web-240.pages.dev/). **More > Try the Midad look** switches each one on or off.
 The logo is our own مكتبتي drawn in the same blocky style; Midad's logo isn't used. Covers keep their printed lettering.

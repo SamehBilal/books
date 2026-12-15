@@ -58,7 +58,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .answer li + li, .kin li + li { border-top: 1px solid var(--line); }
 .answer li button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 16px; background: none; border: 0; text-align: start; }
 .answer li button:hover { background: var(--paper); }
-.answer li button > span > *, .kin button > span:last-child > * { display: block; }
+.answer li button > span > *, .kin button[data-act=look] > span:last-child > * { display: block; }
 .answer li b, .kin b { font: 400 19px/1.2 var(--serif); }
 .answer li span span { font-size: 13px; color: var(--cobalt); }
 .answer em, .kin em { font-style: normal; font-size: 12.5px; color: var(--muted); }

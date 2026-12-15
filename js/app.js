@@ -5,7 +5,13 @@
 
   // ---------- What each book is ----------
   const have = b => b.own === 'yes';
-  const needs = b => [b.original && 'the original', b.newEdition && 'another edition', b.fresh && 'a new copy'].filter(Boolean);
+  const needs = b => [b.original && 'the original', b.newEdition && 'a different edition', b.fresh && 'a new copy'].filter(Boolean);
+  // Other editions of the same book, whatever list they are on.
+  let edsOf, edsFor;
+  const eds = b => { if (edsFor !== books) { edsFor = books; edsOf = Match.editions(books); } return edsOf(b); };
+  const edition = b => have(b) ? b.edition || b.wantEdition || b.publisher : b.wantEdition || b.edition || b.publisher;
+  // You have one and asked for no more. Wanting another edition again cancels it.
+  const enough = b => { const g = [b, ...eds(b)]; return g.some(x => have(x) && x.enough) && !g.some(is.buy); };
   const is = {
     wanted: b => b.top, buy: b => !have(b) && b.buy, library: have,
     read: b => b.read === 'want' || b.read === 'reading',
@@ -22,21 +28,26 @@
     'Now now': 'حالًا', 'Must have': 'لازم', Soon: 'قريبًا', Maybe: 'ربما', 'Not set': 'غير محدد', 'Store link': 'رابط متجر',
     'I bought it': 'اشتريته', 'I replaced it': 'استبدلته', 'It’s gone': 'خرج', 'Keep it': 'يبقى', Open: 'افتح', Edit: 'تعديل', 'I have it now': 'صار عندي', 'Shopping list': 'قائمة الشراء',
     'Want to buy': 'أريد شراءه', 'Want to read': 'أريد قراءته', Reading: 'أقرؤه', Finished: 'قرأته', 'Start reading': 'ابدأ القراءة', 'Finished it': 'أنهيته',
-    'Need another edition': 'أحتاج طبعة أخرى', 'It’s a copy, need the original': 'نسخة وأحتاج الأصل', 'Old, need a new one': 'قديم وأحتاج جديدًا', 'Get rid of it': 'أستغني عنه',
-    'Move to': 'انقل إلى', 'Show all': 'اعرض الكل', All: 'الكل', 'Not read': 'لم أقرأه', 'Lent out': 'مُعار', 'Need the original': 'أحتاج الأصل', 'Another edition': 'طبعة أخرى', 'Old, need new': 'قديم',
+    'Swap for another edition': 'أبدّلها بغيرها', 'One is enough': 'تكفيني واحدة', 'Want another edition': 'أريد طبعة أخرى',
+    'Want this one': 'أريدها', 'Don’t want it': 'لا أريدها', 'Only this one': 'هذه فقط', 'You have another edition': 'عندك طبعة أخرى', Close: 'إغلاق', 'It’s a copy, need the original': 'نسخة وأحتاج الأصل', 'Old, need a new one': 'قديم وأحتاج جديدًا', 'Get rid of it': 'أستغني عنه',
+    'Move to': 'انقل إلى', 'Show all': 'اعرض الكل', All: 'الكل', 'Not read': 'لم أقرأه', 'Lent out': 'مُعار', 'Need the original': 'أحتاج الأصل', 'Different edition': 'طبعة مختلفة', 'Old, need new': 'قديم',
     'Add a book to buy': 'أضف كتابًا', 'Add a book you have': 'أضف كتابًا', 'Add something to read': 'أضف كتابًا',
     'Add your first books': 'أضف كتبك', 'Paste a list': 'الصق قائمة', 'Try it with sample books': 'أمثلة',
   };
   const bi = en => AR[en] ? `${en} / <span lang="ar" class="ar">${AR[en]}</span>` : en;
-  const why = b => have(b) ? `Have it, need ${needs(b).join(' and ')}` : b.own === 'gone' ? 'Had it once, want it back' : 'Don’t have it yet';
+  const why = b => have(b) ? `Have it, need ${needs(b).join(' and ')}` : eds(b).some(have) ? 'You have another edition, want this one' : b.own === 'gone' ? 'Had it once, want it back' : 'Don’t have it yet';
   const status = b => [
-    have(b) ? 'You have it' + (needs(b).length ? `, but need ${needs(b).join(' and ')}` : '') : b.own === 'gone' ? 'You had it and let it go' : 'You don’t have it',
+    have(b) ? 'You have it' + (needs(b).length ? `, but need ${needs(b).join(' and ')}` : '') : eds(b).some(have) ? 'You have another edition' : b.own === 'gone' ? 'You had it and let it go' : 'You don’t have it',
+    have(b) && (enough(b) ? 'one edition is enough' : eds(b).some(is.buy) && 'want another edition too'),
     is.buy(b) && (b.top ? 'on your most wanted shelf' : 'on your buy list'), (is.buy(b) || needs(b).length) && b.level && levelName(b).toLowerCase(), b.lentTo && `lent to ${b.lentTo}`, b.letgo && 'marked to let go',
     b.read === 'want' && 'want to read', b.read === 'reading' && 'reading now', b.read === 'done' && 'finished',
   ].filter(Boolean).join(' · ');
   const by = b => b.author ? esc(b.author) : '';
   const name = b => esc(b.title + (!b.volume ? '' : /\p{Script=Arabic}/u.test(b.title) ? `، رقم ${b.volume}` : `, vol. ${b.volume}`));
   const btn = (act, b, text, cls = '') => `<button class="btn small ${cls}" data-act="${act}" data-id="${b.id}">${bi(text)}</button>`;
+  // The same, with an icon before the words: for the opened book, where there is room for both.
+  const glyph = icon => `<i class="gl i-${icon}" aria-hidden="true"></i>`;
+  const ibtn = (act, b, text, icon, cls) => btn(act, b, text, cls).replace('>', `>${glyph(icon)}<span>`).replace('</button>', '</span></button>');
   const where = b => [b.hall && `Hall ${b.hall}`, b.stand, b.shop].filter(Boolean).join(' · ');
   const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
@@ -46,6 +57,11 @@
   const tip = en => AR[en] ? `${en} / ${AR[en]}` : en;
   const ico = (act, b, text, icon, cls = '') => `<button class="ico i-${icon} ${cls}" data-act="${act}" data-id="${b.id}" data-tip="${tip(text)}" aria-label="${text}: ${esc(b.title)}"></button>`;
   const icoLinks = b => b.links.map(l => `<a class="ico i-shop" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" data-tip="${esc(l.name || site(l.url))} ↗" aria-label="${esc(l.name || site(l.url))}: ${esc(b.title)}"></a>`).join('');
+  const edLine = b => {
+    const others = eds(b), n = others.filter(is.buy).length + 1;
+    const text = others.some(have) ? bi('You have another edition') : is.buy(b) && n > 1 ? `${n} editions on this list / <span lang="ar" class="ar">${n === 2 ? 'طبعتان' : `${n} طبعات`} هنا</span>` : '';
+    return text && `<button class="ed-line lbl" data-act="eds" data-id="${b.id}">${glyph('layers')}<span>${text}</span></button>`;
+  };
   const levelLine = b => b.level ? `<p class="ab-lv lbl ${b.level}">${bi(levelName(b))}</p>` : '';
   // Level and store links, wherever a book to buy is shown.
   const buying = b => `<span class="ico i-flag ${b.level}" data-tip="${b.level ? tip(levelName(b)) : 'Level / الأهمية'}"><select data-level data-id="${b.id}" aria-label="How much you want ${esc(b.title)}">${LEVELS.map(([v, l]) =>
@@ -58,7 +74,7 @@
     buy: b => [{ own: have(b) ? 'no' : b.own, buy: true, top: false, place: '' }, 'Moved to your buy list'],
     library: b => [{ own: 'yes', buy: false, top: false, level: '', original: false, newEdition: false, fresh: false, letgo: false, edition: b.edition || (have(b) ? '' : b.wantEdition), ...HOME }, 'Moved to the books you have'],
     read: b => [{ read: 'want' }, 'Added to your reading list'],
-    fix: b => [{ own: 'yes', buy: false, letgo: false, top: false, newEdition: true }, 'Moved to Better copy, as needing another edition'],
+    fix: b => [{ own: 'yes', buy: false, letgo: false, top: false, newEdition: true }, 'Moved to Better copy, as needing a different edition'],
     go: b => [{ own: 'yes', buy: false, top: false, level: '', original: false, newEdition: false, fresh: false, letgo: true, ...HOME }, 'Moved to Let go'],
   };
   // Where it already is. A book in Better copy or Let go can still go back to plain "I have".
@@ -82,12 +98,14 @@
     }
     books = books.filter(b => !ids.has(b.id)).concat(fresh);
     render();
-    if (message) toast(message, async () => {
+    // Bought one of several editions: are the others still wanted?
+    const got = changed.length === 1 && have(fresh[0]) && !before.some(have) ? fresh[0] : null, more = got ? eds(got).filter(is.buy).length : 0;
+    if (message) toast(more ? `${message}. ${more === 1 ? 'Another edition is' : `${more} other editions are`} still on your buy list.` : message, async () => {
       const made = fresh.filter(b => !before.some(o => o.id === b.id)).map(b => b.id);
       if (before.length) await Store.put(before);
       if (made.length) await Store.remove(made);
       await load();
-    });
+    }, 'Undo', more ? ['One is enough', () => ACT.enough(byId(got.id))] : null);
     return fresh;
   }
   const change = (b, patch, message) => save([{ ...b, ...patch }], message);
@@ -97,20 +115,20 @@
   async function load() { await read(); render(); }
 
   let toastTimer;
-  function toast(text, undo, label = 'Undo') {
+  function toast(text, undo, label = 'Undo', extra) {
     const t = $('toast');
     if (t.matches(':popover-open')) t.hidePopover();
     ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append(t);   // a modal blocks clicks outside itself
     t.textContent = text;
-    if (undo) {
+    for (const [name, run] of [extra, undo && [label, undo]].filter(Boolean)) {
       const u = document.createElement('button');
-      u.textContent = label;
-      u.onclick = () => { t.hidePopover(); undo(); };
+      u.textContent = name;
+      u.onclick = () => { t.hidePopover(); run(); };
       t.append(u);
     }
     t.showPopover();
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.matches(':popover-open') && t.hidePopover(), 7000);
+    toastTimer = setTimeout(() => t.matches(':popover-open') && t.hidePopover(), extra ? 12000 : 7000);
   }
   // Closing a dialog would take an open toast with it.
   document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () => {
@@ -155,7 +173,7 @@
         <ul class="ab-back"><li></li><li></li></ul>${soft ? '' : '<ul class="ab-spine"><li></li><li></li></ul>'}
       </div>
       <div class="ab-cap"><h3 dir="auto"><button class="plain" data-act="look" data-id="${b.id}">${name(b)}</button></h3>
-        <p class="ab-by lbl" dir="auto">${by(b)}</p><p class="ab-note" dir="auto">${esc(soft ? b.notes : b.wantEdition || b.notes)}</p>${soft ? '' : levelLine(b)}<div class="acts icos">${acts}${soft ? '' : buying(b)}${icoMover(b)}</div></div></li>`;
+        <p class="ab-by lbl" dir="auto">${by(b)}</p><p class="ab-note" dir="auto">${esc(soft ? b.notes : b.wantEdition || b.notes)}</p>${soft ? '' : levelLine(b) + edLine(b)}<div class="acts icos">${acts}${soft ? '' : buying(b)}${icoMover(b)}</div></div></li>`;
   }
   const newest = (a, b) => b.added - a.added;
   function drawBuy() {
@@ -229,7 +247,7 @@
   }
 
   // Book Shelf (realvjy): the picked book faces you, the rest show their spines.
-  const FIX = [['all', 'All', is.fix], ['original', 'Need the original', b => b.original], ['newEdition', 'Another edition', b => b.newEdition], ['fresh', 'Old, need new', b => b.fresh]];
+  const FIX = [['all', 'All', is.fix], ['original', 'Need the original', b => b.original], ['newEdition', 'Different edition', b => b.newEdition], ['fresh', 'Old, need new', b => b.fresh]];
   function drawFix() {
     const all = books.filter(is.fix);
     if (!all.some(FIX.find(x => x[0] === fixFilter)[2])) fixFilter = 'all';
@@ -297,18 +315,24 @@
     const q = $('q').value.trim(), box = $('answer');
     if (!q) { box.hidden = true; return; }
     const hits = Match.search(books, q);
-    const same = hits.filter(h => h.score >= 3 || Match.same(h.book, { title: q })).map(h => h.book);
+    const same = hits.filter(h => h.score >= 3 || Match.same(h.book, { title: q })).map(h => h.book), exact = [...same];
+    // A scanned ISBN is one edition; the others count too.
+    for (const b of exact) for (const x of eds(b)) if (!same.includes(x)) { same.push(x); if (!hits.some(h => h.book === x)) hits.push({ book: x, score: 1 }); }
+    const wanted = same.some(is.buy);
     const own = same.find(b => have(b) && !needs(b).length) || same.find(have), other = same.find(b => !have(b));
     let kind, head;
-    if (own) [kind, head] = needs(own).length ? ['want', `You have it, but need ${needs(own).join(' and ')}`] : ['own', 'You already have it'];
+    if (own && Match.isbn13(q) && !exact.some(have)) [kind, head] = ['want', exact.some(is.buy) ? 'You have another edition, and want this one too' : 'You have another edition, not this one'];
+    else if (own && wanted) [kind, head] = ['want', 'You have one edition, and want another'];
+    else if (own && enough(own)) [kind, head] = ['own', 'You already have it, and one edition is enough'];
+    else if (own) [kind, head] = needs(own).length ? ['want', `You have it, but need ${needs(own).join(' and ')}`] : ['own', 'You already have it'];
     else if (other) [kind, head] = is.buy(other) ? ['want', 'You don’t have it. It’s on your buy list'] : other.own === 'gone' ? ['want', 'You had it and let it go'] : ['none', 'You don’t have it'];
     else if (hits.length) {
       const n = hits.filter(h => have(h.book)).length;
       [kind, head] = ['some', hits[0].score < Match.NEAR ? 'No exact match. Is it one of these?' : hits.length === 1 ? (n ? 'You have a book that matches' : '1 match, and you don’t have it') : `${hits.length} matches, ${n ? `${n} you have` : 'none you have'}`];
     } else [kind, head] = ['none', 'You don’t have it'];
     box.innerHTML = `<p class="verdict ${kind}">${head}</p>
-      <ul>${hits.slice(0, 30).map(({ book: b }) => `<li><button data-act="look" data-id="${b.id}"><span class="mini">${Cover.html(b)}</span><span><b dir="auto">${name(b)}</b><span dir="auto">${by(b)}</span><em>${esc(status(b))}</em></span></button></li>`).join('')}</ul>
-      ${same.length ? '' : `<div class="acts"><button class="btn small" data-act="add" data-as="buy" data-q>Add to buy list</button><button class="btn small" data-act="add" data-as="own" data-q>Add as a book I have</button></div>`}`;
+      <ul>${hits.slice(0, 30).map(({ book: b }) => `<li><button data-act="look" data-id="${b.id}"><span class="mini">${Cover.html(b)}</span><span><b dir="auto">${name(b)}</b><span dir="auto">${by(b)}</span>${edition(b) ? `<em dir="auto">${esc(edition(b))}</em>` : ''}<em>${esc(status(b))}</em></span></button></li>`).join('')}</ul>
+      ${own && !wanted && !enough(own) && !needs(own).length ? `<div class="acts">${ibtn('another', own, 'Want another edition', 'plus')}</div>` : ''}${same.length ? '' : `<div class="acts"><button class="btn small" data-act="add" data-as="buy" data-q>Add to buy list</button><button class="btn small" data-act="add" data-as="own" data-q>Add as a book I have</button></div>`}`;
     box.hidden = false;
   }
   $('q').oninput = answer;
@@ -322,34 +346,47 @@
   // ---------- Book view: Book Preview with BookBlock (Codrops) ----------
   let bb, looking;
   const fact = (k, v) => v ? `<div><dt class="lbl">${k}</dt><dd dir="auto">${esc(v)}</dd></div>` : '';
-  const onoff = (b, k, text) => `<button class="tog lbl" data-act="tog" data-k="${k}" data-id="${b.id}" aria-pressed="${b[k]}">${bi(text)}</button>`;
+  const tog = (b, act, on, text, icon, data = '') => `<button class="tog lbl" data-act="${act}" ${data} data-id="${b.id}" aria-pressed="${on}">${glyph(icon)}<span>${bi(text)}</span></button>`;
+  const onoff = (b, k, text, icon) => tog(b, 'tog', b[k], text, icon, `data-k="${k}"`);
   const rise = html => html ? `<div class="d-mask"><div class="d-rise">${html}</div></div>` : '';
   const facts = b => fact('Edition', b.edition) + fact('Looking for', b.wantEdition) + (is.buy(b) || needs(b).length ? fact('Buy at', where(b)) : '') + fact('Price', b.price && `EGP ${b.price}`) +
     fact('Translator', b.translator) + fact('Series', b.series) + fact('Topic', b.topic) + fact('Kept in', b.place) + fact('ISBN', b.isbn);
   function pages(b) {
     const toBuy = is.buy(b) || needs(b).length > 0;
-    const kin = books.filter(x => x !== b && (Match.same(x, b) || (b.series && Match.norm(x.series) === Match.norm(b.series)) || (b.author && Match.norm(x.author) === Match.norm(b.author))))
+    const kin = books.filter(x => x !== b && !Match.same(x, b) && ((b.series && Match.norm(x.series) === Match.norm(b.series)) || (b.author && Match.norm(x.author) === Match.norm(b.author))))
       .sort((x, y) => (y.series === b.series) - (x.series === b.series) || inSeries(x, y));
-    const main = is.buy(b) ? btn('got', b, 'I bought it', 'cobalt') : needs(b).length ? btn('replaced', b, 'I replaced it', 'cobalt') : b.letgo ? btn('gone', b, 'It’s gone', 'cobalt') : '';
+    const main = is.buy(b) ? ibtn('got', b, 'I bought it', 'check', 'cobalt') : needs(b).length ? ibtn('replaced', b, 'I replaced it', 'check', 'cobalt') : b.letgo ? ibtn('gone', b, 'It’s gone', 'out', 'cobalt') : '';
     return [
       [`<div class="pg">${rise(b.author && `<p class="pg-by lbl" dir="auto">${by(b)}</p>`)}${rise(`<h2 dir="auto">${name(b)}</h2>`)}
         ${rise([b.year, b.publisher, b.language, b.format].some(Boolean) && `<p class="pg-meta lbl">${[b.year, b.publisher, b.language, b.format].filter(Boolean).map(v => `<bdi>${esc(v)}</bdi>`).join(' / ')}</p>`)}
         ${rise(`<p class="pg-status">${esc(status(b))}.</p>`)}
         ${rise(facts(b) && `<dl>${facts(b)}</dl>`)}
-        ${rise(`<div class="acts">${main}${toBuy ? links(b) : ''}${toBuy ? btn('links', b, 'Store link') : ''}${btn('edit', b, 'Edit')}${mover(b)}</div>`)}
+        ${rise(`<div class="acts">${main}${toBuy ? links(b) : ''}${toBuy ? ibtn('links', b, 'Store link', 'link') : ''}${ibtn('edit', b, 'Edit', 'pen')}${eds(b).length ? ibtn('eds', b, 'Editions', 'layers').replace('Editions', `Editions (${eds(b).length + 1}) / <span lang="ar" class="ar">الطبعات</span>`) : ''}<span class="pg-move">${glyph('move')}${mover(b)}</span></div>`)}
         ${rise(`<p class="pg-links lbl">Reviews: <a href="https://www.goodreads.com/search?q=${encodeURIComponent(`${b.title} ${b.author}`.trim())}" target="_blank" rel="noopener">Goodreads</a> / <a href="https://www.abjjad.com/search?kw=${encodeURIComponent(b.title)}" target="_blank" rel="noopener" lang="ar" class="ar">أبجد</a></p>`)}</div>`,
       `<div class="pg-cover"><div class="poster">${Cover.html(b)}</div></div>`],
       [`<div class="pg"><h3>The book</h3><div class="togs">${have(b)
-          ? onoff(b, 'original', 'It’s a copy, need the original') + onoff(b, 'newEdition', 'Need another edition') + onoff(b, 'fresh', 'Old, need a new one') + onoff(b, 'letgo', 'Get rid of it')
-          : onoff(b, 'buy', 'Want to buy')}${!have(b) || needs(b).length ? onoff(b, 'top', 'Most wanted') : ''}</div>
-        ${toBuy ? `<h3>How much you want it</h3><div class="togs row">${LEVELS.filter(l => l[0]).map(([v, l]) => `<button class="tog lbl" data-act="level" data-v="${v}" data-id="${b.id}" aria-pressed="${b.level === v}">${bi(l)}</button>`).join('')}</div>` : ''}
-        ${have(b) || is.buy(b) ? '' : `<div class="acts">${btn('got', b, 'I have it now')}</div>`}</div>`,
-      `<div class="pg"><h3>Reading</h3><div class="togs">${[['want', 'Want to read'], ['reading', 'Reading'], ['done', 'Finished']].map(([v, l]) =>
-          `<button class="tog lbl" data-act="reading" data-v="${v}" data-id="${b.id}" aria-pressed="${b.read === v}">${bi(l)}</button>`).join('')}</div>
+          ? onoff(b, 'original', 'It’s a copy, need the original', 'copy') + onoff(b, 'newEdition', 'Swap for another edition', 'layers') + onoff(b, 'fresh', 'Old, need a new one', 'renew') + onoff(b, 'letgo', 'Get rid of it', 'out')
+          : onoff(b, 'buy', 'Want to buy', 'shop')}${!have(b) || needs(b).length ? onoff(b, 'top', 'Most wanted', b.top ? 'starred' : 'star') : ''}</div>
+        ${toBuy ? `<h3>How much you want it</h3><div class="togs row">${LEVELS.filter(l => l[0]).map(([v, l]) => tog(b, 'level', b.level === v, l, 'flag', `data-v="${v}"`)).join('')}</div>` : ''}
+        ${have(b) || is.buy(b) ? '' : `<div class="acts">${ibtn('got', b, 'I have it now', 'check')}</div>`}</div>`,
+      `<div class="pg"><h3>Reading</h3><div class="togs">${[['want', 'Want to read', 'keep'], ['reading', 'Reading', 'read'], ['done', 'Finished', 'check']].map(([v, l, i]) =>
+          tog(b, 'reading', b.read === v, l, i, `data-v="${v}"`)).join('')}</div>
         <h3>Notes</h3><p class="pg-notes" dir="auto">${esc(b.notes) || '<span class="hint">No notes yet. Use Edit to write some.</span>'}</p></div>`],
+      editionPages(b),
       ...(kin.length ? [[`<div class="pg"><h3>Related books</h3><p>You have ${kin.filter(have).length} of ${kin.length}.</p></div>`,
         `<div class="pg"><ul class="kin">${kin.slice(0, 100).map(x => `<li><button data-act="look" data-id="${x.id}"><span class="mini">${Cover.html(x)}</span><span><b dir="auto">${name(x)}</b><em>${esc(status(x))}</em></span></button></li>`).join('')}</ul></div>`]] : []),
     ];
+  }
+  // Every edition of this book, and whether one is enough or another is wanted.
+  const EDS = 2;
+  function editionPages(b) {
+    const all = [b, ...eds(b)].sort((x, y) => have(y) - have(x) || is.buy(y) - is.buy(x) || order(edition(x), edition(y))), mine = all.filter(have), wish = all.filter(is.buy);
+    const say = mine.length ? `You have ${count(mine.length, 'edition', 'editions')}${wish.length ? `, and want ${wish.length === 1 ? 'one more' : `${wish.length} more`}` : enough(b) ? '. That’s enough' : ''}.`
+      : wish.length > 1 ? `${wish.length} editions are on your buy list. Keep them all, or choose the one you want.` : 'You don’t have any edition yet.';
+    return [`<div class="pg"><h3>Editions / <span lang="ar">الطبعات</span></h3><p class="pg-status">${say}</p><div class="togs">${mine.length ? tog(b, 'enough', enough(b), 'One is enough', 'check') : ''}
+        ${ibtn('another', b, 'Want another edition', 'plus').replace('btn small', 'tog lbl')}</div></div>`,
+      `<div class="pg"><ul class="kin eds">${all.map(x => `<li><button data-act="look" data-id="${x.id}"${x === b ? ' aria-current="true"' : ''}><span class="mini">${Cover.html(x)}</span><span><b dir="auto">${esc(edition(x)) || 'Edition not written'}</b><em>${have(x) ? 'You have this one' : is.buy(x) ? `On your buy list${x.level ? ' · ' + levelName(x).toLowerCase() : ''}` : 'Not wanted'}</em></span></button>
+        ${have(x) ? '' : `<div class="acts">${!mine.length && wish.length > 1 && is.buy(x) ? ibtn('only', x, 'Only this one', 'check') : ''}${is.buy(x) ? ibtn('edwant', x, 'Don’t want it', 'cross') : ibtn('edwant', x, 'Want this one', 'shop')}</div>`}</li>`).join('')}</ul></div>`];
   }
   // On a phone the cover comes first, above the words.
   const spread = ([l, r], i) => (i === 0 && $('look').classList.contains('tall') ? [r, l] : [l, r]).map(h => `<div class="bb-side">${h}</div>`).join('');
@@ -368,7 +405,7 @@
     d.classList.toggle('tall', tall);
     d.setAttribute('aria-label', b.title);
     d.innerHTML = `<div class="look-in"><div class="bb-bookblock">${list.map((p, i) => `<div class="bb-item">${spread(p, i)}</div>`).join('')}</div></div>
-      <div class="look-top"><button class="btn box" data-close>Close / <span lang="ar" class="ar">إغلاق</span></button><div class="logo" aria-hidden="true"><span class="logo-ar">مكتبتي</span><span class="logo-en">MAKTABTY</span></div></div>
+      <div class="look-top"><button class="btn box" data-close>${glyph('cross')}<span>${bi('Close')}</span></button><div class="logo" aria-hidden="true"><span class="logo-ar">مكتبتي</span><span class="logo-en">MAKTABTY</span></div></div>
       <nav class="lbl">${[...document.querySelectorAll('.s3-arrow svg')].map((s, i) => `<button class="turn" data-turn="${i ? 'next' : 'prev'}" aria-label="${i ? 'Next' : 'Previous'} page">${s.outerHTML}</button>`).join('<span id="pageNo"></span>')}</nav>`;
     if (!d.open) d.showModal();
     bb = new BookBlock(d.querySelector('.bb-bookblock'), {
@@ -426,7 +463,7 @@
     if (list.length !== items.length || bb.isAnimating) look(looking, bb.currentIdx);
     else items.forEach((it, i) => { it.innerHTML = spread(list[i], i); });
     d.style.setProperty('--tint', Cover.tint(b));
-    if (a.act) d.querySelector(`[data-act="${a.act}"]${a.k ? `[data-k="${a.k}"]` : ''}${a.v ? `[data-v="${a.v}"]` : ''}`)?.focus();
+    if (a.act) d.querySelector(`[data-act="${a.act}"]${a.id ? `[data-id="${a.id}"]` : ''}${a.k ? `[data-k="${a.k}"]` : ''}${a.v ? `[data-v="${a.v}"]` : ''}`)?.focus();
   }
   function turn(way) {
     if (bb.isAnimating || bb.currentIdx === (way === 'next' ? bb.itemsCount - 1 : 0)) return;
@@ -493,9 +530,9 @@
     $('pic').innerHTML = Cover.html({ ...d, title: d.title || 'Title' });
     const twin = d.title.trim() || d.isbn.trim() ? books.filter(b => b.id !== editing?.id && Match.same(b, d)) : [];
     $('dupe').hidden = !twin.length;
-    $('dupe').innerHTML = twin.slice(0, 3).map(b => `<p><b dir="auto">${name(b)}</b>${b.edition ? ` (${esc(b.edition)})` : ''}<br>${esc(status(b))}</p>`).join('');
+    $('dupe').innerHTML = twin.slice(0, 3).map(b => `<p><b dir="auto">${name(b)}</b>${edition(b) ? ` (<bdi>${esc(edition(b))}</bdi>)` : ''}<br>${esc(status(b))}</p>`).join('');
     $('dupe').classList.toggle('own', twin.some(have));
-    $('save').textContent = editing ? 'Save changes' : twin.length ? 'Add it anyway' : 'Add book';
+    $('save').textContent = editing ? 'Save changes' : twin.length ? 'Add as another edition' : 'Add book';
   }
   form.addEventListener('input', e => { F.title.setCustomValidity(''); if (e.target.matches('.l-url')) e.target.setCustomValidity(''); sync(); });
   // "Want to buy" off means it can't be most wanted either.
@@ -600,9 +637,10 @@
     $('qTitle').focus();
   }
   function say(html, own) { $('qMsg').innerHTML = html; $('qMsg').hidden = !html; $('qMsg').classList.toggle('own', !!own); }
+  const twinOf = p => { const all = books.filter(x => Match.same(x, p)); return all.find(have) || all[0]; };
   function drawPicks() {
     $('qList').innerHTML = picks.map((p, i) => {
-      const mine = books.find(b => Match.same(b, p));
+      const mine = twinOf(p);
       return `<li role="option" id="qo${i}" data-n="${i}" aria-selected="${i === sel}">${p.covers?.length ? thumb(p) : ''}<span><b dir="auto">${esc(p.title)}</b><span dir="auto">${esc(p.author)}</span></span>${mine ? `<em>${have(mine) ? 'You have it' : 'Already listed'}</em>` : ''}</li>`;
     }).join('');
     $('qTitle').setAttribute('aria-expanded', picks.length > 0);
@@ -648,8 +686,8 @@
   }
   async function quickAdd(p, anyway) {
     const b = { ...withAuthor({ title: p.title, author: p.author || '' }), isbn: p.isbn || spareIsbn, year: p.year || '' };
-    const twin = books.find(x => Match.same(x, b));
-    if (twin && !anyway) { say(`<b dir="auto">${name(twin)}</b><br>${esc(status(twin))}. Press Enter again to add it anyway.`, have(twin)); return false; }
+    const twin = twinOf(b);
+    if (twin && !anyway) { say(`<b dir="auto">${name(twin)}</b><br>${esc(status(twin))}. Press Enter again to add it as another edition.`, have(twin)); return false; }
     const [made] = await save([{ ...b, ...AS[Q.as.value], place: Q.as.value === 'own' ? Q.place.value : '', level: quickLevel(), added: Date.now() }]);
     spareIsbn = '';
     added.unshift(made.id);
@@ -811,7 +849,7 @@
         <ul>${g.books.sort((a, b) => order(a.stand || '~', b.stand || '~') || rank(a) - rank(b) || b.top - a.top || order(a.title, b.title)).map(b => `<li>
           <button class="tick" data-act="${have(b) ? 'replaced' : 'got'}" data-id="${b.id}" aria-label="Bought: ${esc(b.title)}"></button>
           ${b.stand ? `<b class="stand"><bdi>${esc(b.stand)}</bdi></b>` : ''}<span class="mini">${Cover.html(b)}</span>
-          <span class="sl-t"><b dir="auto"><button class="plain" data-act="edit" data-id="${b.id}">${name(b)}</button></b><span dir="auto">${[by(b), esc(b.wantEdition), key[0] < 3 && esc(b.shop), levelName(b), b.top && 'Most wanted'].filter(Boolean).join(' · ')}</span>${have(b) ? `<span>Replaces yours: needs ${needs(b).join(' and ')}</span>` : ''}${b.links.length ? `<span class="acts">${links(b)}</span>` : ''}</span>
+          <span class="sl-t"><b dir="auto"><button class="plain" data-act="edit" data-id="${b.id}">${name(b)}</button></b><span dir="auto">${[by(b), esc(b.wantEdition), key[0] < 3 && esc(b.shop), levelName(b), b.top && 'Most wanted'].filter(Boolean).join(' · ')}</span>${!have(b) && eds(b).some(have) ? '<span>You have another edition</span>' : ''}${have(b) ? `<span>Replaces yours: needs ${needs(b).join(' and ')}</span>` : ''}${b.links.length ? `<span class="acts">${links(b)}</span>` : ''}</span>
           ${b.price ? `<span class="sl-p">${amount(b) ? egp(amount(b)) : esc(b.price)}</span>` : ''}</li>`).join('')}</ul></section>`).join('');
     const total = sum(list), bare = list.filter(b => !amount(b)).length;
     $('shoppingSum').textContent = total ? `${egp(total)}${bare ? `, ${bare} without a price` : ''}` : '';
@@ -845,6 +883,19 @@
     replaced: b => change(b, { original: false, newEdition: false, fresh: false, top: false, level: '', wantEdition: '', hall: '', stand: '' }, 'Marked as replaced'),
     gone: b => change(b, { own: 'gone', letgo: false, top: false, buy: false }, 'Marked as gone. Search will still remember it.'),
     keep: b => change(b, { letgo: false }, 'Keeping it'),
+    eds: b => $('look').open && looking === b.id ? bb.jump(EDS + 1) : look(b.id, EDS),
+    enough: b => {
+      const all = [b, ...eds(b)], mine = all.filter(have), off = all.filter(is.buy);
+      if (enough(b)) return save(mine.map(x => ({ ...x, enough: false })), 'Open to other editions again');
+      return save([...mine.map(x => ({ ...x, enough: true, newEdition: false })), ...off.map(x => ({ ...x, buy: false, top: false }))], off.length ? `One is enough. ${count(off.length, 'edition', 'editions')} taken off your buy list` : 'One edition is enough');
+    },
+    only: b => { const off = eds(b).filter(is.buy); return save(off.map(x => ({ ...x, buy: false, top: false })), `Only this edition. ${count(off.length, 'other', 'others')} taken off your buy list`); },
+    edwant: b => change(b, is.buy(b) ? { buy: false, top: false } : { own: 'no', buy: true }, is.buy(b) ? 'Edition taken off your buy list' : 'Edition added to your buy list'),
+    another: b => {
+      const { title, author, series, volume, translator, language, topic } = b;
+      openForm({ title, author, series, volume, translator, language, topic, own: 'no', buy: true }, true);
+      F.wantEdition.focus();
+    },
     level: (b, el) => change(b, { level: b.level === el.dataset.v ? '' : el.dataset.v }),
     links: b => { openForm(b); $('linksRow').scrollIntoView({ block: 'center' }); ([...$('linkRows').querySelectorAll('.l-url')].find(i => !i.value) || $('linkAdd')).focus(); },
     buytab: (b, el) => { buyFilter = el.dataset.k; buyAll = false; redraw(drawBuy, 'b-buy', el); },

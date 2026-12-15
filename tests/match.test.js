@@ -52,3 +52,16 @@ test('list lines', () => {
   p('1984', '1984');
   p('Moby-Dick', 'Moby-Dick');
 });
+
+test('editions of one book find each other, other volumes do not', () => {
+  const books = [
+    { id: '1', title: 'يوتوبيا', author: 'أحمد خالد توفيق', edition: 'ميريت' },
+    { id: '2', title: 'يوتوبيا', author: 'د. أحمد خالد توفيق', wantEdition: 'الشروق' },
+    { id: '3', title: 'Dune: Deluxe Edition', author: 'Frank Herbert' },
+    { id: '4', title: 'Dune', author: 'Frank Herbert' },
+    { id: '5', title: 'سافاري', author: 'أحمد خالد توفيق', volume: '1' },
+    { id: '6', title: 'سافاري', author: 'أحمد خالد توفيق', volume: '2' },
+  ];
+  const eds = M.editions(books), ids = i => eds(books[i]).map(b => b.id).join();
+  assert.equal(ids(0), '2'); assert.equal(ids(1), '1'); assert.equal(ids(2), '4'); assert.equal(ids(3), '3'); assert.equal(ids(4), '');
+});
