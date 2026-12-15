@@ -252,3 +252,15 @@ details[open] summary { margin-bottom: 14px; }
   #shopping :is(.x, .btn, .link, .mini) { display: none !important; }
   #shopping li { break-inside: avoid; }
 }
+
+/* ---------- Install window ---------- */
+.app-shots { scrollbar-width: thin; scrollbar-color: rgba(20,20,20,.35) transparent; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; margin-inline: -26px; padding: 2px 26px 10px; scroll-padding-inline: 26px; }
+.app-shots[hidden] { display: none; }
+.app-shots figure { flex: none; width: 172px; margin: 0; scroll-snap-align: start; }
+.app-shots img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+.app-shots figcaption { margin-top: 8px; text-align: center; font-size: 13px; color: var(--muted); }
+.app-how { margin: 0; padding-inline-start: 1.3em; display: grid; gap: 6px; line-height: 1.5; }
+.app-how[hidden] { display: none; }
+.app-state { display: grid; gap: 10px; justify-items: start; }
+.app-state progress { width: 100%; height: 6px; accent-color: var(--ink); }
+@media (max-width: 767px) { .app-shots { margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; } }

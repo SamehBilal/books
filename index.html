@@ -7,6 +7,8 @@
 <meta name="theme-color" content="#EDEBE6">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23141414' d='M1 2h4v12H1z'/%3E%3Cpath fill='%238A867C' d='M6 4h3v10H6z'/%3E%3Cpath fill='%23B23A24' d='m10 3 3-.8L16 13l-3 .9z'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="description" content="Every book I have, want and read.">
+<meta name="apple-mobile-web-app-title" content="مكتبتي">
 <link rel="apple-touch-icon" href="assets/icons/maktabty-192.png">
 <link rel="preload" href="assets/fonts/noto-kufi-arabic/noto-kufi-arabic-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/amiri/amiri-700-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -26,8 +28,6 @@
   // Parts of the Midad look that are on, set before anything is drawn.
   (function () {
     var off = ''; try { off = localStorage.getItem('midad-off') || ''; } catch (e) {}
-    // The opening logo plays when the page is opened, not on every refresh.
-    try { if (sessionStorage.getItem('opened')) document.documentElement.classList.add('seen'); sessionStorage.setItem('opened', '1'); } catch (e) {}
     'load font menu pop move'.split(' ').forEach(function (p) { if (off.indexOf(p) < 0) document.documentElement.classList.add('m-' + p); });
   })();
 </script>
@@ -60,6 +60,7 @@
     <button data-act="covers" id="covers">Find missing covers</button>
     <button data-act="colours" id="colours" aria-pressed="false">Show covers in their own colours</button>
     <button id="tryMidad">Try the Midad look</button>
+    <button id="appMenu">Install the app</button>
     <button data-act="backup">Save a backup file</button>
     <button data-act="restore">Restore from a backup</button>
     <button data-act="clear-samples" id="clearSamples" hidden>Remove sample books</button>
@@ -122,6 +123,7 @@
       <button class="btn solid" data-act="quick">Add books / <span lang="ar" class="ar">أضف كتبًا</span></button>
       <button class="btn" data-act="shopping">Shopping list / <span lang="ar" class="ar">قائمة الشراء</span></button>
       <button class="btn" data-act="backup">Save a backup / <span lang="ar" class="ar">نسخة احتياطية</span></button>
+      <button class="btn" data-install>Install the app / <span lang="ar" class="ar">ثبّت التطبيق</span></button>
       <a class="btn" href="#top">Back to top / <span lang="ar" class="ar">إلى الأعلى</span> ↑</a>
     </div>
   </div>
@@ -295,6 +297,19 @@
   </div>
 </dialog>
 
+<dialog id="appBox" class="sheet" aria-labelledby="app-h">
+  <div class="sheet-in">
+    <header><h2 id="app-h">Install Maktabty</h2><button type="button" class="x" data-close aria-label="Close"></button></header>
+    <div class="sheet-body">
+      <div class="app-shots" id="appShots" tabindex="0" role="group" aria-label="Screenshots"></div>
+      <ol class="app-how" id="appHow"></ol>
+      <div class="app-state"><p id="appState" role="status"></p><progress id="appBar" aria-label="Saved for offline" hidden></progress><button type="button" class="btn small" id="appSave" hidden>Download now</button></div>
+      <p class="hint">Without internet you can open, search, add, edit, move and back up books. Finding new covers and details, and opening store links, needs a connection.</p>
+    </div>
+    <footer><span class="grow"></span><button type="button" class="btn" data-close>Close</button><button type="button" class="btn solid" id="appGo" hidden>Install / <span lang="ar" class="ar">ثبّت</span></button></footer>
+  </div>
+</dialog>
+
 <input type="file" id="restoreFile" accept=".json,.csv,application/json,text/csv" class="vh" tabindex="-1" aria-hidden="true">
 <div class="grain" aria-hidden="true"></div>
 <div id="toast" popover="manual" role="status"></div>
@@ -313,5 +328,6 @@
 <script src="js/tobuy.js"></script>
 <script src="js/midad.js"></script>
 <script src="js/app.js"></script>
+<script src="js/pwa.js"></script>
 </body>
 </html>

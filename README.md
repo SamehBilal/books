@@ -61,11 +61,16 @@ Each book to buy has a level: **Now now**, **Must have**, **Soon** or **Maybe**.
 **Shopping list** gathers the books to buy and the copies to replace: the book fair hall by hall in stand order, then shop by shop, with prices
 and a total. Set the hall, stand, shop and price when editing a book. Tick a book once it's bought. It prints as a paper list.
 
-## On a phone
-Opened from a web address (https), the page can be installed from the browser's menu and then works offline. `sw.js` lists the files it keeps:
-add new scripts and stylesheets there. The saved copy opens first and a newer one is fetched behind it, so **after every change run
-`node tests/sw.test.js --stamp`**, or visitors keep the old page (`node tests/sw.test.js` checks it). Covers, fonts and pictures are saved as they are first shown.
-The opening logo plays once per visit, not on every refresh. Books added on one device don't appear on another by themselves: move them with a backup file.
+## The app, and offline
+**More > Install the app** shows screenshots and installs Maktabty on a phone or computer (on iPhone and iPad: Share > Add to Home Screen).
+After the first visit every page file, cover, font and picture (about 17 MB) is saved, so opening, searching, adding, editing, the shopping list and backups all work without internet.
+Finding new covers and details, and opening store links, needs a connection; covers asked for while offline are looked up when it is back. A phone set to save data is asked before the download.
+- Holding the app's icon offers **Do I have it?**, **Add books** and **Shopping list**. On Android, sharing a page from a store to Maktabty starts a book to buy with its link. On a computer, backup files open with the app.
+- `manifest.webmanifest` describes the app, `js/pwa.js` does the saving, installing and opening, and `sw.js` answers from the saved copy. New scripts and stylesheets go in the list in `sw.js`.
+- **After every change run `node tests/sw.test.js --stamp`**, or visitors keep the old page. It also rewrites `assets/offline.json`, the list of pictures and fonts to save.
+- `assets/screenshots/` is what stores and the install window show. Retake them when the look changes.
+
+The opening logo plays each time the page opens. Books added on one device don't appear on another by themselves: move them with a backup file. On iPhone the installed app also keeps a list of its own, apart from Safari.
 
 ## Your data
 Books are stored in the browser (IndexedDB), separately for each browser, device and address.

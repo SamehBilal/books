@@ -13,7 +13,8 @@
     playing = true;
     s.className = 'splash';
     const end = () => { s.classList.add('done'); later(200, () => { s.classList.add('gone'); playing = false; }); };
-    if (calm.matches) return end();
+    // With animations turned off on the device, the logo just shows for a moment.
+    if (calm.matches) { s.classList.add('still'); return later(700, end); }
     // Timers, not frames: a page opened in the background draws none, and would stay covered.
     later(40, () => s.classList.add('playing'));
     later(720, () => s.classList.replace('playing', 'leaving'));
@@ -37,10 +38,10 @@
   addEventListener('drawn', () => {
     eye.disconnect();
     document.querySelectorAll(CARDS).forEach(el => eye.observe(el));
-    if (!opened) { opened = true; if (on('load') && !root.classList.contains('seen')) play(); }
+    if (!opened) { opened = true; if (on('load')) play(); }
   });
   // If the books can't be loaded, the page still has to say so.
-  setTimeout(() => { if (!opened && on('load') && !root.classList.contains('seen')) { opened = true; play(); } }, 4000);
+  setTimeout(() => { if (!opened && on('load')) { opened = true; play(); } }, 4000);
 
   // Going to a section: jump there and slide it in from its side, with a line sweeping across the top.
   $('tabs').addEventListener('click', e => {

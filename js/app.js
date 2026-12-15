@@ -603,6 +603,7 @@
   }
   async function fetchCovers() {
     let found = 0, failed = 0;
+    const missed = [];
     working = true;
     while (queue.length && failed < 3) {
       const id = queue.shift(), b = byId(id);
@@ -613,10 +614,11 @@
         failed = 0;
         tried.add(id);
         if (got && byId(id) && !byId(id).cover) { await save([{ ...byId(id), ...got }]); found++; }
-      } catch { failed++; }                            // offline: give up after three in a row
+      } catch { failed++; missed.push(id); }           // offline: give up after three in a row
       await new Promise(r => setTimeout(r, 1000));
     }
-    const offline = failed >= 3;
+    const offline = failed >= 3 || (missed.length > 0 && !navigator.onLine);
+    if (missed.length) localStorage.setItem('covers-owed', JSON.stringify([...new Set([...owed(), ...missed, ...queue])]));
     queue.length = 0;
     working = false;
     $('covers').textContent = 'Find missing covers';
@@ -692,7 +694,7 @@
     spareIsbn = '';
     added.unshift(made.id);
     say(''); drawAdded();
-    (p.covers?.length ? Lookup.picture(p.covers).then(async got => { if (byId(made.id)) { tried.add(made.id); await save([{ ...byId(made.id), ...got }]); } }, () => {}) : Promise.resolve(wantCovers([made.id]))).then(drawAdded);
+    (p.covers?.length ? Lookup.picture(p.covers).then(async got => { if (byId(made.id)) { tried.add(made.id); await save([{ ...byId(made.id), ...got }]); } }, () => wantCovers([made.id])) : Promise.resolve(wantCovers([made.id]))).then(drawAdded);
     return true;
   }
   $('quickForm').onsubmit = async e => {
@@ -776,8 +778,12 @@
   $('restoreFile').onchange = async e => {
     const f = e.target.files[0];
     if (!f) return;
-    const text = await f.text(), shelves = Import.goodreads(text);
+    const text = await f.text();
     e.target.value = '';
+    return openFile(text);
+  };
+  async function openFile(text) {
+    const shelves = Import.goodreads(text);
     if (shelves) return openGoodreads(shelves);
     let data;
     try { data = JSON.parse(text); } catch { /* answered just below */ }
@@ -788,7 +794,7 @@
     if (incoming.length) await Store.put(incoming);
     await load();
     toast(incoming.length ? `${count(incoming.length, 'book', 'books')} restored` : 'Everything in that backup is already here');
-  };
+  }
 
   // ---------- Import ----------
   async function bringIn(list) {
@@ -975,17 +981,16 @@
 
   Store.onChange(load);
   navigator.storage?.persist?.();
-  // Offline copy, for the published site. Off on localhost so edits show at once; ?sw turns it on there.
-  // A saved copy opens at once; when a newer one has arrived, say so.
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.search === '?sw')) {
-    const sw = navigator.serviceWorker, had = !!sw.controller;
-    sw.addEventListener('controllerchange', () => { if (had) toast('A newer version of this page is ready.', () => location.reload(), 'Refresh'); });
-    const go = () => setTimeout(() => sw.register('sw.js').then(() => sw.ready).then(r => {
-      // What this first visit already fetched is kept too.
-      if (!had) r.active.postMessage(performance.getEntriesByType('resource').map(x => x.name).filter(u => u.startsWith(new URL('assets/', document.baseURI).href)));
-    }).catch(() => {}), 1500);
-    if (document.readyState === 'complete') go(); else addEventListener('load', go);
+  // For js/pwa.js: installing, offline, and things sent to the app.
+  window.App = { toast, openForm, openFile, act: k => ACT[k](null, document.body) };
+  // Covers asked for without a connection are looked up when it is back.
+  const owed = () => { try { return JSON.parse(localStorage.getItem('covers-owed')) || []; } catch { return []; } };
+  function payCovers() {
+    const ids = owed().filter(id => byId(id) && !byId(id).cover);
+    localStorage.removeItem('covers-owed');
+    if (ids.length) wantCovers(ids);
   }
+  addEventListener('online', payCovers);
   // The owner's books (js/mybooks.js) go in once per browser, batch by batch, skipping any already there.
   async function ownBooks() {
     if (!window.MY_BOOKS) return;
@@ -1016,6 +1021,7 @@
     await ownBooks();
     await booksToBuy();
     render();
+    if (navigator.onLine) payCovers();
   }
   start().catch(e => {
     console.error(e);

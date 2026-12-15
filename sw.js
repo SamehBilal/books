@@ -1,12 +1,13 @@
 // The saved copy of the page opens first, so it doesn't wait for the connection, and it works offline.
 // VERSION is a fingerprint of the files below. After changing any of them run: node tests/sw.test.js --stamp
-const VERSION = '7088ca347a';
+const VERSION = '081793d6b0';
 const NAME = 'my-library-' + VERSION;
-// Covers, fonts and pictures are kept from one version to the next. Raise the number if one changes but keeps its file name.
+// Covers, fonts and pictures are kept from one version to the next. js/pwa.js saves all those in assets/offline.json ahead of time. Raise the number if one changes but keeps its file name.
 const ART = 'my-library-art-1';
 const FILES = [
   'index.html',
   'manifest.webmanifest',
+  'assets/offline.json',
   'css/app.css',
   'css/midad.css',
   'css/capsule.css',
@@ -18,6 +19,7 @@ const FILES = [
   'js/lookup.js',
   'js/match.js',
   'js/midad.js',
+  'js/pwa.js',
   'js/mybooks.js',
   'js/tobuy.js',
   'js/samples.js',
@@ -39,7 +41,7 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(ks => Promise.all(ks.filter(k => k.startsWith('my-library-') && k !== NAME && k !== ART).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (e.request.method !== 'GET' || url.origin !== location.origin || e.request.headers.has('x-keep')) return;
   e.respondWith((async () => {
     const page = await caches.open(NAME), hit = await page.match(e.request.mode === 'navigate' ? 'index.html' : e.request, { ignoreSearch: true });
     if (hit) return hit;
@@ -50,13 +52,4 @@ self.addEventListener('fetch', e => {
     if (r.status === 200) e.waitUntil(art.put(url.pathname, r.clone()));
     return r;
   })());
-});
-self.addEventListener('message', e => {
-  if (!Array.isArray(e.data)) return;
-  e.waitUntil(caches.open(ART).then(art => Promise.all(e.data.map(async u => {
-    const url = new URL(u);
-    if (url.origin !== location.origin || !/\.(woff2|webp|png|jpg)$/.test(url.pathname) || await art.match(url.pathname)) return;
-    const r = await fetch(url.pathname).catch(() => null);
-    if (r?.status === 200) await art.put(url.pathname, r);
-  }))));
 });
