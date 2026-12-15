@@ -1,4 +1,4 @@
-// Dummy books that show the full design: they load by themselves the first time the page opens with an empty library.
+// Dummy books that show the full design: an empty library offers them with a button.
 // All are marked `sample` and go away together with More > Remove sample books. Places, shops, prices and notes are made up.
 window.SAMPLES = [
   { title: 'موسم الهجرة إلى الشمال', level: 'must', author: 'الطيب صالح', own: 'no', top: true, read: 'want' },

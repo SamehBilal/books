@@ -4,8 +4,7 @@ A personal book tracker: what I have, what I want, and what needs replacing. Sea
 
 Open `index.html` in a browser. There is nothing to install.
 
-The first time it opens it is filled with dummy books (`js/samples.js`) so every section shows. Remove them with **More > Remove sample books**
-before adding your own: they count in searches and duplicate warnings. They don't come back.
+Dummy books for trying the design are in `js/samples.js`. They no longer load by themselves: an empty library offers them, and **More > Remove sample books** clears them.
 
 ## My own books
 `js/mybooks.js` lists 291 books (ما وراء الطبيعة, فانتازيا, سافاري, رجفة الخوف, روايات عالمية للجيب) that go into "I have" once in every browser that opens the page.

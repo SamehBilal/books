@@ -903,23 +903,19 @@
     const add = MY_BOOKS.filter(b => !ids.has(b.id) && !mine.some(x => Match.same(x, b))).map((b, i) => Store.clean({ ...b, added: now - i }));
     if (add.length) await Store.put(add);
     localStorage.setItem('my-books', '1');
-    await load();
   }
-  // Dummy books fill an empty library once, until the real ones come. Removed ones stay removed.
-  async function seed() {
+  // The dummy books that used to load by themselves are cleared once. Ones added later by hand stay until removed from More.
+  async function start() {
     await load();
-    if (books.length || localStorage.getItem('samples-shown')) {
-      // Dummy books from before there were levels get theirs.
-      const old = localStorage.getItem('samples-shown') === '2' ? [] : books.filter(b => b.sample && !b.level).map(b => ({ ...b, level: SAMPLES.find(s => s.title === b.title)?.level || '' })).filter(b => b.level);
-      localStorage.setItem('samples-shown', '2');
-      if (old.length) { await Store.put(old); await load(); }
-      return;
+    if (localStorage.getItem('samples-shown') !== 'removed') {
+      const old = books.filter(b => b.sample).map(b => b.id);
+      if (old.length) await Store.remove(old);
+      localStorage.setItem('samples-shown', 'removed');
     }
-    await Store.put(SAMPLES.map((b, i) => Store.clean({ ...b, id: 'sample-' + i, sample: true, added: Date.now() - i })));   // fixed ids: two tabs can't add them twice
-    localStorage.setItem('samples-shown', '2');
+    await ownBooks();
     await load();
   }
-  seed().then(ownBooks).catch(e => {
+  start().catch(e => {
     console.error(e);
     $('e-wanted').innerHTML = '<p class="big">This browser isn’t letting the page store anything, so books can’t be saved. Leave private browsing, or open it in another browser.</p>';
     $('wanted').classList.add('is-empty');
