@@ -1,9 +1,10 @@
 // Keeps a copy of the page so it opens offline. Online, the newest files always win.
-const NAME = 'my-library-2';
+const NAME = 'my-library-3';
 const FILES = [
   'index.html',
   'manifest.webmanifest',
   'css/app.css',
+  'css/midad.css',
   'css/templates.css',
   'js/app.js',
   'js/cover.js',
@@ -11,9 +12,21 @@ const FILES = [
   'js/known.js',
   'js/lookup.js',
   'js/match.js',
+  'js/midad.js',
   'js/samples.js',
   'js/shelf3d.js',
   'js/store.js',
+  'assets/fonts/amiri/amiri-400-arabic.woff2',
+  'assets/fonts/amiri/amiri-400-latin-ext.woff2',
+  'assets/fonts/amiri/amiri-400-latin.woff2',
+  'assets/fonts/amiri/amiri-700-arabic.woff2',
+  'assets/fonts/amiri/amiri-700-latin-ext.woff2',
+  'assets/fonts/amiri/amiri-700-latin.woff2',
+  'assets/fonts/amiri/amiri.css',
+  'assets/fonts/noto-kufi-arabic/noto-kufi-arabic-arabic.woff2',
+  'assets/fonts/noto-kufi-arabic/noto-kufi-arabic-latin-ext.woff2',
+  'assets/fonts/noto-kufi-arabic/noto-kufi-arabic-latin.woff2',
+  'assets/fonts/noto-kufi-arabic/noto-kufi-arabic.css',
   'assets/fonts/instrument-serif/instrument-serif-latin-ext.woff2',
   'assets/fonts/instrument-serif/instrument-serif-latin.woff2',
   'assets/fonts/instrument-serif/instrument-serif.css',

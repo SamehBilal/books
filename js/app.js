@@ -233,6 +233,7 @@
     if (!$('answer').hidden) answer();
     if ($('look').open) drawPages();
     if ($('shopping').open) drawShopping();
+    dispatchEvent(new Event('drawn'));
     const lists = bookListHere();
     $('fromBookList').hidden = !lists.length;
     $('fromBookList').textContent = `Bring in ${count(lists.length, 'book', 'books')} from Book List`;

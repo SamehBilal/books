@@ -21,6 +21,11 @@ cursor, shelf, unfolding sheet and ink reveal, with Arabic where the original ha
 | To let go | Books to give away, sell or donate | Animated Books, paperback |
 | Opening a book | Details, status, notes and related books | Book Preview with BookBlock (Codrops) |
 
+## Midad look (on trial)
+Opening logo, fonts, phone menu, popups and animations after [Midad](https://midad-web-240.pages.dev/). **More > Try the Midad look** switches each one on or off.
+The logo is our own مكتبتي drawn in the same blocky style; Midad's logo isn't used. Covers keep their printed lettering.
+It all lives in `css/midad.css` and `js/midad.js`, with its markup in `index.html`.
+
 ## Covers
 Covers are worn two-ink prints, as in 3D Book Shelf. A book without a picture gets one of that template's twelve artworks with its own title printed on it.
 A real cover is printed in one ink, chosen from its main colour. **More > Show covers in their own colours** turns that off.
@@ -59,6 +64,6 @@ Titles, authors and ISBNs you add or look up are sent to openlibrary.org, and Ar
 - `js/lookup.js`: the online catalogues. `js/import.js`: Goodreads and book-list files. Test with `node tests/import.test.js`.
 - `js/store.js`: saving, and checking of backup files. `js/cover.js`: covers and spines. `js/shelf3d.js`: the 3D shelf. `js/app.js`: the rest.
 - `css/app.css`: page, search and forms. `css/templates.css`: covers, shelf and sections.
-- Fonts (Open Font License): Newsreader, Inter Tight and Instrument Serif; Markazi Text and Noto Sans Arabic for Arabic.
+- Fonts (Open Font License): Newsreader, Inter Tight and Instrument Serif; Markazi Text and Noto Sans Arabic for Arabic; Noto Kufi Arabic and Amiri for the Midad look.
 
 The Codrops designs may be used and built upon, but not republished as they are.

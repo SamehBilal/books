@@ -13,13 +13,32 @@
 <link rel="stylesheet" href="assets/fonts/instrument-serif/instrument-serif.css">
 <link rel="stylesheet" href="assets/fonts/markazi-text/markazi-text.css">
 <link rel="stylesheet" href="assets/fonts/noto-sans-arabic/noto-sans-arabic.css">
+<link rel="stylesheet" href="assets/fonts/noto-kufi-arabic/noto-kufi-arabic.css">
+<link rel="stylesheet" href="assets/fonts/amiri/amiri.css">
 <link rel="stylesheet" href="assets/vendor/bookblock/bookblock.css">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/templates.css">
+<link rel="stylesheet" href="css/midad.css">
+<script>
+  // Parts of the Midad look that are on, set before anything is drawn.
+  (function () {
+    var off = ''; try { off = localStorage.getItem('midad-off') || ''; } catch (e) {}
+    'load font menu pop move'.split(' ').forEach(function (p) { if (off.indexOf(p) < 0) document.documentElement.classList.add('m-' + p); });
+  })();
+</script>
 </head>
 <body>
+<div class="splash" id="splash" aria-hidden="true">
+  <svg class="mark" viewBox="0 0 32 19" fill="currentColor">
+    <svg class="mk-tail" x="0" y="11" width="32" height="8" viewBox="0 11 32 8"><path d="M0 11h5v2H2v4h30v2H0z"/></svg>
+    <svg class="mk-teeth" x="2" y="3" width="15.6" height="13" viewBox="2 3 15.6 13"><path d="M4 7h2v4h2.5V7h2v4H13V7h2v4h2.6v2H4zM2.5 4h2v2h-2zM5.5 4h2v2h-2zM11.5 4h2v2h-2zM14.5 4h2v2h-2zM8.5 14h2v2h-2z"/></svg>
+    <svg class="mk-kaf" x="17.5" y="0" width="7.1" height="13" viewBox="17.5 0 7.1 13"><path d="M17.5 1h2v5h5.1v7h-7.1v-2h5V8h-5z"/></svg>
+    <svg class="mk-mim" x="24.5" y="6" width="7.5" height="7" viewBox="24.5 6 7.5 7"><path fill-rule="evenodd" d="M26 6h6v7h-7.5v-2H26zM28 8h2v3h-2z"/></svg>
+  </svg>
+</div>
+<div class="sweep" id="sweep" aria-hidden="true"></div>
 <header class="top">
-  <a class="brand logo" href="#top"><span class="logo-ar" lang="ar">مكتبتي</span><span class="logo-en">MAKTABTY</span></a>
+  <a class="brand logo" href="#top"><svg class="logo-mark" viewBox="0 0 32 19" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M0 11h4V7h2v4h2.5V7h2v4H13V7h2v4h7.5V8h-5V1h2v5h5v5H26V6h6v7H2v4h30v2H0zM28 8h2v3h-2zM2.5 4h2v2h-2zM5.5 4h2v2h-2zM11.5 4h2v2h-2zM14.5 4h2v2h-2zM8.5 14h2v2h-2z"/></svg><span class="logo-ar" lang="ar">مكتبتي</span><span class="logo-en">MAKTABTY</span></a>
   <div class="find" id="find" role="search">
     <input id="q" type="search" autocomplete="off" dir="auto" placeholder="Do I have it? / هل عندي؟" aria-label="Search your books by title, author or ISBN" aria-controls="answer">
     <div class="answer" id="answer" aria-live="polite" hidden></div>
@@ -35,6 +54,7 @@
     <button data-act="fromBookList" id="fromBookList" hidden></button>
     <button data-act="covers" id="covers">Find missing covers</button>
     <button data-act="colours" id="colours" aria-pressed="false">Show covers in their own colours</button>
+    <button id="tryMidad">Try the Midad look</button>
     <button data-act="backup">Save a backup file</button>
     <button data-act="restore">Restore from a backup</button>
     <button data-act="clear-samples" id="clearSamples" hidden>Remove sample books</button>
@@ -234,6 +254,24 @@
   </form>
 </dialog>
 
+<dialog id="midad" class="sheet small" aria-labelledby="midad-h">
+  <div class="sheet-in">
+    <header><h2 id="midad-h">Midad look</h2><button type="button" class="x" data-close aria-label="Close"></button></header>
+    <div class="sheet-body">
+      <p>Turn each part on or off to compare. The change shows at once and this browser remembers it.</p>
+      <div class="checks" id="midadParts">
+        <label><input type="checkbox" value="load"> Opening logo</label>
+        <label><input type="checkbox" value="font"> Fonts</label>
+        <label><input type="checkbox" value="menu"> Phone menu</label>
+        <label><input type="checkbox" value="pop"> Popups</label>
+        <label><input type="checkbox" value="move"> Animations</label>
+      </div>
+      <div class="acts"><button type="button" class="btn small" id="midadAll">Turn all on</button><button type="button" class="btn small" id="midadNone">Turn all off</button><button type="button" class="btn small" id="midadPlay">Play the logo</button></div>
+    </div>
+    <footer><span class="grow"></span><button type="button" class="btn solid" data-close>Done</button></footer>
+  </div>
+</dialog>
+
 <input type="file" id="restoreFile" accept=".json,.csv,application/json,text/csv" class="vh" tabindex="-1" aria-hidden="true">
 <div class="grain" aria-hidden="true"></div>
 <div class="cursor" id="cursor" aria-hidden="true"><div class="cursor-ring"></div><div class="cursor-dot"></div><div class="cursor-label">OPEN<br><span lang="ar" class="ar">افتح</span></div></div>
@@ -249,6 +287,7 @@
 <script src="js/lookup.js"></script>
 <script src="js/import.js"></script>
 <script src="js/samples.js"></script>
+<script src="js/midad.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

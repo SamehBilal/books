@@ -1,0 +1,118 @@
+/* The Midad look (midad-web-240.pages.dev), in five parts that switch on and off by themselves:
+   html.m-load opening logo, m-font fonts, m-menu phone menu, m-pop popups, m-move animations.
+   To drop the whole look: delete this file, js/midad.js and their lines in index.html and sw.js. */
+html { --smooth: cubic-bezier(.22,1,.36,1); --slab: cubic-bezier(.76,0,.24,1); --spring: cubic-bezier(.34,1.56,.64,1); }
+
+/* ---------- Opening logo: each piece slides into its own window, then out again ---------- */
+.splash, .logo-mark { display: none; }
+.m-load .splash { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; background: var(--paper); color: var(--ink); transition: opacity .18s ease-out; animation: splash-away 0s 8s forwards; }
+.m-load .splash.done { opacity: 0; pointer-events: none; }
+.m-load .splash.gone { display: none; }
+@keyframes splash-away { to { visibility: hidden; } }   /* never traps the page if the script fails */
+.mark { width: 168px; overflow: visible; }
+.mark svg { overflow: hidden; }
+.mark path { opacity: 0; transform-box: view-box; }
+.playing .mark path { opacity: 1; animation: .36s var(--slab) both; }
+.playing .mk-mim path { animation-name: from-right; }
+.playing .mk-tail path { animation-name: from-left; animation-duration: .32s; animation-delay: 40ms; }
+.playing .mk-kaf path { animation-name: from-top; animation-duration: .27s; animation-delay: 90ms; }
+.playing .mk-teeth path { animation-name: from-bottom; animation-duration: .27s; animation-delay: 115ms; }
+.leaving .mark path { opacity: 1; animation: .2s var(--slab) forwards; }
+.leaving .mk-mim path { animation-name: to-left; }
+.leaving .mk-tail path { animation-name: to-right; animation-delay: 20ms; }
+.leaving .mk-kaf path { animation-name: to-top; animation-delay: 35ms; }
+.leaving .mk-teeth path { animation-name: to-bottom; animation-delay: 40ms; }
+@keyframes from-right { from { transform: translateX(105%); } }
+@keyframes from-left { from { transform: translateX(-105%); } }
+@keyframes from-top { from { transform: translateY(-105%); } }
+@keyframes from-bottom { from { transform: translateY(105%); } }
+@keyframes to-left { to { transform: translateX(-105%); } }
+@keyframes to-right { to { transform: translateX(105%); } }
+@keyframes to-top { to { transform: translateY(-105%); } }
+@keyframes to-bottom { to { transform: translateY(105%); } }
+.m-load .brand .logo-ar { display: none; }
+.m-load .logo-mark { display: block; height: 31px; margin-bottom: 3px; }
+
+/* ---------- Fonts: Noto Kufi Arabic for the page, Amiri for titles. Covers keep their printed lettering ---------- */
+.m-font { --sans: "Noto Kufi Arabic", system-ui, sans-serif; --serif: "Amiri", Georgia, serif; }
+.m-font body { font-size: 13.5px; line-height: 1.6; }
+.m-font :is(.lbl, .btn, .chip, .seg span, .seg legend, .sheet label, summary, .level, .links legend) { letter-spacing: .02em; text-transform: none; font-size: 11.5px; }
+.m-font .find input::placeholder { text-transform: none; letter-spacing: 0; font-size: 12px; }
+.m-font :is(.sec-h, .sheet h2, .s3-title, .ab-cap h3, .mg h3, .fx-info h3, .pg h2, .pg h3) { font-weight: 700; letter-spacing: 0; line-height: 1.3; }
+.m-font :is(.s3-sub, .s3-why) { line-height: 1.5; }
+.m-font .checks label { font-size: 17px; }
+
+/* ---------- Popups ---------- */
+.m-pop .sheet { border: 1px solid var(--line); border-radius: 24px; box-shadow: 0 18px 42px rgba(24,25,21,.18), 0 0 0 1px rgba(24,25,21,.06); opacity: 0; transform: translateY(20px) scale(.965); transition: opacity .17s ease-in, transform .17s cubic-bezier(.4,0,1,1), display .17s allow-discrete, overlay .17s allow-discrete; }
+.m-pop .sheet[open] { opacity: 1; transform: none; transition-duration: .27s; transition-timing-function: var(--smooth); }
+.m-pop .sheet::backdrop { background: rgba(18,20,16,.56); opacity: 0; transition: opacity .17s ease-in, display .17s allow-discrete, overlay .17s allow-discrete; }
+.m-pop .sheet[open]::backdrop { opacity: 1; transition-duration: .22s; }
+@starting-style {
+  .m-pop .sheet[open] { opacity: 0; transform: translateY(26px) scale(.97); }
+  .m-pop .sheet[open]::backdrop { opacity: 0; }
+}
+.sheet.small { width: min(440px, 100vw - 24px); }
+.m-pop .sheet .btn { border-radius: 13px; }
+.m-pop .sheet .btn.small { height: 33px; }
+.m-pop .sheet .btn.solid { background: var(--ink); border-color: var(--ink); color: #fff; }
+.m-pop .sheet .btn.solid:hover { background: var(--cobalt); border-color: var(--cobalt); }
+.m-pop .sheet :is(input:not([type=checkbox], [type=radio], [type=file]), select, textarea, .dupe, .found, .quick-list) { border-radius: 13px; }
+.m-pop .sheet .x { border-radius: 50%; background: rgba(20,20,20,.07); }
+.m-pop .sheet .x:is(.link-row *) { background: none; }
+.m-pop .sheet .x::before, .m-pop .sheet .x::after { height: 16px; top: 12px; }
+.m-pop .seg { gap: 6px; }
+.m-pop .seg label { margin: 0; }
+.m-pop .seg span { border-radius: 99px; border-color: rgba(20,20,20,.3); }
+.m-pop .seg :checked + span { background: var(--ink); border-color: var(--ink); }
+.m-pop #menu { border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 14px 36px rgba(20,16,10,.28); transform-origin: top right; opacity: 0; transform: translateY(-6px) scale(.95); transition: opacity .14s ease, transform .18s var(--spring), display .18s allow-discrete, overlay .18s allow-discrete; }
+.m-pop #menu:popover-open { opacity: 1; transform: none; }
+.m-pop #menu button { border-radius: 10px; }
+.m-pop #toast { border: 1px solid rgba(255,255,255,.11); border-radius: 22px; padding: 10px 18px; background: rgba(24,26,30,.94); box-shadow: 0 6px 20px rgba(0,0,0,.24); opacity: 0; transform: translateY(8px) scale(.965); transition: opacity .16s ease, transform .18s var(--smooth), display .18s allow-discrete, overlay .18s allow-discrete; }
+.m-pop #toast:popover-open { opacity: 1; transform: none; }
+@starting-style {
+  .m-pop #menu:popover-open { opacity: 0; transform: translateY(-6px) scale(.95); }
+  .m-pop #toast:popover-open { opacity: 0; transform: translateY(10px) scale(.96); }
+}
+@media (max-width: 767px) {
+  .m-pop .sheet { width: 100%; max-width: 100%; max-height: 94dvh; margin: auto 0 0; border-width: 1px 0 0; border-radius: 22px 22px 0 0; transform: translateY(40px); }
+  .m-pop .sheet :is(form, .sheet-in) { max-height: calc(94dvh - 1px); }
+  .m-pop .sheet header { position: relative; padding-top: 24px; }
+  .m-pop .sheet header::before { content: ""; position: absolute; top: 8px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 9px; background: rgba(20,20,20,.2); }
+  .m-pop .sheet footer { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+  @starting-style { .m-pop .sheet[open] { opacity: 0; transform: translateY(60px); } }
+}
+
+/* ---------- Phone menu: a floating capsule, where the open section's button grows to show its name ---------- */
+@media (max-width: 767px) {
+  .m-menu { --top: 112px; scroll-padding-top: 112px; }
+  .m-menu .top { grid-template: "brand acts" 62px "find find" 50px / 1fr auto; }
+  .m-menu .tabs { position: fixed; z-index: 35; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); translate: -50% 0; width: max-content; max-width: calc(100vw - 16px); margin: 0; padding: 5px 7px; gap: 2px; overflow: hidden; border: 1px solid rgba(20,20,20,.14); border-radius: 99px; background: var(--sheet); box-shadow: 0 12px 30px rgba(24,25,21,.18); }
+  .m-menu .tab-ind { display: none; }
+  .m-menu .tabs a { height: 44px; min-width: 40px; justify-content: center; gap: 6px; margin: 0; padding: 0 8px; border: 0; border-radius: 99px; color: #6b6e65; font-size: 0; transition: background .22s var(--smooth), color .18s, transform .15s var(--smooth); }
+  .m-menu .tabs a > * { display: none; }
+  .m-menu .tabs a::before { content: ""; width: 20px; height: 20px; flex: none; background: currentColor; mask: var(--i) center / contain no-repeat; }
+  .m-menu .tabs a[aria-current] { background: var(--ink); color: #fff; padding-inline: 12px; }
+  .m-menu .tabs a[aria-current]::after { content: var(--n) / ""; font: 600 11.5px/1.4 var(--sans); letter-spacing: 0; text-transform: none; }
+  .m-menu .tabs a:active { transform: scale(.95); }
+  .m-menu.m-move .tabs a[aria-current]::before { animation: nav-spring .3s var(--spring); }
+  .m-menu main { padding-bottom: 78px; }
+  .m-menu .s3 { padding-bottom: 88px; }
+  .m-menu #toast { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  .m-menu dialog #toast { bottom: 22px; }
+  .tabs a[data-k=wanted] { --n: "الأهم"; --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round'%3E%3Cpath d='m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z'/%3E%3C/svg%3E"); }
+  .tabs a[data-k=buy] { --n: "للشراء"; --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8h14l1 13H4zM8.5 10.500V7a3.500 3.500 0 0 1 7 0v3.500'/%3E%3C/svg%3E"); }
+  .tabs a[data-k=library] { --n: "عندي"; --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round'%3E%3Cpath d='M3 4h4.500v16H3zM7.500 4H12v16H7.500zM13.600 5.600l4-1.100 4 14.400-4 1.100z'/%3E%3C/svg%3E"); }
+  .tabs a[data-k=read] { --n: "للقراءة"; --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round'%3E%3Cpath d='M12 6.500C10 5 7 4.500 3 4.500v14c4 0 7 .5 9 2 2-1.500 5-2 9-2v-14c-4 0-7 .5-9 2zm0 0v14'/%3E%3C/svg%3E"); }
+  .tabs a[data-k=fix] { --n: "أفضل"; --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 0 0-14-4.500L4 9m0-5v5h5M4 13a8 8 0 0 0 14 4.500l2-2.500m0 5v-5h-5'/%3E%3C/svg%3E"); }
+  .tabs a[data-k=go] { --n: "أستغني"; --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4H4v16h10M10 12h11m-4-4 4 4-4 4'/%3E%3C/svg%3E"); }
+}
+@media (max-width: 359px) { .m-menu .tabs a { min-width: 30px; padding: 0 5px; } }
+@keyframes nav-spring { 0% { transform: scale(.86); } 55% { transform: scale(1.1); } }
+
+/* ---------- Animations. The cards and the slide between sections are in js/midad.js ---------- */
+.sweep { position: fixed; inset: 0 0 auto; z-index: 115; height: 2.5px; background: var(--cobalt); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+.m-move main { overflow-x: clip; }   /* the slide between sections must not widen the page */
+.m-move :is(.btn, .chip, .tog, .s3-arrow, .mg, .x) { transition: transform .14s var(--smooth), background-color .14s ease, color .14s ease, border-color .14s ease; }
+.m-move :is(.btn, .chip, .tog, .s3-arrow, .x):active { transform: scale(.965); }
+.m-move .mg-pic:active { transform: scale(.965); }
+.m-move .logo:active .logo-mark { transform: translateY(2px); }
