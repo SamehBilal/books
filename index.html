@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Library</title>
+<meta name="theme-color" content="#EDEBE6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%231F3FB0' d='M1 2h4v12H1z'/%3E%3Cpath fill='%23141414' d='M6 4h3v10H6z'/%3E%3Cpath fill='%23B23A24' d='m10 3 3-.8L16 13l-3 .9z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/fonts/newsreader/newsreader.css">
+<link rel="stylesheet" href="assets/fonts/inter-tight/inter-tight.css">
+<link rel="stylesheet" href="assets/vendor/bookblock/bookblock.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/templates.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#top">My Library</a>
+  <div class="find" id="find" role="search">
+    <input id="q" type="search" autocomplete="off" dir="auto" placeholder="Do I already have it?" aria-label="Search your books by title, author or ISBN" aria-controls="answer">
+    <div class="answer" id="answer" aria-live="polite" hidden></div>
+  </div>
+  <button class="btn solid" data-act="quick">Add books</button>
+  <button class="btn" id="more" popovertarget="menu" aria-label="More: add a list, back up, restore">More</button>
+  <div id="menu" popover>
+    <button data-act="bulk">Add a list of books</button>
+    <button data-act="covers" id="covers">Find missing covers</button>
+    <button data-act="backup">Save a backup file</button>
+    <button data-act="restore">Restore from a backup</button>
+    <button data-act="clear-samples" id="clearSamples" hidden>Remove sample books</button>
+    <p id="backupNote"></p>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+</header>
+
+<main id="top">
+  <section id="wanted" class="sec s3 is-empty" aria-labelledby="h-wanted">
+    <h1 class="sec-h" id="h-wanted">Most wanted</h1>
+    <div class="s3-body">
+      <div class="s3-shelf" tabindex="0" role="group" aria-label="Most wanted books. Use the arrow keys to browse and Enter to open."><div class="s3-stage" aria-hidden="true"></div></div>
+      <div class="s3-foot">
+        <button class="s3-arrow prev" aria-label="Previous book"><svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true"><path d="M5 1 1 5l4 4M1 5h16" stroke="currentColor" stroke-width="1.2"/></svg></button>
+        <div class="s3-cap" aria-live="polite">
+          <div class="s3-line s3-title"></div><div class="s3-line s3-sub"></div><div class="s3-line s3-why"></div>
+          <button class="btn cobalt s3-open">Open</button>
+        </div>
+        <button class="s3-arrow next" aria-label="Next book"><svg width="18" height="10" viewBox="0 0 18 10" fill="none" aria-hidden="true"><path d="m13 1 4 4-4 4M17 5H1" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      </div>
+    </div>
+    <div class="empty" id="e-wanted"></div>
+  </section>
+
+  <section id="buy" class="sec" aria-labelledby="h-buy"><h2 class="sec-h" id="h-buy">Want to buy</h2><div id="b-buy"></div></section>
+
+  <section id="library" class="sec room" aria-labelledby="h-library">
+    <div class="room-in">
+      <div class="room-bar">
+        <h2 class="sec-h" id="h-library">Books I have</h2>
+        <div class="room-count" id="count"></div>
+      </div>
+      <div class="room-tools" id="tools">
+        <div class="chips" id="chips" role="group" aria-label="Show"></div>
+        <label>Sort by <select id="sort"><option value="added">Newest added</option><option value="title">Title</option><option value="author">Author</option></select></label>
+      </div>
+      <div id="b-library"></div>
+    </div>
+  </section>
+
+  <section id="read" class="sec manga" aria-labelledby="h-read"><h2 class="sec-h" id="h-read">Want to read</h2><div id="b-read"></div></section>
+
+  <section id="fix" class="sec fix" aria-labelledby="h-fix">
+    <h2 class="sec-h" id="h-fix">Needs a better copy</h2>
+    <div class="fix-tabs chips" id="fixTabs" role="group" aria-label="Show"></div>
+    <div id="b-fix"></div>
+  </section>
+
+  <section id="go" class="sec" aria-labelledby="h-go"><h2 class="sec-h" id="h-go">To let go</h2><div id="b-go"></div></section>
+</main>
+
+<dialog id="look" class="look" aria-label="Book"></dialog>
+
+<dialog id="edit" class="sheet" aria-labelledby="edit-h">
+  <form id="form" method="dialog" novalidate>
+    <header><h2 id="edit-h">Add a book</h2><button type="button" class="x" data-close aria-label="Close"></button></header>
+    <div class="sheet-body">
+      <div class="with-cover">
+        <div class="pic">
+          <div id="pic"></div>
+          <label class="btn small">Add a photo<input type="file" id="photo" accept="image/*" class="vh"></label>
+          <button type="button" class="link" id="noPic" hidden>Remove picture</button>
+        </div>
+        <div class="grid">
+          <label class="wide">Title<input name="title" required dir="auto"></label>
+          <div class="wide dupe" id="dupe" aria-live="polite" hidden></div>
+          <label>Author<input name="author" dir="auto"></label>
+          <label>ISBN<input name="isbn" inputmode="text" autocomplete="off"></label>
+          <div class="wide finder"><button type="button" class="btn small" id="lookup">Find details and cover</button><span class="hint">Asks openlibrary.org</span></div>
+          <div class="wide" id="found" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <fieldset class="seg"><legend>Do you have it?</legend>
+        <label><input type="radio" name="own" value="yes"><span>I have it</span></label>
+        <label><input type="radio" name="own" value="no"><span>I don’t have it</span></label>
+        <label><input type="radio" name="own" value="gone"><span>I had it, it’s gone</span></label>
+      </fieldset>
+      <div class="checks" data-when="no gone"><label><input type="checkbox" name="buy"> Want to buy</label></div>
+      <div class="checks" data-when="yes">
+        <label><input type="checkbox" name="original"> It’s a copy, I need the original</label>
+        <label><input type="checkbox" name="newEdition"> I need another edition</label>
+        <label><input type="checkbox" name="fresh"> It’s old or worn, I need a new one</label>
+        <label><input type="checkbox" name="letgo"> I want to get rid of it</label>
+      </div>
+      <div class="checks"><label id="topRow"><input type="checkbox" name="top"> <b>Most wanted</b> <span class="hint">shows on the top shelf</span></label></div>
+      <label id="wantEditionRow">Which edition do you want?<input name="wantEdition" dir="auto" placeholder="Publisher, translator, hardcover…"></label>
+
+      <fieldset class="seg"><legend>Reading</legend>
+        <label><input type="radio" name="read" value=""><span>No plans</span></label>
+        <label><input type="radio" name="read" value="want"><span>Want to read</span></label>
+        <label><input type="radio" name="read" value="reading"><span>Reading</span></label>
+        <label><input type="radio" name="read" value="done"><span>Finished</span></label>
+      </fieldset>
+
+      <details id="moreFields"><summary>More details</summary>
+        <div class="grid">
+          <label>Series<input name="series" dir="auto"></label>
+          <label>Volume<input name="volume"></label>
+          <label>Edition<input name="edition" dir="auto"></label>
+          <label>Publisher<input name="publisher" dir="auto"></label>
+          <label>Year<input name="year" inputmode="numeric"></label>
+          <label>Language<input name="language" dir="auto"></label>
+          <label>Format<select name="format"><option value="">Not set</option><option>Hardcover</option><option>Paperback</option><option>E-book</option><option>Audiobook</option></select></label>
+          <label>Topic<input name="topic" dir="auto" list="topics"><datalist id="topics"></datalist></label>
+          <label>Where it’s kept<input name="place" dir="auto" list="places"><datalist id="places"></datalist></label>
+          <label data-when="yes">Lent to<input name="lentTo" dir="auto"></label>
+        </div>
+      </details>
+      <label>Notes<textarea name="notes" rows="3" dir="auto"></textarea></label>
+    </div>
+    <footer><button type="button" class="link danger" id="del">Delete</button><span class="grow"></span><button type="button" class="btn" data-close>Cancel</button><button class="btn solid" value="save" id="save">Save book</button></footer>
+  </form>
+</dialog>
+
+<dialog id="quick" class="sheet" aria-labelledby="quick-h">
+  <form id="quickForm" novalidate>
+    <header><h2 id="quick-h">Add books</h2><button type="button" class="x" data-close aria-label="Close"></button></header>
+    <div class="sheet-body">
+      <div class="quick-set">
+        <fieldset class="seg"><legend>These are</legend>
+          <label><input type="radio" name="as" value="own" checked><span>Books I have</span></label>
+          <label><input type="radio" name="as" value="buy"><span>Want to buy</span></label>
+          <label><input type="radio" name="as" value="read"><span>Want to read</span></label>
+        </fieldset>
+        <label id="qPlaceRow">Where they’re kept <span class="hint">stays until you change it</span><input name="place" dir="auto" list="places" autocomplete="off"></label>
+      </div>
+      <div>
+        <label for="qTitle">Title, author or ISBN</label>
+        <div class="quick-line"><input id="qTitle" dir="auto" autocomplete="off" enterkeyhint="done" role="combobox" aria-expanded="false" aria-controls="qList" aria-describedby="qHelp" placeholder="Type or scan here"><button class="btn solid" id="qGo">Add</button></div>
+        <p class="hint" id="qHelp">Enter adds it and clears the box for the next one. Type an author to see their books.</p>
+        <p class="dupe" id="qMsg" role="status" hidden></p>
+        <ul class="quick-list" id="qList" role="listbox" aria-label="Suggestions"></ul>
+      </div>
+      <div id="qAdded" aria-live="polite"></div>
+    </div>
+    <footer><button type="button" class="link" id="qFull">Fill in all the details</button><span class="grow"></span><button type="button" class="btn" data-close>Done</button></footer>
+  </form>
+</dialog>
+
+<dialog id="bulk" class="sheet" aria-labelledby="bulk-h">
+  <form id="bulkForm" method="dialog">
+    <header><h2 id="bulk-h">Add a list of books</h2><button type="button" class="x" data-close aria-label="Close"></button></header>
+    <div class="sheet-body">
+      <label>One book per line. Put the author after a dash.<textarea name="list" rows="9" dir="auto" placeholder="Dune - Frank Herbert&#10;أولاد حارتنا - نجيب محفوظ"></textarea></label>
+      <fieldset class="seg"><legend>Add them as</legend>
+        <label><input type="radio" name="as" value="own" checked><span>Books I have</span></label>
+        <label><input type="radio" name="as" value="buy"><span>Want to buy</span></label>
+        <label><input type="radio" name="as" value="read"><span>Want to read</span></label>
+      </fieldset>
+      <div id="bulkNote" aria-live="polite"></div>
+    </div>
+    <footer><span class="grow"></span><button type="button" class="btn" data-close>Cancel</button><button class="btn solid" id="bulkGo" disabled>Add books</button></footer>
+  </form>
+</dialog>
+
+<input type="file" id="restoreFile" accept=".json,application/json" class="vh" tabindex="-1" aria-hidden="true">
+<div id="toast" popover="manual" role="status"></div>
+
+<script src="assets/vendor/bookblock/modernizr.custom.js"></script>
+<script src="assets/vendor/bookblock/bookblock.min.js"></script>
+<script src="js/match.js"></script>
+<script src="js/store.js"></script>
+<script src="js/cover.js"></script>
+<script src="js/shelf3d.js"></script>
+<script src="js/lookup.js"></script>
+<script src="js/known.js"></script>
+<script src="js/samples.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

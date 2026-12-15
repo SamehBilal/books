@@ -1,0 +1,668 @@
+(function () {
+  const $ = id => document.getElementById(id), esc = Cover.esc;
+  let books = [], libFilter = 'all', fixFilter = 'all', fixPick = null, rowSize = 0;
+  const byId = id => books.find(b => b.id === id);
+
+  // ---------- What each book is ----------
+  const have = b => b.own === 'yes';
+  const needs = b => [b.original && 'the original', b.newEdition && 'another edition', b.fresh && 'a new copy'].filter(Boolean);
+  const is = {
+    wanted: b => b.top, buy: b => !have(b) && b.buy, library: have,
+    read: b => b.read === 'want' || b.read === 'reading',
+    fix: b => needs(b).length > 0, go: b => b.letgo,
+  };
+  const SECTIONS = [['wanted', 'Most wanted'], ['buy', 'To buy'], ['library', 'I have'], ['read', 'To read'], ['fix', 'Better copy'], ['go', 'Let go']];
+  const why = b => have(b) ? `Have it, need ${needs(b).join(' and ')}` : b.own === 'gone' ? 'Had it once, want it back' : 'Don’t have it yet';
+  const status = b => [
+    have(b) ? 'You have it' + (needs(b).length ? `, but need ${needs(b).join(' and ')}` : '') : b.own === 'gone' ? 'You had it and let it go' : 'You don’t have it',
+    is.buy(b) && (b.top ? 'on your most wanted shelf' : 'on your buy list'), b.lentTo && `lent to ${b.lentTo}`, b.letgo && 'marked to let go',
+    b.read === 'want' && 'want to read', b.read === 'reading' && 'reading now', b.read === 'done' && 'finished',
+  ].filter(Boolean).join(' · ');
+  const by = b => b.author ? esc(b.author) : '';
+  const name = b => esc(b.title + (b.volume ? `, vol. ${b.volume}` : ''));
+  const btn = (act, b, text, cls = '') => `<button class="btn small ${cls}" data-act="${act}" data-id="${b.id}">${text}</button>`;
+  const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+  // ---------- Saving ----------
+  async function save(changed, message, removed = []) {
+    const ids = new Set([...changed, ...removed].map(b => b.id));
+    const before = books.filter(b => ids.has(b.id));
+    const fresh = changed.map(b => Store.clean({ ...b, updated: Date.now() }));
+    try {
+      if (fresh.length) await Store.put(fresh);
+      if (removed.length) await Store.remove(removed.map(b => b.id));
+    } catch (e) {
+      toast('That wasn’t saved: this browser refused to store it. Save a backup file and free up some space.');
+      throw e;
+    }
+    books = books.filter(b => !ids.has(b.id)).concat(fresh);
+    render();
+    if (message) toast(message, async () => {
+      const made = fresh.filter(b => !before.some(o => o.id === b.id)).map(b => b.id);
+      if (before.length) await Store.put(before);
+      if (made.length) await Store.remove(made);
+      await load();
+    });
+    return fresh;
+  }
+  const change = (b, patch, message) => save([{ ...b, ...patch }], message);
+  async function load() { books = (await Store.all()).map(Store.clean); render(); }
+
+  let toastTimer;
+  function toast(text, undo) {
+    const t = $('toast');
+    if (t.matches(':popover-open')) t.hidePopover();
+    ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append(t);   // a modal blocks clicks outside itself
+    t.textContent = text;
+    if (undo) {
+      const u = document.createElement('button');
+      u.textContent = 'Undo';
+      u.onclick = () => { t.hidePopover(); undo(); };
+      t.append(u);
+    }
+    t.showPopover();
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.matches(':popover-open') && t.hidePopover(), 7000);
+  }
+  // Closing a dialog would take an open toast with it.
+  document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', () => {
+    const t = $('toast');
+    if (!d.contains(t)) return;
+    const open = t.matches(':popover-open');
+    ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append(t);
+    if (open) t.showPopover();
+  }));
+
+  // ---------- Sections ----------
+  const empty = (text, act, label) => `<div class="empty"><p>${text}</p>${act ? `<button class="btn" ${act}>${label}</button>` : ''}</div>`;
+  const shelf = Shelf3D($('wanted'), { onOpen: id => look(id), caption: b => [b.title, b.author, b.wantEdition ? `${why(b)}: ${b.wantEdition}` : why(b)] });
+  let shelfKey = '';
+
+  function drawWanted() {
+    const list = books.filter(is.wanted).sort((a, b) => have(a) - have(b) || a.added - b.added);
+    $('wanted').classList.toggle('is-empty', !list.length);
+    $('e-wanted').innerHTML = list.length ? '' : books.length
+      ? '<p>Nothing here yet. Open a book you want and mark it as most wanted.</p>'
+      : `<p class="big">Start with the books you have, then search here before you buy.</p>
+         <div class="acts"><button class="btn solid" data-act="quick">Add your first books</button><button class="btn" data-act="bulk">Paste a list</button><button class="btn" data-act="samples">Try it with sample books</button></div>`;
+    const key = JSON.stringify(list.map(b => [b.id, b.updated]));
+    if (key !== shelfKey) { shelfKey = key; if (list.length) shelf.set(list); }
+  }
+
+  // Animated Books (Codrops): a hardcover to buy, a paperback to let go.
+  function animated(b, soft) {
+    const inside = soft ? (b.notes || 'Give away, sell or donate') : (b.wantEdition || b.notes || 'Any edition');
+    const acts = soft ? btn('gone', b, 'It’s gone', 'solid') + btn('keep', b, 'Keep it')
+      : btn('got', b, 'I bought it', 'solid') + btn('top', b, b.top ? 'Not most wanted' : 'Most wanted');
+    return `<li class="ab ${soft ? 'soft' : 'hard'}" style="--tint:${Cover.tint(b)}">
+      <div class="ab-book" data-act="look" data-id="${b.id}" aria-hidden="true">
+        <ul class="ab-front"><li>${Cover.html(b)}${!soft && b.top ? '<span class="ribbon">TOP</span>' : ''}</li><li></li></ul>
+        <ul class="ab-page"><li></li><li><span dir="auto">${esc(inside)}</span></li><li></li><li></li><li></li></ul>
+        <ul class="ab-back"><li></li><li></li></ul>${soft ? '' : '<ul class="ab-spine"><li></li><li></li></ul>'}
+      </div>
+      <div class="ab-cap"><h3 dir="auto"><button class="plain" data-act="look" data-id="${b.id}">${name(b)}</button></h3>
+        <p class="ab-by" dir="auto">${by(b)}</p><p class="ab-note" dir="auto">${esc(soft ? b.notes : b.wantEdition || b.notes)}</p><div class="acts">${acts}</div></div></li>`;
+  }
+  const newest = (a, b) => b.added - a.added;
+  function drawBuy() {
+    const list = books.filter(is.buy).sort((a, b) => b.top - a.top || newest(a, b));
+    $('b-buy').innerHTML = list.length ? `<ul class="ab-list">${list.map(b => animated(b)).join('')}</ul>`
+      : empty('Books you want to buy go here.', 'data-act="quick" data-as="buy"', 'Add a book to buy');
+  }
+  function drawGo() {
+    const list = books.filter(is.go).sort(newest);
+    $('b-go').innerHTML = list.length ? `<ul class="ab-list">${list.map(b => animated(b, true)).join('')}</ul>`
+      : empty('Nothing to get rid of. Open a book and choose “Get rid of it” to put it here.');
+  }
+
+  // Reading Room: every book you have, on wooden boards.
+  const LIB = [['all', 'All', () => true], ['unread', 'Not read', b => b.read !== 'done' && b.read !== 'reading'], ['reading', 'Reading', b => b.read === 'reading'],
+    ['done', 'Finished', b => b.read === 'done'], ['lent', 'Lent out', b => b.lentTo]];
+  const SORT = {
+    added: newest,
+    title: (a, b) => a.title.localeCompare(b.title),
+    author: (a, b) => (a.author || '￿').localeCompare(b.author || '￿') || a.title.localeCompare(b.title),
+  };
+  const chip = (act, k, label, n, on) => `<button class="chip" data-act="${act}" data-k="${k}" aria-pressed="${on}">${label} <i>${n}</i></button>`;
+
+  function perRow() {
+    const box = $('b-library'), w = box.clientWidth;
+    const size = w < 520 ? (w - 1) / 3.63 : 150;          // three to a board on a phone
+    box.style.setProperty('--size', size + 'px');
+    return Math.max(2, Math.floor((w - size * .28 + size * .17) / (size * 1.17)));
+  }
+  const marks = b => `${b.read === 'done' ? '<i class="done">✓</i>' : ''}${needs(b).length ? '<i class="need">!</i>' : ''}${b.lentTo ? '<i class="lent">Lent</i>' : ''}`;
+  function drawLibrary() {
+    const mine = books.filter(have), done = mine.filter(b => b.read === 'done').length, bars = Math.min(16, mine.length);
+    $('tools').hidden = !mine.length;
+    $('count').innerHTML = mine.length ? `<span class="spines" aria-hidden="true">${Array.from({ length: bars }, (_, i) =>
+      `<i style="--done:${i < Math.round(done / mine.length * bars) ? 1 : 0}"></i>`).join('')}</span><span><b>${done}</b> of ${mine.length} finished</span>` : '';
+    $('chips').innerHTML = LIB.map(([k, l, f]) => [k, l, mine.filter(f).length]).filter(([k, , n]) => k === 'all' || n || k === libFilter)
+      .map(([k, l, n]) => chip('lib', k, l, n, k === libFilter)).join('');
+    const list = mine.filter(LIB.find(x => x[0] === libFilter)[2]).sort(SORT[$('sort').value]);
+    const n = rowSize = perRow(), rows = [];
+    for (let i = 0; i < list.length; i += n) rows.push(list.slice(i, i + n));
+    $('b-library').innerHTML = !mine.length ? empty('The books you own will line up on these shelves.', 'data-act="quick" data-as="own"', 'Add a book you have')
+      : !list.length ? empty('No books here.')
+      : rows.map(r => `<div class="rr-row">${r.map(b => `<button class="rr-book" data-act="look" data-id="${b.id}" style="--tint:${Cover.tint(b)}" aria-label="${esc(b.title)}${b.author ? ', ' + esc(b.author) : ''}. ${esc(status(b))}">
+          <span class="rr-slab"></span>${Cover.html(b)}<span class="rr-marks">${marks(b)}</span></button>`).join('')}</div>`).join('');
+  }
+
+  // Manga Reading List
+  function drawRead() {
+    const list = books.filter(is.read).sort((a, b) => (b.read === 'reading') - (a.read === 'reading') || newest(a, b));
+    $('b-read').innerHTML = list.length ? `<div class="mg-grid">${list.map(b => `<article class="mg" style="--avg:${Cover.tint(b)}">
+        <div class="mg-pic" data-act="look" data-id="${b.id}" aria-hidden="true">${Cover.html(b)}</div>
+        <h3 dir="auto"><button class="plain" data-act="look" data-id="${b.id}">${name(b)}</button></h3>
+        <p>${b.read === 'reading' ? 'Reading now' : have(b) ? 'On your shelf' : 'Not bought yet'}</p>
+        <button class="mg-btn" data-act="${b.read === 'reading' ? 'finish' : 'start'}" data-id="${b.id}">${b.read === 'reading' ? 'Finished it' : 'Start reading'}</button></article>`).join('')}</div>`
+      : empty('Your reading list is clear.', 'data-act="quick" data-as="read"', 'Add something to read');
+  }
+
+  // Book Shelf (realvjy): the picked book faces you, the rest show their spines.
+  const FIX = [['all', 'All', is.fix], ['original', 'Need the original', b => b.original], ['newEdition', 'Another edition', b => b.newEdition], ['fresh', 'Old, need new', b => b.fresh]];
+  function drawFix() {
+    const all = books.filter(is.fix);
+    if (!all.some(FIX.find(x => x[0] === fixFilter)[2])) fixFilter = 'all';
+    $('fixTabs').innerHTML = FIX.map(([k, l, f]) => [k, l, all.filter(f).length]).filter(x => x[2]).map(([k, l, n]) => chip('fixtab', k, l, n, k === fixFilter)).join('');
+    const list = all.filter(FIX.find(x => x[0] === fixFilter)[2]).sort(newest);
+    const b = list.find(x => x.id === fixPick) || list[0];
+    fixPick = b?.id;
+    const x = document.querySelector('.fx-row')?.scrollLeft || 0;
+    $('b-fix').innerHTML = !b ? empty('Photocopies, wrong editions and worn-out books go here until you replace them.')
+      : `<div class="fx-big" aria-hidden="true" dir="auto">${esc(b.title)}</div>
+        <div class="fx-scene"><div class="fx-row">${list.map(i => `<button class="fx-book ${i === b ? 'on' : ''}" data-act="pick" data-id="${i.id}" aria-pressed="${i === b}" aria-label="${esc(i.title)}">
+          <span class="fx-pages"></span><span class="fx-spine">${Cover.spine(i)}</span><span class="fx-cover">${Cover.html(i)}</span></button>`).join('')}</div><div class="fx-board"></div></div>
+        <div class="fx-info" id="fxInfo"></div>`;
+    if (!b) return;
+    document.querySelector('.fx-row').scrollLeft = x;
+    fixInfo(b);
+  }
+  function fixInfo(b) {
+    $('fxInfo').innerHTML = `<h3 dir="auto">${name(b)}</h3><p class="fx-by" dir="auto">${by(b)}</p>
+      <p>You need ${needs(b).join(' and ')}.${b.wantEdition ? ` <bdi>${esc(b.wantEdition)}</bdi>` : ''}</p>${b.notes ? `<p dir="auto">${esc(b.notes)}</p>` : ''}
+      <div class="acts">${btn('replaced', b, 'I replaced it', 'solid')}${btn('top', b, b.top ? 'Not most wanted' : 'Most wanted')}${btn('look', b, 'Open')}</div>`;
+  }
+  // Picking only swaps classes, so the books slide instead of being redrawn.
+  function pick(b) {
+    fixPick = b.id;
+    document.querySelectorAll('.fx-book').forEach(el => {
+      const on = el.dataset.id === b.id;
+      el.classList.toggle('on', on); el.setAttribute('aria-pressed', on);
+    });
+    document.querySelector('.fx-big').textContent = b.title;
+    fixInfo(b);
+  }
+
+  function render() {
+    // Redrawing replaces buttons, so put the keyboard focus back where it was.
+    const f = document.activeElement?.closest?.('main [data-act]'), home = f?.closest('section')?.id;
+    const sel = f && `[data-act="${f.dataset.act}"]` + (f.dataset.id ? `[data-id="${f.dataset.id}"]` : f.dataset.k ? `[data-k="${f.dataset.k}"]` : '');
+    $('tabs').innerHTML = SECTIONS.map(([k, l]) => `<a href="#${k}" data-k="${k}">${l} <i>${books.filter(is[k]).length}</i></a>`).join('');
+    spy();
+    drawWanted(); drawBuy(); drawLibrary(); drawRead(); drawFix(); drawGo();
+    $('clearSamples').hidden = !books.some(b => b.sample);
+    if (sel && home) document.querySelector(`#${home} button${sel}`)?.focus({ preventScroll: true });
+    if (!$('answer').hidden) answer();
+    if ($('look').open) drawPages();
+    const at = localStorage.getItem('lastBackup');
+    $('backupNote').textContent = at ? `Last backup: ${new Date(+at).toLocaleDateString()}` : 'Your books are stored in this browser only. Save a backup file now and then.';
+  }
+
+  // ---------- "Do I already have it?" ----------
+  function answer() {
+    const q = $('q').value.trim(), box = $('answer');
+    if (!q) { box.hidden = true; return; }
+    const hits = Match.search(books, q);
+    const same = hits.filter(h => h.score >= 3 || Match.same(h.book, { title: q })).map(h => h.book);
+    const own = same.find(b => have(b) && !needs(b).length) || same.find(have), other = same.find(b => !have(b));
+    let kind, head;
+    if (own) [kind, head] = needs(own).length ? ['want', `You have it, but need ${needs(own).join(' and ')}`] : ['own', 'You already have it'];
+    else if (other) [kind, head] = is.buy(other) ? ['want', 'You don’t have it. It’s on your buy list'] : other.own === 'gone' ? ['want', 'You had it and let it go'] : ['none', 'You don’t have it'];
+    else if (hits.length) {
+      const n = hits.filter(h => have(h.book)).length;
+      [kind, head] = ['some', hits[0].score < Match.NEAR ? 'No exact match. Is it one of these?' : hits.length === 1 ? (n ? 'You have a book that matches' : '1 match, and you don’t have it') : `${hits.length} matches, ${n ? `${n} you have` : 'none you have'}`];
+    } else [kind, head] = ['none', 'You don’t have it'];
+    box.innerHTML = `<p class="verdict ${kind}">${head}</p>
+      <ul>${hits.slice(0, 30).map(({ book: b }) => `<li><button data-act="look" data-id="${b.id}"><span class="mini">${Cover.html(b)}</span><span><b dir="auto">${name(b)}</b><span dir="auto">${by(b)}</span><em>${esc(status(b))}</em></span></button></li>`).join('')}</ul>
+      ${same.length ? '' : `<div class="acts"><button class="btn small" data-act="add" data-as="buy" data-q>Add to buy list</button><button class="btn small" data-act="add" data-as="own" data-q>Add as a book I have</button></div>`}`;
+    box.hidden = false;
+  }
+  $('q').oninput = answer;
+  $('q').onfocus = answer;
+  $('find').addEventListener('keydown', e => { if (e.key === 'Escape') { $('q').focus(); $('answer').hidden = true; } });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('#find, dialog, #toast')) $('answer').hidden = true; });
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && !e.target.closest('input, textarea, select, dialog')) { e.preventDefault(); $('q').focus(); $('q').select(); }
+  });
+
+  // ---------- Book view: Book Preview with BookBlock (Codrops) ----------
+  let bb, looking;
+  const fact = (k, v) => v ? `<div><dt>${k}</dt><dd dir="auto">${esc(v)}</dd></div>` : '';
+  const onoff = (b, k, text) => `<button class="tog" data-act="tog" data-k="${k}" data-id="${b.id}" aria-pressed="${b[k]}">${text}</button>`;
+  function pages(b) {
+    const kin = books.filter(x => x !== b && (Match.same(x, b) || (b.series && Match.norm(x.series) === Match.norm(b.series)) || (b.author && Match.norm(x.author) === Match.norm(b.author))));
+    const main = is.buy(b) ? btn('got', b, 'I bought it', 'solid') : needs(b).length ? btn('replaced', b, 'I replaced it', 'solid') : b.letgo ? btn('gone', b, 'It’s gone', 'solid') : '';
+    return [
+      [`<div class="pg"><h2 dir="auto">${name(b)}</h2><p class="pg-by" dir="auto">${by(b)}</p><p class="pg-status">${esc(status(b))}</p>
+        <dl>${fact('Edition', b.edition)}${fact('Looking for', b.wantEdition)}${fact('Publisher', b.publisher)}${fact('Year', b.year)}${fact('Series', b.series)}${fact('Language', b.language)}${fact('Format', b.format)}${fact('Topic', b.topic)}${fact('Kept in', b.place)}${fact('ISBN', b.isbn)}</dl>
+        <div class="acts">${main}${btn('edit', b, 'Edit')}</div></div>`,
+      `<div class="pg-cover">${Cover.html(b)}</div>`],
+      [`<div class="pg"><h3>The book</h3><div class="togs">${have(b)
+          ? onoff(b, 'original', 'It’s a copy, need the original') + onoff(b, 'newEdition', 'Need another edition') + onoff(b, 'fresh', 'Old, need a new one') + onoff(b, 'letgo', 'Get rid of it')
+          : onoff(b, 'buy', 'Want to buy')}${!have(b) || needs(b).length ? onoff(b, 'top', 'Most wanted') : ''}</div>
+        ${have(b) || is.buy(b) ? '' : `<div class="acts">${btn('got', b, 'I have it now')}</div>`}</div>`,
+      `<div class="pg"><h3>Reading</h3><div class="togs">${[['want', 'Want to read'], ['reading', 'Reading'], ['done', 'Finished']].map(([v, l]) =>
+          `<button class="tog" data-act="reading" data-v="${v}" data-id="${b.id}" aria-pressed="${b.read === v}">${l}</button>`).join('')}</div>
+        <h3>Notes</h3><p class="pg-notes" dir="auto">${esc(b.notes) || '<span class="hint">No notes yet. Use Edit to write some.</span>'}</p></div>`],
+      ...(kin.length ? [[`<div class="pg"><h3>Related books</h3><p>You have ${kin.filter(have).length} of ${kin.length}.</p></div>`,
+        `<div class="pg"><ul class="kin">${kin.slice(0, 40).map(x => `<li><button data-act="look" data-id="${x.id}"><span class="mini">${Cover.html(x)}</span><span><b dir="auto">${name(x)}</b><em>${esc(status(x))}</em></span></button></li>`).join('')}</ul></div>`]] : []),
+    ];
+  }
+  const spread = ([l, r]) => `<div class="bb-side">${l}</div><div class="bb-side">${r}</div>`;
+  function look(id, at = 0) {
+    const b = byId(id), d = $('look');
+    if (!b) return;
+    looking = id;
+    $('answer').hidden = true;
+    if (d.contains($('toast'))) document.body.append($('toast'));
+    const list = pages(b), tall = matchMedia('(max-width: 760px)').matches;
+    d.style.setProperty('--tint', Cover.tint(b));
+    d.classList.toggle('tall', tall);
+    d.setAttribute('aria-label', b.title);
+    d.innerHTML = `<div class="look-in"><div class="bb-bookblock">${list.map(p => `<div class="bb-item">${spread(p)}</div>`).join('')}</div></div>
+      <button class="x" data-close aria-label="Close"></button>
+      <nav><button class="turn" data-turn="prev" aria-label="Previous page"></button><span id="pageNo"></span><button class="turn next" data-turn="next" aria-label="Next page"></button></nav>`;
+    if (!d.open) d.showModal();
+    bb = new BookBlock(d.querySelector('.bb-bookblock'), {
+      speed: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 700, shadowSides: .8, shadowFlip: .4,
+      orientation: tall ? 'horizontal' : 'vertical', startPage: Math.min(at, list.length - 1) + 1, onEndFlip: pageNo,
+    });
+    pageNo();
+  }
+  function pageNo() {
+    const n = bb.itemsCount, i = bb.currentIdx, [p, x] = $('look').querySelectorAll('.turn');
+    $('pageNo').textContent = `${i + 1} / ${n}`;
+    p.disabled = i === 0; x.disabled = i === n - 1;
+  }
+  // After a change, rewrite the open pages in place, staying on the same spread.
+  function drawPages() {
+    const b = byId(looking), d = $('look');
+    if (!b) { d.close(); return; }
+    const list = pages(b), items = [...d.querySelectorAll('.bb-item')], a = document.activeElement?.dataset || {};
+    if (list.length !== items.length || bb.isAnimating) look(looking, bb.currentIdx);
+    else items.forEach((it, i) => { it.innerHTML = spread(list[i]); });
+    d.style.setProperty('--tint', Cover.tint(b));
+    if (a.act) d.querySelector(`[data-act="${a.act}"]${a.k ? `[data-k="${a.k}"]` : ''}${a.v ? `[data-v="${a.v}"]` : ''}`)?.focus();
+  }
+  function turn(way) {
+    if (bb.isAnimating || bb.currentIdx === (way === 'next' ? bb.itemsCount - 1 : 0)) return;
+    const book = bb;
+    book[way]();
+    // BookBlock waits for a transitionend that never comes if the browser skipped the first frame.
+    // Measure the page so the transition has a start, and finish the turn by hand if it still hangs.
+    const page = [...book.el.querySelectorAll('.bb-page')][1];
+    if (!page) return;
+    getComputedStyle(page).transform;
+    setTimeout(() => { if (book.isAnimating && page.isConnected) page.dispatchEvent(new Event('transitionend')); }, book.options.speed + 300);
+  }
+  $('look').addEventListener('keydown', e => { if (e.key === 'ArrowRight') turn('next'); if (e.key === 'ArrowLeft') turn('prev'); });
+
+  // ---------- Add and edit ----------
+  const form = $('form'), F = form.elements;
+  let editing = null, pic = { cover: '', tint: '' };
+  const AS = { own: { own: 'yes' }, buy: { own: 'no', buy: true }, read: { own: 'no', read: 'want' } };
+  const FIELDS = ['title', 'author', 'isbn', 'series', 'volume', 'edition', 'publisher', 'year', 'language', 'format', 'topic', 'place', 'lentTo', 'wantEdition', 'notes', 'own', 'read'];
+  const CHECKS = ['buy', 'top', 'original', 'newEdition', 'fresh', 'letgo'];
+
+  function openForm(b, isNew) {
+    editing = isNew ? null : b;
+    b = Store.clean({ ...b, id: editing?.id });
+    form.reset();
+    FIELDS.forEach(k => { F[k].value = b[k]; });
+    F.read.forEach(r => { r.checked = r.value === b.read; });   // RadioNodeList can't select an empty value
+    CHECKS.forEach(k => { F[k].checked = b[k]; });
+    pic = { cover: b.cover, tint: b.tint };
+    asked++;                                              // drop answers still on their way for another book
+    $('edit-h').textContent = isNew ? 'Add a book' : 'Edit book';
+    $('del').hidden = isNew;
+    $('found').innerHTML = '';
+    $('moreFields').open = !isNew && ['series', 'volume', 'edition', 'publisher', 'place', 'lentTo'].some(k => b[k]);
+    for (const [id, k] of [['topics', 'topic'], ['places', 'place']]) $(id).innerHTML = [...new Set(books.map(x => x[k]).filter(Boolean))].map(v => `<option value="${esc(v)}">`).join('');
+    sync();
+    $('edit').showModal();
+    if (isNew) F.title.focus();
+  }
+  const draft = () => ({ ...Object.fromEntries(FIELDS.map(k => [k, F[k].value])), ...Object.fromEntries(CHECKS.map(k => [k, F[k].checked])), ...pic });
+  function sync() {
+    const d = draft();
+    form.querySelectorAll('[data-when]').forEach(el => { el.hidden = !el.dataset.when.split(' ').includes(d.own); });
+    const wants = d.own === 'yes' ? d.original || d.newEdition || d.fresh : d.buy || d.top;
+    $('topRow').parentElement.hidden = d.own === 'yes' && !wants;
+    $('wantEditionRow').hidden = !wants;
+    $('noPic').hidden = !pic.cover;
+    $('pic').innerHTML = Cover.html({ ...d, title: d.title || 'Title' });
+    const twin = d.title.trim() || d.isbn.trim() ? books.filter(b => b.id !== editing?.id && Match.same(b, d)) : [];
+    $('dupe').hidden = !twin.length;
+    $('dupe').innerHTML = twin.slice(0, 3).map(b => `<p><b dir="auto">${name(b)}</b>${b.edition ? ` (${esc(b.edition)})` : ''}<br>${esc(status(b))}</p>`).join('');
+    $('dupe').classList.toggle('own', twin.some(have));
+    $('save').textContent = editing ? 'Save changes' : twin.length ? 'Add it anyway' : 'Add book';
+  }
+  form.addEventListener('input', () => { F.title.setCustomValidity(''); sync(); });
+  // "Want to buy" off means it can't be most wanted either.
+  F.buy.addEventListener('change', () => { if (!F.buy.checked) F.top.checked = false; sync(); });
+  F.top.addEventListener('change', () => { if (F.top.checked && F.own.value !== 'yes') F.buy.checked = true; sync(); });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!F.title.value.trim()) { F.title.setCustomValidity('Write the title first.'); F.title.reportValidity(); return; }
+    await save([{ ...(editing || { added: Date.now() }), ...draft() }], editing ? 'Changes saved' : 'Book added');
+    $('edit').close();
+    $('q').value = ''; $('answer').hidden = true;
+  });
+  $('del').onclick = async () => { const b = editing; $('edit').close(); if ($('look').open) $('look').close(); await save([], 'Book deleted', [b]); };
+  async function setPic(get, fail) {
+    const turnNo = asked;
+    let p;
+    try { p = await get(); } catch { if (turnNo === asked) fail(); }
+    if (turnNo !== asked) return;
+    if (p) pic = p;
+    sync();
+  }
+  $('photo').onchange = e => { const f = e.target.files[0]; if (f) setPic(() => Cover.fromBlob(f), () => toast('That picture couldn’t be opened. Try a JPG or PNG.')); e.target.value = ''; };
+  $('noPic').onclick = () => { pic = { cover: '', tint: '' }; sync(); };
+
+  // Open Library lookup for the open form: the ISBN if there is one, else title and author.
+  let results = [], asked = 0;
+  $('lookup').onclick = async () => {
+    const d = draft(), isbn = Match.isbn13(d.isbn) || Match.isbn13(d.title), turnNo = ++asked;
+    if (!isbn && !d.title.trim()) { $('found').innerHTML = '<p class="hint">Type a title or an ISBN first.</p>'; return; }
+    $('found').innerHTML = '<p class="hint">Looking…</p>';
+    let html;
+    try {
+      let docs = await Lookup.find(isbn || `${d.title} ${d.author}`);
+      if (!docs.length && !isbn && d.author.trim()) docs = await Lookup.find(d.title);   // the author may be filed in other letters
+      if (turnNo !== asked) return;
+      results = docs;
+      html = docs.length ? `<ul class="found">${docs.map((x, i) => `<li><button type="button" data-n="${i}">${thumb(x)}<span><b dir="auto">${esc(x.title)}</b><span dir="auto">${esc(x.author)}${x.year ? ` · ${+x.year}` : ''}</span></span></button></li>`).join('')}</ul>`
+        : '<p class="hint">Nothing found. Fill it in yourself and add a photo of the cover.</p>';
+    } catch { html = '<p class="hint">Couldn’t reach Open Library. Check your connection and try again.</p>'; }
+    if (turnNo === asked) $('found').innerHTML = html;
+  };
+  const thumb = x => x.coverId ? `<img src="https://covers.openlibrary.org/b/id/${+x.coverId}-S.jpg" alt="">` : '<span class="nopic"></span>';
+  $('found').onclick = async e => {
+    const x = results[e.target.closest('[data-n]')?.dataset.n];
+    if (!x) return;
+    const typed = F.title.value.trim(), isIsbn = Match.isbn13(typed);
+    if (!Match.isbn13(F.isbn.value) && isIsbn) F.isbn.value = typed;
+    // Never swap an Arabic title or author for its Latin-letter spelling.
+    const keep = (mine, theirs) => Lookup.arabic(mine) && !Lookup.arabic(theirs);
+    if (isIsbn || !keep(typed, x.title)) F.title.value = x.title;
+    if (x.author && !keep(F.author.value || (isIsbn ? '' : typed), x.author)) F.author.value = x.author;
+    F.year.value = F.year.value || x.year;
+    $('found').innerHTML = '';
+    sync();
+    // Keep a copy so covers work offline; fall back to the link if the copy is refused.
+    if (x.coverId) await setPic(() => Lookup.picture(x.coverId), () => { pic = { cover: `https://covers.openlibrary.org/b/id/${x.coverId}-M.jpg`, tint: '' }; });
+  };
+
+  // ---------- Covers in the background, one a second, only when the match is certain ----------
+  const queue = [], tried = new Set();
+  let working = false;
+  function wantCovers(ids) {
+    queue.push(...ids.filter(id => !tried.has(id) && !queue.includes(id)));
+    if (!working) return fetchCovers();
+  }
+  async function fetchCovers() {
+    let found = 0, failed = 0;
+    working = true;
+    while (queue.length && failed < 3) {
+      const id = queue.shift(), b = byId(id);
+      $('covers').textContent = `Finding covers, ${queue.length + 1} to go`;
+      if (!b || b.cover) continue;
+      try {
+        const got = await Lookup.coverFor(b);
+        failed = 0;
+        tried.add(id);
+        if (got && byId(id) && !byId(id).cover) { await save([{ ...byId(id), ...got }]); found++; }
+      } catch { failed++; }                            // offline: give up after three in a row
+      await new Promise(r => setTimeout(r, 1000));
+    }
+    const offline = failed >= 3;
+    queue.length = 0;
+    working = false;
+    $('covers').textContent = 'Find missing covers';
+    return { found, offline };
+  }
+
+  // ---------- Quick add: type, Enter, next book ----------
+  const Q = $('quickForm').elements;
+  let picks = [], sel = -1, added = [], webTimer, webTurn = 0, sureOf = '', spareIsbn = '';
+  function openQuick(as) {
+    if (as) $('quickForm').querySelector(`[name=as][value=${as}]`).checked = true;
+    added = []; picks = []; spareIsbn = '';
+    $('qTitle').value = '';
+    $('places').innerHTML = [...new Set(books.map(x => x.place).filter(Boolean))].map(v => `<option value="${esc(v)}">`).join('');
+    say(''); drawPicks(); drawAdded();
+    $('qPlaceRow').hidden = Q.as.value !== 'own';
+    $('quick').showModal();
+    $('qTitle').focus();
+  }
+  function say(html, own) { $('qMsg').innerHTML = html; $('qMsg').hidden = !html; $('qMsg').classList.toggle('own', !!own); }
+  function drawPicks() {
+    $('qList').innerHTML = picks.map((p, i) => {
+      const mine = books.find(b => Match.same(b, p));
+      return `<li role="option" id="qo${i}" data-n="${i}" aria-selected="${i === sel}">${p.coverId ? thumb(p) : ''}<span><b dir="auto">${esc(p.title)}</b><span dir="auto">${esc(p.author)}</span></span>${mine ? `<em>${have(mine) ? 'You have it' : 'Already listed'}</em>` : ''}</li>`;
+    }).join('');
+    $('qTitle').setAttribute('aria-expanded', picks.length > 0);
+    sel >= 0 ? $('qTitle').setAttribute('aria-activedescendant', 'qo' + sel) : $('qTitle').removeAttribute('aria-activedescendant');
+    $('qo' + sel)?.scrollIntoView({ block: 'nearest' });
+  }
+  function drawAdded() {
+    $('qAdded').innerHTML = added.length ? `<h3>${count(added.length, 'book', 'books')} added</h3><ul class="added">${added.map(id => byId(id)).filter(Boolean).map(b =>
+      `<li><span class="mini">${Cover.html(b)}</span><span><b dir="auto">${name(b)}</b><span dir="auto">${by(b)}</span></span><button type="button" class="link" data-undo="${b.id}" aria-label="Remove ${esc(b.title)}">Remove</button></li>`).join('')}</ul>` : '';
+  }
+  $('quickForm').addEventListener('change', () => { $('qPlaceRow').hidden = Q.as.value !== 'own'; });
+  $('qTitle').oninput = () => {
+    const text = $('qTitle').value.trim(), turnNo = ++webTurn;
+    sel = -1; sureOf = ''; say('');
+    clearTimeout(webTimer);
+    picks = text.length < 2 || Match.isbn13(text) ? [] : Match.search(KNOWN, text).slice(0, 40).map(r => r.book);
+    drawPicks();
+    if (text.length < 4 || /^[\d\s-]+$/.test(text)) return;
+    webTimer = setTimeout(async () => {
+      let docs;
+      try { docs = await Lookup.find(text); } catch { return; }        // offline: the built-in list still works
+      if (turnNo !== webTurn) return;
+      docs.filter(d => Lookup.arabic(text) === Lookup.arabic(d.title)).forEach(d => {
+        const twin = picks.findIndex(p => Match.same(p, d));
+        if (twin < 0) picks.push(d); else if (d.coverId && !picks[twin].coverId) picks[twin] = { ...picks[twin], coverId: d.coverId, year: d.year };
+      });
+      drawPicks();
+    }, 500);
+  };
+  $('qTitle').onkeydown = e => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' || !picks.length) return;
+    e.preventDefault();
+    sel = e.key === 'ArrowDown' ? Math.min(picks.length - 1, sel + 1) : Math.max(-1, sel - 1);
+    drawPicks();
+  };
+  // A bare title that the built-in list knows gets its proper spelling and author.
+  function withAuthor(b) {
+    if (b.author) return b;
+    const k = KNOWN.filter(x => Match.norm(x.title) === Match.norm(b.title));
+    return k.length === 1 ? { ...b, ...k[0] } : b;
+  }
+  async function quickAdd(p, anyway) {
+    const b = { ...withAuthor({ title: p.title, author: p.author || '' }), isbn: p.isbn || spareIsbn, year: p.year || '' };
+    const twin = books.find(x => Match.same(x, b));
+    if (twin && !anyway) { say(`<b dir="auto">${name(twin)}</b><br>${esc(status(twin))}. Press Enter again to add it anyway.`, have(twin)); return false; }
+    const [made] = await save([{ ...b, ...AS[Q.as.value], place: Q.as.value === 'own' ? Q.place.value : '', added: Date.now() }]);
+    spareIsbn = '';
+    added.unshift(made.id);
+    say(''); drawAdded();
+    (p.coverId ? Lookup.picture(p.coverId).then(async got => { if (byId(made.id)) { tried.add(made.id); await save([{ ...byId(made.id), ...got }]); } }, () => {}) : Promise.resolve(wantCovers([made.id]))).then(drawAdded);
+    return true;
+  }
+  $('quickForm').onsubmit = async e => {
+    e.preventDefault();
+    const text = $('qTitle').value.trim(), isbn = Match.isbn13(text);
+    if (!text) return;
+    webTurn++; clearTimeout(webTimer);
+    if (isbn) {                                        // typed, or sent by a barcode scanner
+      $('qTitle').value = '';
+      say('Looking up that ISBN…');
+      let d;
+      try { [d] = await Lookup.find(isbn); } catch { /* same answer as not found */ }
+      if (d) { if (!await quickAdd({ ...d, isbn })) { $('qTitle').value = isbn; if (sureOf === isbn) { await quickAdd({ ...d, isbn }, true); $('qTitle').value = ''; sureOf = ''; } else sureOf = isbn; } }
+      else { spareIsbn = isbn; say('Open Library doesn’t know that ISBN. Type the title and it’ll be saved with the number.'); }
+      return;
+    }
+    const p = sel >= 0 ? picks[sel] : Match.parseLine(text), key = p.title + '|' + p.author;
+    if (await quickAdd(p, sureOf === key)) { $('qTitle').value = ''; picks = []; sel = -1; sureOf = ''; drawPicks(); } else sureOf = key;
+    $('qTitle').focus();
+  };
+  // Clicking keeps the list open, so several books by one author go in with one click each.
+  $('qList').onclick = async e => {
+    const p = picks[e.target.closest('[data-n]')?.dataset.n];
+    if (!p) return;
+    const key = p.title + '|' + p.author;
+    sureOf = await quickAdd(p, sureOf === key) ? '' : key;
+    if (sureOf) $('qMsg').innerHTML = $('qMsg').innerHTML.replace('Press Enter again', 'Click it again');
+    drawPicks();
+    $('qTitle').focus();
+  };
+  $('qAdded').onclick = async e => {
+    const id = e.target.dataset.undo;
+    if (!id) return;
+    added = added.filter(x => x !== id);
+    if (byId(id)) await save([], '', [byId(id)]);
+    drawAdded(); drawPicks();
+    $('qTitle').focus();
+  };
+  $('qFull').onclick = () => {
+    const b = { ...withAuthor(Match.parseLine($('qTitle').value)), ...AS[Q.as.value], place: Q.place.value };
+    $('quick').close();
+    openForm(b, true);
+  };
+
+  // ---------- Add a list ----------
+  const bulk = $('bulkForm').elements;
+  function bulkParse() {
+    const add = [], skip = [];
+    for (const line of bulk.list.value.split('\n')) {
+      const b = withAuthor(Match.parseLine(line));
+      if (!b.title) continue;
+      (books.concat(add).some(x => Match.same(x, b)) ? skip : add).push(b);
+    }
+    return { add, skip };
+  }
+  $('bulkForm').oninput = () => {
+    const { add, skip } = bulkParse();
+    $('bulkGo').disabled = !add.length;
+    $('bulkGo').textContent = add.length ? `Add ${count(add.length, 'book', 'books')}` : 'Add books';
+    $('bulkNote').innerHTML = skip.length ? `<div class="dupe own"><p>Already saved here or repeated in the list, so skipped:</p><ul>${skip.map(b => `<li dir="auto">${esc(b.title)}</li>`).join('')}</ul></div>` : '';
+  };
+  $('bulkForm').onsubmit = async e => {
+    e.preventDefault();
+    const now = Date.now(), { add } = bulkParse();
+    if (!add.length) return;
+    const made = await save(add.map((b, i) => ({ ...b, ...AS[bulk.as.value], added: now - i })), `${count(add.length, 'book', 'books')} added`);
+    $('bulk').close();
+    wantCovers(made.map(b => b.id));
+  };
+
+  // ---------- Backup ----------
+  function backup() {
+    const a = document.createElement('a'), day = new Date().toISOString().slice(0, 10);
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'my-library', version: 1, saved: new Date().toISOString(), books }, null, 1)], { type: 'application/json' }));
+    a.download = `my-library-${day}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    localStorage.setItem('lastBackup', Date.now());
+    render();
+  }
+  $('restoreFile').onchange = async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    let data;
+    try { data = JSON.parse(await f.text()); } catch { /* answered just below */ }
+    e.target.value = '';
+    if (data?.app !== 'my-library' || !Array.isArray(data.books)) { toast('That isn’t a My Library backup file.'); return; }
+    // Merge: the newer version of each book wins, and nothing here is removed.
+    const incoming = data.books.filter(b => b && b.title).map(Store.clean).filter(b => { const mine = byId(b.id); return !mine || b.updated > mine.updated; });
+    if (incoming.length) await Store.put(incoming);
+    await load();
+    toast(incoming.length ? `${count(incoming.length, 'book', 'books')} restored` : 'Everything in that backup is already here');
+  };
+
+  // ---------- Clicks ----------
+  const fromSearch = () => Match.isbn13($('q').value) ? { isbn: $('q').value.trim() } : { title: $('q').value.trim() };
+  const ACT = {
+    add: (b, el) => openForm({ ...AS[el.dataset.as || 'own'], ...('q' in el.dataset ? fromSearch() : {}) }, true),
+    quick: (b, el) => openQuick(el.dataset.as),
+    covers: async () => {
+      if (working) return;
+      const bare = books.filter(b => !b.cover).map(b => b.id);
+      bare.forEach(id => tried.delete(id));
+      if (!bare.length) return toast('Every book has a cover');
+      toast(`Looking for ${count(bare.length, 'cover', 'covers')}. You can keep using the page.`);
+      const { found, offline } = await wantCovers(bare);
+      toast(offline ? 'Couldn’t reach Open Library. Try again when you’re online.' : found ? `${count(found, 'cover', 'covers')} found` : 'No more covers found. You can add your own photos.');
+    },
+    edit: b => openForm(b), look: b => look(b.id), pick,
+    got: b => change(b, { own: 'yes', buy: false, top: false, edition: b.edition || b.wantEdition, wantEdition: '' }, 'Moved to the books you have'),
+    replaced: b => change(b, { original: false, newEdition: false, fresh: false, top: false, wantEdition: '' }, 'Marked as replaced'),
+    gone: b => change(b, { own: 'gone', letgo: false, top: false, buy: false }, 'Marked as gone. Search will still remember it.'),
+    keep: b => change(b, { letgo: false }, 'Keeping it'),
+    top: b => change(b, { top: !b.top }, b.top ? 'Off the most wanted shelf' : 'On the most wanted shelf'),
+    start: b => change(b, { read: 'reading' }, 'Marked as reading'),
+    finish: b => change(b, { read: 'done' }, 'Marked as finished'),
+    tog: (b, el) => change(b, { [el.dataset.k]: !b[el.dataset.k], ...(el.dataset.k === 'buy' && b.buy ? { top: false } : {}) }),
+    reading: (b, el) => change(b, { read: b.read === el.dataset.v ? '' : el.dataset.v }),
+    lib: (b, el) => { libFilter = el.dataset.k; render(); },
+    fixtab: (b, el) => { fixFilter = el.dataset.k; render(); },
+    bulk: () => { $('bulkForm').reset(); $('bulkForm').oninput(); $('bulk').showModal(); },
+    samples: () => save(SAMPLES.map((b, i) => ({ ...b, sample: true, added: Date.now() - i })), 'Sample books added. Remove them from More.'),
+    'clear-samples': () => save([], 'Sample books removed', books.filter(b => b.sample)),
+    backup, restore: () => $('restoreFile').click(),
+  };
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-act], [data-close], [data-turn]');
+    if (!el) { if (e.target === $('look')) e.target.close(); return; }
+    if ('close' in el.dataset) return el.closest('dialog').close();
+    if (el.dataset.turn) return turn(el.dataset.turn);
+    if (el.closest('#menu')) $('menu').hidePopover();
+    const b = el.dataset.id && byId(el.dataset.id);
+    if (el.dataset.id && !b) return;
+    ACT[el.dataset.act](b, el);
+  });
+  $('sort').onchange = e => { localStorage.setItem('sort', e.target.value); drawLibrary(); };
+  if (SORT[localStorage.getItem('sort')]) $('sort').value = localStorage.getItem('sort');
+
+  // Books on the shelf lean toward the pointer.
+  $('b-library').addEventListener('pointermove', e => {
+    const b = e.target.closest('.rr-book');
+    if (!b || e.pointerType === 'touch') return;
+    const r = b.getBoundingClientRect();
+    b.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5).toFixed(3));
+    b.style.setProperty('--my', ((e.clientY - r.top) / r.height - .5).toFixed(3));
+  });
+  new ResizeObserver(() => { if (rowSize && perRow() !== rowSize) drawLibrary(); }).observe($('b-library'));
+
+  // Highlight the section on screen.
+  let here = 'wanted';
+  function spy() { $('tabs').querySelectorAll('a').forEach(a => a.dataset.k === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    const on = $('tabs').querySelector('[aria-current]');
+    if (on) $('tabs').scrollLeft = on.offsetLeft - ($('tabs').clientWidth - on.offsetWidth) / 2;
+  }
+  const seen = new IntersectionObserver(es => { es.forEach(x => { if (x.isIntersecting) here = x.target.id; }); spy(); }, { rootMargin: '-35% 0px -60% 0px' });
+  SECTIONS.forEach(([k]) => seen.observe($(k)));
+
+  Store.onChange(load);
+  navigator.storage?.persist?.();
+  load().catch(e => {
+    console.error(e);
+    $('e-wanted').innerHTML = '<p class="big">This browser isn’t letting the page store anything, so books can’t be saved. Leave private browsing, or open it in another browser.</p>';
+    $('wanted').classList.add('is-empty');
+  });
+})();

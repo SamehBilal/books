@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "books", "runtimeExecutable": "node", "runtimeArgs": ["../templates/tools/serve.js", ".", "8795"], "port": 8795 }
+  ]
+}
