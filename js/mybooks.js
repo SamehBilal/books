@@ -304,7 +304,7 @@ window.MY_BOOKS = [
 }));
 // Added later, in batches: a browser gets only the batches it hasn't had, so deleted books stay deleted.
 // Each line: id, title, author, translator, publisher, year, ISBN, topic, cover's main colour, series, number in the series.
-MY_BOOKS.push(...[
+for (const [batch, list] of [[2, [
   ['mine-humans', 'البشر', 'مات هيج', 'دلال نصر الله', 'كلمات / عصير الكتب', '2022', '', 'رواية', '#185161'],
   ['mine-zorba', 'زوربا اليوناني', 'نيكوس كازانتزاكيس', 'نور الدين محمود', 'عصير الكتب', '2021', '9789778581065', 'رواية', '#464488'],
   ['mine-thedry', 'القحط', 'جين هاربر', 'إسراء محمود', 'عصير الكتب', '2022', '9789776902541', 'جريمة', '#b56b2f', 'آرون فولك', '1'],
@@ -315,6 +315,13 @@ MY_BOOKS.push(...[
   ['mine-tower', 'برج', 'باي ميونج هون', 'منار الديناري', 'عصير الكتب', '2023', '9789779923024', 'خيال علمي', '#a2727e'],
   ['mine-rabbit', 'عامل الأرنب', 'آنتي توماينين', 'سليمان يوسف', 'عصير الكتب', '2023', '', 'جريمة', '#56493a', 'عامل الأرنب', '1'],
   ['mine-moose', 'معضلة الغزال الأمريكي', 'آنتي توماينين', 'بيتر إسحق إبراهيم', 'عصير الكتب', '2024', '9789779922935', 'جريمة', '#565143', 'عامل الأرنب', '2'],
-].map(([id, title, author, translator, publisher, year, isbn, topic, tint, series = '', volume = '']) => ({
-  id, title, author, translator, publisher, year, isbn, topic, tint, series, volume, language: 'العربية', own: 'yes', batch: 2, cover: `assets/covers/${id}.webp`,
+]], [3, [
+  ['mine-hippos', 'عندما تعطيك الحياة أفراس نهر', 'أنيت بييرجفلدت', 'هاجر التهامي', 'عصير الكتب', '2023', '9789779922454', 'رواية', '#5e9b87'],
+  ['mine-dave', 'ديف', 'رافائيلا إيدلباور', 'ياسمين يحيى', 'عصير الكتب', '2024', '9789776972704', 'خيال علمي', '#bb4b47'],
+  ['mine-goldenage', 'عصر ذهبي', 'تهميمة أنام', 'نورهان البدوي', 'عصير الكتب', '2024', '9789779922768', 'رواية', '#c96d38', 'ثلاثية بنجلاديش', '1'],
+  ['mine-goodmuslim', 'المسلمة الحسنة', 'تهميمة أنام', 'نورهان البدوي', 'عصير الكتب', '2024', '9789779923512', 'رواية', '#93957e', 'ثلاثية بنجلاديش', '2'],
+  ['mine-bones', 'عظام المجد', 'تهميمة أنام', 'نورهان البدوي', 'عصير الكتب', '2024', '9789779923505', 'رواية', '#575243', 'ثلاثية بنجلاديش', '3'],
+  ['mine-whitenights', 'الليالي البيضاء', 'فيودور دوستويفسكي', 'أحمد سمير', 'عصير الكتب', '2019', '9789779920108', 'رواية', '#d3997b'],
+]]]) MY_BOOKS.push(...list.map(([id, title, author, translator, publisher, year, isbn, topic, tint, series = '', volume = '']) => ({
+  id, title, author, translator, publisher, year, isbn, topic, tint, series, volume, language: 'العربية', own: 'yes', batch, cover: `assets/covers/${id}.webp`,
 })));
