@@ -37,10 +37,10 @@
   addEventListener('drawn', () => {
     eye.disconnect();
     document.querySelectorAll(CARDS).forEach(el => eye.observe(el));
-    if (!opened) { opened = true; if (on('load')) play(); }
+    if (!opened) { opened = true; if (on('load') && !root.classList.contains('seen')) play(); }
   });
   // If the books can't be loaded, the page still has to say so.
-  setTimeout(() => { if (!opened && on('load')) { opened = true; play(); } }, 4000);
+  setTimeout(() => { if (!opened && on('load') && !root.classList.contains('seen')) { opened = true; play(); } }, 4000);
 
   // Going to a section: jump there and slide it in from its side, with a line sweeping across the top.
   $('tabs').addEventListener('click', e => {

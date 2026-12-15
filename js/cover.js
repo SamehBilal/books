@@ -57,7 +57,7 @@
     }
     return 5.5;
   }
-  const img = b => `<img src="${esc(b.cover)}" alt="" loading="lazy" draggable="false">`;
+  const img = b => `<img src="${esc(b.cover)}" alt="" loading="lazy" decoding="async" fetchpriority="low" draggable="false">`;
   function html(b) {
     if (b.cover) return `<span class="cov has-img" style="--ink:${INK[ink(b)]}">${img(b)}</span>`;
     const k = art(b), [color, l, t, r, e] = ART[k].cover, stamp = ART[k].stamp;

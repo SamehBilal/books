@@ -22,11 +22,3 @@ test('book-list export', () => {
 });
 
 // A file missing from this list would make the installed app break offline.
-test('the offline copy holds every file the page uses', () => {
-  const root = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
-  const listed = [...read('sw.js').match(/FILES = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
-  listed.filter(f => f !== './').forEach(f => assert.ok(fs.existsSync(path.join(root, f)), f));
-  const html = [...read('index.html').matchAll(/(?:src|href)="((?:js|css|assets)\/[^"]+|manifest[^"]+)"/g)].map(m => m[1]);
-  const used = html.flatMap(f => [f, ...(f.endsWith('.css') ? [...read(f).replace(/url\("data:[^"]*"\)/g, "").matchAll(/url\(["']?([^"')]+)["']?\)/g)].map(m => m[1]).filter(u => !/^(data:|#|https?:)/.test(u)).map(u => path.posix.join(path.posix.dirname(f), u)) : [])]);
-  used.forEach(f => assert.ok(listed.includes(f), 'not in sw.js: ' + f));
-});

@@ -8,6 +8,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%231F3FB0' d='M1 2h4v12H1z'/%3E%3Cpath fill='%23141414' d='M6 4h3v10H6z'/%3E%3Cpath fill='%23B23A24' d='m10 3 3-.8L16 13l-3 .9z'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<link rel="preload" href="assets/fonts/noto-kufi-arabic/noto-kufi-arabic-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/amiri/amiri-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/fonts/newsreader/newsreader.css">
 <link rel="stylesheet" href="assets/fonts/inter-tight/inter-tight.css">
 <link rel="stylesheet" href="assets/fonts/instrument-serif/instrument-serif.css">
@@ -23,6 +25,8 @@
   // Parts of the Midad look that are on, set before anything is drawn.
   (function () {
     var off = ''; try { off = localStorage.getItem('midad-off') || ''; } catch (e) {}
+    // The opening logo plays when the page is opened, not on every refresh.
+    try { if (sessionStorage.getItem('opened')) document.documentElement.classList.add('seen'); sessionStorage.setItem('opened', '1'); } catch (e) {}
     'load font menu pop move'.split(' ').forEach(function (p) { if (off.indexOf(p) < 0) document.documentElement.classList.add('m-' + p); });
   })();
 </script>
@@ -276,7 +280,6 @@
 
 <input type="file" id="restoreFile" accept=".json,.csv,application/json,text/csv" class="vh" tabindex="-1" aria-hidden="true">
 <div class="grain" aria-hidden="true"></div>
-<div class="cursor" id="cursor" aria-hidden="true"><div class="cursor-ring"></div><div class="cursor-dot"></div><div class="cursor-label">OPEN<br><span lang="ar" class="ar">افتح</span></div></div>
 <div id="toast" popover="manual" role="status"></div>
 
 <script src="assets/vendor/bookblock/modernizr.custom.js"></script>

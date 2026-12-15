@@ -84,17 +84,20 @@
     return fresh;
   }
   const change = (b, patch, message) => save([{ ...b, ...patch }], message);
-  async function load() { books = (await Store.all()).map(Store.clean); render(); }
+  // A cover that came with the page keeps the colour listed for it now, even if its picture was replaced since.
+  const TINT = new Map([...(window.MY_BOOKS || []), ...(window.TO_BUY || [])].map(b => [b.cover, b.tint]));
+  async function read() { books = (await Store.all()).map(Store.clean); books.forEach(b => { b.tint = TINT.get(b.cover) || b.tint; }); }
+  async function load() { await read(); render(); }
 
   let toastTimer;
-  function toast(text, undo) {
+  function toast(text, undo, label = 'Undo') {
     const t = $('toast');
     if (t.matches(':popover-open')) t.hidePopover();
     ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append(t);   // a modal blocks clicks outside itself
     t.textContent = text;
     if (undo) {
       const u = document.createElement('button');
-      u.textContent = 'Undo';
+      u.textContent = label;
       u.onclick = () => { t.hidePopover(); undo(); };
       t.append(u);
     }
@@ -121,7 +124,7 @@
   function drawWanted() {
     const list = books.filter(is.wanted).sort((a, b) => have(a) - have(b) || a.added - b.added);
     // Nothing wanted yet: the shelf shows what you have, or examples in an empty library.
-    if (!list.length) list.push(...(books.length ? [...books].sort(newest).slice(0, 40) : EXAMPLES));
+    if (!list.length) list.push(...(books.length ? [...books].sort(newest).slice(0, 24) : EXAMPLES));
     $('wanted').classList.remove('is-empty');
     $('openText').innerHTML = books.length ? bi('Open') : bi('Add your first books');
     $('endCount').innerHTML = books.length ? `${count(books.filter(have).length, 'book', 'books')} in my library` : '';
@@ -886,33 +889,6 @@
   const seen = new IntersectionObserver(es => { es.forEach(x => { if (x.isIntersecting) here = x.target.id; }); spy(); }, { rootMargin: '-35% 0px -60% 0px' });
   SECTIONS.forEach(([k]) => seen.observe($(k)));
 
-  // The template's cursor: a ring that fills with "open" over a cover. Plain pointer in text boxes and dialogs.
-  if (matchMedia('(pointer: fine)').matches) {
-    const c = $('cursor');
-    let x = 0, y = 0, tx = 0, ty = 0, run = 0;
-    document.documentElement.classList.add('own-cursor');
-    const step = () => {
-      const a = calm.matches ? 1 : .24;
-      x += (tx - x) * a; y += (ty - y) * a;
-      c.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-      run = Math.abs(tx - x) + Math.abs(ty - y) > .2 ? requestAnimationFrame(step) : 0;
-    };
-    const kind = t => {
-      if (!t?.closest || t.closest('dialog, [popover], input, select, textarea')) return 'off';
-      const shelf = t.closest('.s3-shelf');
-      if (shelf) return shelf.dataset.over === 'cover' ? 'open' : shelf.dataset.over === 'spine' ? 'spine' : '';
-      if (t.closest('.rr-book, .ab-book, .mg-pic')) return 'open';
-      return t.closest('button, a, label, summary') ? 'btn' : '';
-    };
-    addEventListener('pointermove', e => {
-      if (e.pointerType === 'touch') return;
-      if (!tx && !ty) { x = e.clientX; y = e.clientY; }
-      tx = e.clientX; ty = e.clientY;
-      c.className = 'cursor on ' + kind(e.target);
-      if (!run) run = requestAnimationFrame(step);
-    });
-    document.documentElement.addEventListener('pointerleave', () => { c.className = 'cursor'; });
-  }
   if (localStorage.getItem('colours') !== 'print') { document.documentElement.classList.add('true-colours'); $('colours').setAttribute('aria-pressed', true); }
   document.fonts?.ready.then(spy);
   document.fonts?.addEventListener?.('loadingdone', spy);
@@ -921,13 +897,22 @@
   Store.onChange(load);
   navigator.storage?.persist?.();
   // Offline copy, for the published site. Off on localhost so edits show at once; ?sw turns it on there.
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.search === '?sw')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // A saved copy opens at once; when a newer one has arrived, say so.
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.search === '?sw')) {
+    const sw = navigator.serviceWorker, had = !!sw.controller;
+    sw.addEventListener('controllerchange', () => { if (had) toast('A newer version of this page is ready.', () => location.reload(), 'Refresh'); });
+    const go = () => setTimeout(() => sw.register('sw.js').then(() => sw.ready).then(r => {
+      // What this first visit already fetched is kept too.
+      if (!had) r.active.postMessage(performance.getEntriesByType('resource').map(x => x.name).filter(u => u.startsWith(new URL('assets/', document.baseURI).href)));
+    }).catch(() => {}), 1500);
+    if (document.readyState === 'complete') go(); else addEventListener('load', go);
+  }
   // The owner's books (js/mybooks.js) go in once per browser, skipping any already there.
   async function ownBooks() {
     if (!window.MY_BOOKS || localStorage.getItem('my-books') === '1') return;
     const ids = new Set(books.map(b => b.id)), now = Date.now(), mine = books.filter(b => have(b) && !b.sample);
     const add = MY_BOOKS.filter(b => !ids.has(b.id) && !mine.some(x => Match.same(x, b))).map((b, i) => Store.clean({ ...b, added: now - i }));
-    if (add.length) await Store.put(add);
+    if (add.length) { await Store.put(add); await read(); }
     localStorage.setItem('my-books', '1');
   }
   // The same for the books to buy (js/tobuy.js), unless they are already on some list.
@@ -935,21 +920,20 @@
     if (!window.TO_BUY || localStorage.getItem('my-tobuy') === '1') return;
     const now = Date.now(), mine = [...books];
     const add = TO_BUY.filter(b => !mine.some(x => x.id === b.id || Match.same(x, b))).map((b, i) => Store.clean({ ...b, added: now - i }));
-    if (add.length) await Store.put(add);
+    if (add.length) { await Store.put(add); await read(); }
     localStorage.setItem('my-tobuy', '1');
   }
   // The dummy books that used to load by themselves are cleared once. Ones added later by hand stay until removed from More.
   async function start() {
-    await load();
+    await read();
     if (localStorage.getItem('samples-shown') !== 'removed') {
       const old = books.filter(b => b.sample).map(b => b.id);
-      if (old.length) await Store.remove(old);
+      if (old.length) { await Store.remove(old); await read(); }
       localStorage.setItem('samples-shown', 'removed');
     }
     await ownBooks();
-    await load();
     await booksToBuy();
-    await load();
+    render();
   }
   start().catch(e => {
     console.error(e);

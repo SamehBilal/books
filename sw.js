@@ -1,5 +1,9 @@
-// Keeps a copy of the page so it opens offline. Online, the newest files always win.
-const NAME = 'my-library-5';
+// The saved copy of the page opens first, so it doesn't wait for the connection, and it works offline.
+// VERSION is a fingerprint of the files below. After changing any of them run: node tests/sw.test.js --stamp
+const VERSION = '2d900457dd';
+const NAME = 'my-library-' + VERSION;
+// Covers, fonts and pictures are kept from one version to the next. Raise the number if one changes but keeps its file name.
+const ART = 'my-library-art-1';
 const FILES = [
   'index.html',
   'manifest.webmanifest',
@@ -18,83 +22,40 @@ const FILES = [
   'js/samples.js',
   'js/shelf3d.js',
   'js/store.js',
-  'assets/fonts/amiri/amiri-400-arabic.woff2',
-  'assets/fonts/amiri/amiri-400-latin-ext.woff2',
-  'assets/fonts/amiri/amiri-400-latin.woff2',
-  'assets/fonts/amiri/amiri-700-arabic.woff2',
-  'assets/fonts/amiri/amiri-700-latin-ext.woff2',
-  'assets/fonts/amiri/amiri-700-latin.woff2',
   'assets/fonts/amiri/amiri.css',
-  'assets/fonts/noto-kufi-arabic/noto-kufi-arabic-arabic.woff2',
-  'assets/fonts/noto-kufi-arabic/noto-kufi-arabic-latin-ext.woff2',
-  'assets/fonts/noto-kufi-arabic/noto-kufi-arabic-latin.woff2',
   'assets/fonts/noto-kufi-arabic/noto-kufi-arabic.css',
-  'assets/fonts/instrument-serif/instrument-serif-latin-ext.woff2',
-  'assets/fonts/instrument-serif/instrument-serif-latin.woff2',
   'assets/fonts/instrument-serif/instrument-serif.css',
-  'assets/fonts/inter-tight/inter-tight-cyrillic-ext.woff2',
-  'assets/fonts/inter-tight/inter-tight-cyrillic.woff2',
-  'assets/fonts/inter-tight/inter-tight-greek-ext.woff2',
-  'assets/fonts/inter-tight/inter-tight-greek.woff2',
-  'assets/fonts/inter-tight/inter-tight-latin-ext.woff2',
-  'assets/fonts/inter-tight/inter-tight-latin.woff2',
-  'assets/fonts/inter-tight/inter-tight-vietnamese.woff2',
   'assets/fonts/inter-tight/inter-tight.css',
-  'assets/fonts/markazi-text/markazi-text-arabic.woff2',
   'assets/fonts/markazi-text/markazi-text.css',
-  'assets/fonts/newsreader/newsreader-italic-latin-ext.woff2',
-  'assets/fonts/newsreader/newsreader-italic-latin.woff2',
-  'assets/fonts/newsreader/newsreader-italic-vietnamese.woff2',
-  'assets/fonts/newsreader/newsreader-latin-ext.woff2',
-  'assets/fonts/newsreader/newsreader-latin.woff2',
-  'assets/fonts/newsreader/newsreader-vietnamese.woff2',
   'assets/fonts/newsreader/newsreader.css',
-  'assets/fonts/noto-sans-arabic/noto-sans-arabic-arabic.woff2',
   'assets/fonts/noto-sans-arabic/noto-sans-arabic.css',
-  'assets/icons/icon-192.png',
-  'assets/icons/icon-512.png',
-  'assets/print/c-birds.webp',
-  'assets/print/c-bluehour.webp',
-  'assets/print/c-door.webp',
-  'assets/print/c-green.webp',
-  'assets/print/c-noon.webp',
-  'assets/print/c-observer.webp',
-  'assets/print/c-river.webp',
-  'assets/print/c-storm.webp',
-  'assets/print/c-summer.webp',
-  'assets/print/c-tide.webp',
-  'assets/print/c-valley.webp',
-  'assets/print/c-war.webp',
-  'assets/print/s-birds.webp',
-  'assets/print/s-black.webp',
-  'assets/print/s-blue.webp',
-  'assets/print/s-bluehour.webp',
-  'assets/print/s-cream.webp',
-  'assets/print/s-door.webp',
-  'assets/print/s-green.webp',
-  'assets/print/s-noon.webp',
-  'assets/print/s-observer.webp',
-  'assets/print/s-red.webp',
-  'assets/print/s-river.webp',
-  'assets/print/s-storm.webp',
-  'assets/print/s-summer.webp',
-  'assets/print/s-tide.webp',
-  'assets/print/s-valley.webp',
-  'assets/print/s-war.webp',
-  'assets/print/worn.webp',
   'assets/vendor/bookblock/bookblock.css',
   'assets/vendor/bookblock/bookblock.min.js',
   'assets/vendor/bookblock/modernizr.custom.js',
 ];
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES))); });
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
-  .then(ks => Promise.all(ks.filter(k => k.startsWith('my-library-') && k !== NAME).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+  .then(ks => Promise.all(ks.filter(k => k.startsWith('my-library-') && k !== NAME && k !== ART).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   e.respondWith((async () => {
-    const cache = await caches.open(NAME), saved = () => cache.match(e.request.mode === 'navigate' ? 'index.html' : e.request, { ignoreSearch: true });
-    const net = fetch(e.request).then(r => { if (r.ok) cache.put(e.request.url.split(/[?#]/)[0], r.clone()); return r; });
-    net.catch(() => {});
-    try { return await Promise.race([net, new Promise((_, no) => setTimeout(no, 3000))]); } catch { return await saved() || net; }   // slow or no connection
+    const page = await caches.open(NAME), hit = await page.match(e.request.mode === 'navigate' ? 'index.html' : e.request, { ignoreSearch: true });
+    if (hit) return hit;
+    if (!url.pathname.includes('/assets/')) return fetch(e.request);
+    const art = await caches.open(ART), kept = await art.match(url.pathname);
+    if (kept) return kept;
+    const r = await fetch(e.request);
+    if (r.status === 200) e.waitUntil(art.put(url.pathname, r.clone()));
+    return r;
   })());
+});
+self.addEventListener('message', e => {
+  if (!Array.isArray(e.data)) return;
+  e.waitUntil(caches.open(ART).then(art => Promise.all(e.data.map(async u => {
+    const url = new URL(u);
+    if (url.origin !== location.origin || !/\.(woff2|webp|png|jpg)$/.test(url.pathname) || await art.match(url.pathname)) return;
+    const r = await fetch(url.pathname).catch(() => null);
+    if (r?.status === 200) await art.put(url.pathname, r);
+  }))));
 });

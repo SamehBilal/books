@@ -7,7 +7,7 @@ html { --smooth: cubic-bezier(.22,1,.36,1); --slab: cubic-bezier(.76,0,.24,1); -
 .splash, .logo-mark { display: none; }
 .m-load .splash { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; background: var(--paper); color: var(--ink); transition: opacity .18s ease-out; animation: splash-away 0s 8s forwards; }
 .m-load .splash.done { opacity: 0; pointer-events: none; }
-.m-load .splash.gone { display: none; }
+.m-load .splash.gone, .seen .splash:not(.playing, .leaving, .done) { display: none; }
 @keyframes splash-away { to { visibility: hidden; } }   /* never traps the page if the script fails */
 .mark { width: 168px; overflow: visible; }
 .mark svg { overflow: hidden; }

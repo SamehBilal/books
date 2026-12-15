@@ -18,7 +18,7 @@ Deleted ones stay deleted. The list and covers (`assets/covers/`) come from the 
 
 ## Sections
 The whole page follows **3D Book Shelf** by [Sumit](https://codepen.io/editor/sumit011/pen/01a25663-4d4c-713b-b2fb-edb0513faea3): its paper, type, boxed labels,
-cursor, shelf, unfolding sheet and ink reveal, with Arabic where the original has Japanese. Some sections keep the way their own template moves:
+shelf, unfolding sheet and ink reveal, with Arabic where the original has Japanese. Some sections keep the way their own template moves:
 
 | Section | What goes there | Movement from the `templates` repo |
 |---|---|---|
@@ -59,7 +59,9 @@ and a total. Set the hall, stand, shop and price when editing a book. Tick a boo
 
 ## On a phone
 Opened from a web address (https), the page can be installed from the browser's menu and then works offline. `sw.js` lists the files it keeps:
-add new files there (`node tests/import.test.js` checks that none is missing). Books added on one device don't appear on another by themselves: move them with a backup file.
+add new scripts and stylesheets there. The saved copy opens first and a newer one is fetched behind it, so **after every change run
+`node tests/sw.test.js --stamp`**, or visitors keep the old page (`node tests/sw.test.js` checks it). Covers, fonts and pictures are saved as they are first shown.
+The opening logo plays once per visit, not on every refresh. Books added on one device don't appear on another by themselves: move them with a backup file.
 
 ## Your data
 Books are stored in the browser (IndexedDB), separately for each browser, device and address.
