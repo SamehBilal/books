@@ -12,13 +12,13 @@
     const s = $('splash'), later = (ms, f) => setTimeout(f, ms);
     playing = true;
     s.className = 'splash';
-    const end = () => { s.classList.add('done'); later(350, () => { s.classList.add('gone'); playing = false; }); };
+    const end = () => { s.classList.add('done'); later(250, () => { s.classList.add('gone'); playing = false; }); };
     // With animations turned off on the device, the logo just shows for a moment.
-    if (calm.matches) { s.classList.add('still'); return later(1500, end); }
+    if (calm.matches) { s.classList.add('still'); return later(1000, end); }
     // Timers, not frames: a page opened in the background draws none, and would stay covered.
     later(40, () => s.classList.add('playing'));
-    later(1900, () => s.classList.replace('playing', 'leaving'));
-    later(2420, end);
+    later(1250, () => s.classList.replace('playing', 'leaving'));
+    later(1660, end);
   }
 
   // Cards rise in a wave the first time each one comes on screen.

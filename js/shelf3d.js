@@ -127,6 +127,8 @@
     return {
       set(list) {
         const keep = books[active]?.id;
+        // These are the first pictures on the page, so they don't wait for the screen or behind the others.
+        const soon = html => list.length > 60 ? html : html.replace('loading="lazy"', 'loading="eager"').replace('fetchpriority="low"', 'fetchpriority="high"');
         books = list; stage.textContent = ''; hover = -1;
         loop = list.length >= 5;
         const copies = loop ? Math.max(3, Math.ceil(30 / list.length)) : 1;
@@ -135,7 +137,7 @@
           const b = list[i % list.length];
           const el = document.createElement('div');
           el.className = 's3-tape';
-          el.innerHTML = `<div class="s3-face s3-sp">${Cover.spine(b)}</div><div class="s3-face s3-cv">${Cover.html(b)}</div>`;
+          el.innerHTML = `<div class="s3-face s3-sp">${soon(Cover.spine(b))}</div><div class="s3-face s3-cv">${soon(Cover.html(b))}</div>`;
           el.onpointerenter = () => { hover = i; kick(); };
           el.onpointerleave = () => { if (hover === i) hover = -1; kick(); };
           el.onclick = () => { if (!moved) { const r = rel(i, s); Math.abs(r) < .5 ? open() : go(Math.round(s) + Math.round(r)); } };

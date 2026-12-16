@@ -52,12 +52,12 @@
 .s3 .empty { margin: auto; padding: 0 var(--pad); text-align: center; }
 .s3 .empty:empty { display: none; }
 .s3:not(.is-empty) .empty { margin-block: 22px 0; }
-.s3-end { display: flex; justify-content: space-between; gap: 16px; padding: 26px 32px 0; }
+.s3-end { display: flex; justify-content: space-between; gap: 16px; padding: 26px var(--side) 0; }
 .s3-end a { color: inherit; text-decoration: none; }
 .s3-end a:hover { color: var(--cobalt); }
 
 /* ---------- To buy, to let go: books that open ---------- */
-.ab-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 64px 24px; padding-top: 8px; }
+.ab-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 64px 24px; padding-top: 8px; }
 .ab { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 46px; padding-inline-start: 36px; direction: ltr; }
 .ab-book { position: relative; width: 150px; height: 250px; perspective: 1000px; transform-style: preserve-3d; direction: ltr; }
 .ab-book ul, .ab-book li { position: absolute; inset: 0; transform-style: preserve-3d; }
@@ -97,7 +97,6 @@
 .ab-cap .acts { margin-top: 8px; }
 
 /* ---------- Books I have ---------- */
-.room-in { max-width: 1216px; margin-inline: auto; }
 .room-count { margin-top: 8px; color: var(--muted); }
 .room-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 24px; align-items: center; margin-bottom: 44px; }
 #b-library { --size: 150px; }

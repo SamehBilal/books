@@ -156,7 +156,7 @@
   function drawWanted() {
     const list = books.filter(is.wanted).sort((a, b) => have(a) - have(b) || a.added - b.added);
     // Nothing wanted yet: the shelf shows what you have, or examples in an empty library.
-    if (!list.length) list.push(...(books.length ? [...books].sort(newest).slice(0, 24) : EXAMPLES));
+    if (!list.length) list.push(...(books.length ? [...(books.some(have) ? books.filter(have) : books)].sort(newest).slice(0, 24) : EXAMPLES));
     $('wanted').classList.remove('is-empty');
     $('openText').innerHTML = books.length ? bi('Open') : bi('Add your first books');
     $('endCount').innerHTML = books.length ? `${count(books.filter(have).length, 'book', 'books')} in my library` : '';

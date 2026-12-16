@@ -5,7 +5,7 @@ html { --smooth: cubic-bezier(.22,1,.36,1); --slab: cubic-bezier(.76,0,.24,1); -
 
 /* ---------- Opening logo: each piece slides into its own window, then out again ---------- */
 .splash, .logo-mark { display: none; }
-.m-load .splash { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; background: var(--paper); color: var(--ink); transition: opacity .35s ease-out; animation: splash-away 0s 8s forwards; }
+.m-load .splash { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; background: var(--paper); color: var(--ink); transition: opacity .25s ease-out; animation: splash-away 0s 8s forwards; }
 .m-load .splash.done { opacity: 0; pointer-events: none; }
 .m-load .splash.gone { display: none; }
 @keyframes splash-away { to { visibility: hidden; } }   /* never traps the page if the script fails */
@@ -13,12 +13,12 @@ html { --smooth: cubic-bezier(.22,1,.36,1); --slab: cubic-bezier(.76,0,.24,1); -
 .mark svg { overflow: hidden; }
 .mark path { opacity: 0; transform-box: view-box; }
 .still .mark path { opacity: 1; }
-.playing .mark path { opacity: 1; animation: .85s var(--slab) both; }
+.playing .mark path { opacity: 1; animation: .65s var(--slab) both; }
 .playing .mk-mim path { animation-name: from-right; }
-.playing .mk-tail path { animation-name: from-left; animation-duration: .8s; animation-delay: .1s; }
-.playing .mk-kaf path { animation-name: from-top; animation-duration: .7s; animation-delay: .25s; }
-.playing .mk-teeth path { animation-name: from-bottom; animation-duration: .7s; animation-delay: .35s; }
-.leaving .mark path { opacity: 1; animation: .45s var(--slab) forwards; }
+.playing .mk-tail path { animation-name: from-left; animation-duration: .6s; animation-delay: .07s; }
+.playing .mk-kaf path { animation-name: from-top; animation-duration: .52s; animation-delay: .17s; }
+.playing .mk-teeth path { animation-name: from-bottom; animation-duration: .52s; animation-delay: .24s; }
+.leaving .mark path { opacity: 1; animation: .35s var(--slab) forwards; }
 .leaving .mk-mim path { animation-name: to-left; }
 .leaving .mk-tail path { animation-name: to-right; animation-delay: 40ms; }
 .leaving .mk-kaf path { animation-name: to-top; animation-delay: 70ms; }

@@ -25,7 +25,7 @@
         while (left.length && failed < 5) {
           const f = left.shift();
           try {
-            const r = await fetch(f, { headers: { 'x-keep': '1' } });
+            const r = await fetch(f, { headers: { 'x-keep': '1' }, priority: 'low' });
             if (r.status !== 200) throw new Error(r.status);
             await art.put(f, r); done++; failed = 0;
           } catch { failed++; }
