@@ -91,6 +91,9 @@
     const nums = (t, v) => [...t.filter(isNum), ...tokens(v)].sort().join();
     const na = nums(ta, a.volume), nb = nums(tb, b.volume);
     if (na && nb && na !== nb) return false;
+    // The comic made from a novel is another book.
+    const comic = x => /مصوره|كوميكس/.test(norm(x.title));
+    if (comic(a) !== comic(b)) return false;
     const full = sameWords(ta, tb);
     const ma = tokens(mainTitle(a.title)), mb = tokens(mainTitle(b.title));
     // "Dune" and "Dune: Deluxe Edition" are one book; two different subtitles are not.

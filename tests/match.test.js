@@ -36,6 +36,7 @@ test('same book', () => {
 });
 test('not the same book', () => {
   assert.ok(!M.same(b('Dune'), b('Dune Messiah')));
+  assert.ok(!M.same(b('عداء الطائرة الورقية', 'خالد حسيني'), b('عدّاء الطائرة الورقية (رواية مصورة)', 'خالد حسيني')));
   assert.ok(!M.same(b('Berserk Vol. 1'), b('Berserk Vol. 2')));
   assert.ok(!M.same(b('Berserk', '', { volume: '1' }), b('Berserk', '', { volume: '2' })));
   assert.ok(!M.same(b('Emma', 'Jane Austen'), b('Emma', 'Kaoru Mori')));

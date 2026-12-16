@@ -1045,7 +1045,15 @@
     const ids = new Set(books.map(b => b.id)), now = Date.now(), mine = books.filter(b => have(b) && !b.sample);
     const add = MY_BOOKS.filter(b => (b.batch || 1) > had && !ids.has(b.id) && !mine.some(x => Match.same(x, b)))
       .sort((a, b) => (b.batch || 1) - (a.batch || 1)).map((b, i) => Store.clean({ ...b, added: now - i }));
-    if (add.length) { await Store.put(add); await read(); }
+    // One already listed to buy or not marked yet becomes owned in place, keeping its notes. A wish for another edition stays.
+    const words = b => Match.tokens(b.translator), other = (x, b) => x.wantEdition || (words(x).length && words(b).length && !words(x).some(w => words(b).includes(w)));
+    const taken = new Set(), put = add.map(b => {
+      const x = books.find(x => !have(x) && !x.sample && x.own !== 'gone' && !taken.has(x.id) && Match.same(x, b) && !other(x, b));
+      if (!x) return b;
+      taken.add(x.id);
+      return Store.clean({ ...x, ...b, id: x.id, notes: x.notes, links: x.links, read: b.read || x.read, buy: false, top: false, level: '' });
+    });
+    if (put.length) { await Store.put(put); await read(); }
     localStorage.setItem('my-books', last);
   }
   // The same for the books to buy (js/tobuy.js), unless they are already on some list.
