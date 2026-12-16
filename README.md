@@ -7,7 +7,7 @@ Open `index.html` in a browser. There is nothing to install.
 Dummy books for trying the design are in `js/samples.js`. They no longer load by themselves: an empty library offers them, and **More > Remove sample books** clears them.
 
 ## My own books
-`js/mybooks.js` lists 379 books (291 from ما وراء الطبيعة, فانتازيا, سافاري, رجفة الخوف and روايات عالمية للجيب, then 10 as batch 2, 6 as batch 3, 14 as batch 4, 13 as batch 5 and 45 as batch 6) that go into "I have" once in every browser that opens the page.
+`js/mybooks.js` lists 380 books (291 from ما وراء الطبيعة, فانتازيا, سافاري, رجفة الخوف and روايات عالمية للجيب, then 10 as batch 2, 6 as batch 3, 14 as batch 4, 13 as batch 5, 45 as batch 6 and 1 as batch 7) that go into "I have" once in every browser that opens the page.
 Deleted ones stay deleted. To add more books later, give them the next `batch` number: browsers that already have the earlier ones get only the new batch. The first list and covers (`assets/covers/`) come from the `ahmed-khaled-tawfik` project; the cover art belongs to its publishers.
 
 `js/tobuy.js` does the same for 198 books in "To buy", marked Maybe. Different editions of one title are separate, with the edition noted.
@@ -91,3 +91,11 @@ Titles, authors and ISBNs you add or look up are sent to openlibrary.org, and Ar
 - Fonts (Open Font License): Newsreader, Inter Tight and Instrument Serif; Markazi Text and Noto Sans Arabic for Arabic; Noto Kufi Arabic and Amiri for the Midad look.
 
 The Codrops designs may be used and built upon, but not republished as they are.
+
+## Reports
+
+More → Reports (also in "Books I have", at the foot of the page, and at `index.html?do=reports`) counts what is read and what is left, in books and pages, and charts series, authors, translators, publishers, topics, lengths, years and lists. `js/reports.js` works everything out from the books each time it draws; every bar opens the books behind it, and "Show numbers" turns the charts into tables.
+
+Page counts for the books that come with the page are in `js/pages.js`, by id. A number typed in Edit → Pages wins. Books without a sure number are left out of the page totals, and the report says how many. Marking a book as finished stores that day's date, for the monthly charts.
+
+`js/tobuy.js` also works in batches: add new books with the next `batch` number and each browser gets them once.

@@ -32,7 +32,7 @@
         shelf: r['Exclusive Shelf'], owned: +r['Owned Copies'] > 0,
         book: {
           title: series ? series[1] : r.Title, series: series ? series[2] : '', volume: series ? series[3] : '', author: (r.Author || '').replace(/\s+/g, ' '), isbn,
-          publisher: r.Publisher, year: r['Year Published'] || r['Original Publication Year'], read: READ[r['Exclusive Shelf']] || '',
+          publisher: r.Publisher, year: r['Year Published'] || r['Original Publication Year'], read: READ[r['Exclusive Shelf']] || '', pages: r['Number of Pages'], finished: (r['Date Read'] || '').replace(/\//g, '-'),
           notes: [+r['My Rating'] ? `My rating: ${+r['My Rating']}/5` : '', r['Private Notes']].filter(Boolean).join('\n'),
           added: Date.parse((r['Date Added'] || '').replace(/\//g, '-')) || 0,
         },

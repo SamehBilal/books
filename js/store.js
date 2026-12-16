@@ -1,7 +1,7 @@
 // Books live in this browser's IndexedDB. Backups are plain JSON files.
 (function () {
   const TEXT = ['title', 'author', 'translator', 'series', 'volume', 'edition', 'publisher', 'year', 'isbn', 'language', 'topic', 'place',
-    'lentTo', 'wantEdition', 'hall', 'stand', 'shop', 'price', 'notes', 'tint'];
+    'lentTo', 'wantEdition', 'hall', 'stand', 'shop', 'price', 'notes', 'tint', 'pages', 'finished'];
   const PICK = {
     own: ['yes', 'no', 'gone', 'ask'],           // ask: not marked yet
     read: ['', 'want', 'reading', 'done'],
@@ -32,6 +32,8 @@
     for (const k of BOOL) b[k] = raw[k] === true;
     b.links = (Array.isArray(raw.links) ? raw.links : []).map(link).filter(Boolean).slice(0, 20);
     b.tint = /^#[0-9a-f]{6}$/.test(b.tint) ? b.tint : '';
+    b.pages = /^[1-9]\d{0,4}$/.test(b.pages) ? b.pages : '';
+    b.finished = b.read === 'done' && /^\d{4}-\d\d-\d\d$/.test(b.finished) ? b.finished : '';      // the day it was finished
     b.cover = COVER.test(raw.cover) ? raw.cover : '';
     b.added = Number(raw.added) || Date.now();
     b.updated = Number(raw.updated) || Date.now();
@@ -63,6 +65,8 @@
 
   window.Store = {
     clean, link,
+    // How long a book is: the number typed in for it, or the one that comes with the page (js/pages.js). 0 = not known.
+    pages: b => +b.pages || window.PAGES?.[b.id] || 0,
     async all() {
       db = db || await open();
       return run('readonly', s => s.getAll());

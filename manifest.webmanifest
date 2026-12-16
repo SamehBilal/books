@@ -88,6 +88,18 @@
           "type": "image/png"
         }
       ]
+    },
+    {
+      "name": "Reports / تقارير",
+      "short_name": "Reports",
+      "url": "./index.html?do=reports",
+      "icons": [
+        {
+          "src": "assets/icons/maktabty-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ],
   "share_target": {

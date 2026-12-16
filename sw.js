@@ -1,6 +1,6 @@
 // The saved copy of the page opens first, so it doesn't wait for the connection, and it works offline.
 // VERSION is a fingerprint of the files below. After changing any of them run: node tests/sw.test.js --stamp
-const VERSION = '669dcde31d';
+const VERSION = '0753bd2921';
 const NAME = 'my-library-' + VERSION;
 // Covers, fonts and pictures are kept from one version to the next. js/pwa.js saves all those in assets/offline.json ahead of time. Raise the number if one changes but keeps its file name.
 const ART = 'my-library-art-1';
@@ -12,6 +12,7 @@ const FILES = [
   'css/midad.css',
   'css/capsule.css',
   'css/templates.css',
+  'css/reports.css',
   'js/app.js',
   'js/cover.js',
   'js/import.js',
@@ -23,6 +24,8 @@ const FILES = [
   'js/mybooks.js',
   'js/tobuy.js',
   'js/aktbooks.js',
+  'js/pages.js',
+  'js/reports.js',
   'js/samples.js',
   'js/shelf3d.js',
   'js/store.js',

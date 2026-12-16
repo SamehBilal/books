@@ -1,0 +1,114 @@
+/* Reports (js/reports.js): a full-screen window. One ink, in four steps: finished, reading, left, nothing planned. */
+.rp, .rp-list { --s1: #141414; --s2: #6F6B63; --s3: #AAA69C; --s4: #D9D5CB; }
+.rp.sheet { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; }
+.rp.sheet .sheet-in { height: 100dvh; max-height: none; }
+.rp header { padding-inline: max(26px, (100vw - 1320px) / 2); }
+.rp h2 .ar { color: var(--muted); font-size: .85em; margin-inline-start: 6px; }
+.rp-body { flex: 1; display: block; padding: 24px max(26px, (100vw - 1320px) / 2) 60px; }
+.rp .rk1 { background: var(--s1); }
+.rp .rk2 { background: var(--s2); }
+.rp .rk3 { background: var(--s3); }
+.rp .rk4 { background: var(--s4); }
+.rp::before, .rp header::before { display: none !important; }
+.rp .sheet-body { scrollbar-color: var(--s3) transparent; }
+.rp-go { margin-top: 12px; }
+.rp-none { padding: 80px 0; text-align: center; font: 400 24px/1.3 var(--serif); }
+
+.rp-tools { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+
+/* The main number, and the others beside it */
+.rp-top { display: grid; grid-template-columns: minmax(280px, 1fr) 2fr; gap: 32px 48px; align-items: end; padding-bottom: 28px; }
+.rp-hero > b { display: block; font: 600 clamp(84px, 11vw, 148px)/.9 var(--sans); letter-spacing: -.045em; }
+.rp-hero p { margin: 14px 0 18px; font: 400 25px/1.25 var(--serif); }
+.rp-hero p .ar { color: var(--muted); font-size: .85em; }
+.rp-hero small { display: block; margin-top: 9px; font-size: 13px; color: var(--soft-ink); }
+.rp-meter { height: 8px; border-radius: 99px; background: var(--s4); overflow: hidden; }
+.rp-meter i { display: block; height: 100%; min-width: 2px; border-radius: 99px; background: var(--s1); }
+.rp-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px 28px; }
+.rp-tile { padding-top: 13px; border-top: 1px solid var(--line); align-self: start; }
+.rp-tile > b { display: block; font: 600 33px/1.05 var(--sans); letter-spacing: -.025em; }
+.rp-tile > span { display: block; margin-top: 6px; font-size: 13.5px; line-height: 1.4; }
+.rp-tile .ar { color: var(--muted); white-space: nowrap; }
+.rp-tile small { display: block; margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+.rp-more { padding: 4px 0; border: 0; background: none; color: inherit; text-align: start; text-decoration: underline; text-underline-offset: .2em; text-decoration-color: var(--line); }
+.rp-more:hover { color: var(--ink); text-decoration-color: currentColor; }
+.rp-time { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 20px 0 28px; border-top: 1px solid var(--line); font: 400 23px/1.4 var(--serif); }
+.rp-time b { font-weight: 600; }
+.rp.sheet .rp-time label { display: inline-flex; align-items: center; gap: 10px; margin: 0; font: inherit; letter-spacing: 0; text-transform: none; }
+.rp.sheet .rp-time select { width: auto; height: 46px; margin: 0; padding: 0 42px 0 18px; font: 600 14px/44px var(--sans); }
+
+/* Cards */
+.rp-card { break-inside: avoid; margin-bottom: 44px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.rp-grid { columns: 3 340px; column-gap: 48px; margin-top: 4px; }
+.rp-card h3 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; margin-bottom: 14px; font: 400 22px/1.2 var(--serif); }
+.rp-card h3 .ar { color: var(--muted); font-size: 19px; }
+.rp-note { margin: -6px 0 14px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.rp-end { max-width: 70ch; margin: 0; }
+.rp-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0; font-size: 13px; color: var(--soft-ink); }
+.rp-key span { display: inline-flex; align-items: center; gap: 7px; }
+.rp-key i { width: 10px; height: 10px; border-radius: 3px; }
+.rp-key .ar { gap: 0; }
+.rp-bars + .rp-key, .rp-card h3 + .rp-key { margin-top: -4px; }
+
+.rp-row { display: grid; grid-template-columns: 1fr auto; gap: 5px 14px; width: 100%; padding: 6px 0; border: 0; background: none; text-align: left; }
+.rp-l { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; line-height: 1.45; }
+.rp-row b { font-weight: 600; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.rp-t { grid-column: 1 / -1; display: flex; gap: 2px; height: 10px; }
+.rp-t i { min-width: 2px; }
+.rp-t i:last-child { border-radius: 0 4px 4px 0; }
+.rp-row:hover .rp-l { text-decoration: underline; text-underline-offset: .2em; }
+
+.rp-cols { display: flex; align-items: flex-end; gap: 2px; }
+.rp-cols button { flex: 1; min-width: 0; padding: 0; border: 0; background: none; }
+.rp-c { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 176px; border-bottom: 1px solid var(--s3); }
+.rp-c i { width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--s1); }
+.rp-c b { margin-bottom: 5px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rp-cols small { display: block; padding-top: 6px; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.rp-cols button:not(:disabled):hover i { background: var(--s2); }
+.rp-cols.many small { font-size: 10px; }
+
+.rp-whole { display: flex; gap: 2px; height: 28px; }
+.rp-whole button { flex-basis: 0; min-width: 4px; padding: 0; border: 0; border-radius: 4px; }
+.rp-whole button:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+
+.rp-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(17px, 1fr)); gap: 3px; }
+.rp-map button { aspect-ratio: 1; padding: 0; border: 0; border-radius: 3px; }
+.rp-map button:hover { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--ink); }
+
+.rp table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.rp :is(th, td) { padding: 7px 0; border-bottom: 1px solid var(--line); font-weight: 500; text-align: left; }
+.rp thead th { color: var(--muted); font-size: 12px; }
+.rp :is(th, td).n { padding-left: 14px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.rp-tip { position: fixed; z-index: 5; max-width: 270px; padding: 9px 13px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 12.5px; line-height: 1.5; pointer-events: none; }
+.rp-tip :is(b, span) { display: block; }
+.rp-tip b { font-weight: 600; }
+.rp-tip span { color: #D9D5CB; }
+
+/* The books behind a bar */
+@media (min-width: 601px) { .rp-list.sheet { width: min(600px, 100vw - 24px); } }
+.rp-list h2 small { display: block; margin-top: 4px; font: 500 13px/1.4 var(--sans); letter-spacing: 0; color: var(--muted); }
+.rp-list .sheet-body { display: block; padding-block: 8px; }
+.rp-list li + li { border-top: 1px solid var(--line); }
+.rp-list li button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 9px 0; border: 0; background: none; text-align: left; }
+.rp-list li :is(img, i) { flex: none; width: 34px; height: 50px; border-radius: 2px; object-fit: cover; background: var(--s4); }
+.rp-list li span { flex: 1; min-width: 0; }
+.rp-list li :is(b, small) { display: block; font-weight: 500; line-height: 1.4; }
+.rp-list li b { font-size: 15px; }
+.rp-list li :is(small, em) { font-size: 12.5px; font-style: normal; color: var(--muted); }
+.rp-list li em { text-align: right; }
+.rp-list li button:hover b { text-decoration: underline; text-underline-offset: .2em; }
+
+@media (max-width: 900px) { .rp-top { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+  .rp header { padding: 14px 16px; }
+  .rp-body { padding: 16px 16px 50px; }
+  .rp-tools { margin-bottom: 22px; }
+  .rp-tools .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .rp-tools .chip { flex: none; }
+  .rp-tiles { grid-template-columns: 1fr 1fr; gap: 20px; }
+  .rp-tile > b { font-size: 29px; }
+  .rp-time { font-size: 21px; }
+  .rp-row { padding: 7px 0; }
+}
+@media (forced-colors: active) { .rp :is(.rk1, .rk2, .rk3, .rk4), .rp-c i, .rp-meter i { forced-color-adjust: none; } }

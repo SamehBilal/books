@@ -31,7 +31,7 @@
     'Swap for another edition': 'أبدّلها بغيرها', 'One is enough': 'تكفيني واحدة', 'Want another edition': 'أريد طبعة أخرى',
     'Want this one': 'أريدها', 'Don’t want it': 'لا أريدها', 'Only this one': 'هذه فقط', 'You have another edition': 'عندك طبعة أخرى', Close: 'إغلاق', 'It’s a copy, need the original': 'نسخة وأحتاج الأصل', 'Old, need a new one': 'قديم وأحتاج جديدًا', 'Get rid of it': 'أستغني عنه',
     'Move to': 'انقل إلى', 'Show all': 'اعرض الكل', All: 'الكل', 'Not read': 'لم أقرأه', 'Lent out': 'مُعار', 'Need the original': 'أحتاج الأصل', 'Different edition': 'طبعة مختلفة', 'Old, need new': 'قديم',
-    'Add a book to buy': 'أضف كتابًا', 'Add a book you have': 'أضف كتابًا', 'Add something to read': 'أضف كتابًا',
+    Reports: 'تقارير', 'Add a book to buy': 'أضف كتابًا', 'Add a book you have': 'أضف كتابًا', 'Add something to read': 'أضف كتابًا',
     'I have it': 'عندي', 'I don’t have it': 'ليس عندي', 'Have it': 'عندي', 'Want it': 'أريده', No: 'لا',
     'Add your first books': 'أضف كتبك', 'Paste a list': 'الصق قائمة', 'Try it with sample books': 'أمثلة',
   };
@@ -89,7 +89,10 @@
   async function save(changed, message, removed = []) {
     const ids = new Set([...changed, ...removed].map(b => b.id));
     const before = books.filter(b => ids.has(b.id));
-    const fresh = changed.map(b => Store.clean({ ...b, updated: Date.now() }));
+    // A book marked as finished now gets today's date, for the reports.
+    const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+    const ends = b => b.read === 'done' && !b.finished && before.some(o => o.id === b.id && o.read !== 'done');
+    const fresh = changed.map(b => Store.clean({ ...b, finished: ends(b) ? today() : b.finished, updated: Date.now() }));
     try {
       if (fresh.length) await Store.put(fresh);
       if (removed.length) await Store.remove(removed.map(b => b.id));
@@ -394,7 +397,7 @@
   const onoff = (b, k, text, icon) => tog(b, 'tog', b[k], text, icon, `data-k="${k}"`);
   const rise = html => html ? `<div class="d-mask"><div class="d-rise">${html}</div></div>` : '';
   const facts = b => fact('Edition', b.edition) + fact('Looking for', b.wantEdition) + (is.buy(b) || needs(b).length ? fact('Buy at', where(b)) : '') + fact('Price', b.price && `EGP ${b.price}`) +
-    fact('Translator', b.translator) + fact('Series', b.series) + fact('Topic', b.topic) + fact('Kept in', b.place) + fact('ISBN', b.isbn);
+    fact('Pages', Store.pages(b)) + fact('Finished', b.finished) + fact('Translator', b.translator) + fact('Series', b.series) + fact('Topic', b.topic) + fact('Kept in', b.place) + fact('ISBN', b.isbn);
   function pages(b) {
     const toBuy = is.buy(b) || needs(b).length > 0;
     const kin = books.filter(x => x !== b && !Match.same(x, b) && ((b.series && Match.norm(x.series) === Match.norm(b.series)) || (b.author && Match.norm(x.author) === Match.norm(b.author))))
@@ -526,7 +529,7 @@
   const form = $('form'), F = form.elements;
   let editing = null, pic = { cover: '', tint: '' };
   const AS = { own: { own: 'yes' }, buy: { own: 'no', buy: true }, read: { own: 'no', read: 'want' } };
-  const FIELDS = ['title', 'author', 'translator', 'isbn', 'series', 'volume', 'edition', 'publisher', 'year', 'language', 'format', 'topic', 'place', 'lentTo', 'wantEdition', 'hall', 'stand', 'shop', 'price', 'notes', 'own', 'read', 'level'];
+  const FIELDS = ['title', 'author', 'translator', 'isbn', 'series', 'volume', 'edition', 'publisher', 'year', 'language', 'format', 'topic', 'place', 'lentTo', 'wantEdition', 'hall', 'stand', 'shop', 'price', 'notes', 'own', 'read', 'level', 'pages', 'finished'];
   const CHECKS = ['buy', 'top', 'original', 'newEdition', 'fresh', 'letgo'];
 
   function openForm(b, isNew) {
@@ -536,6 +539,7 @@
     FIELDS.forEach(k => { F[k].value = b[k]; });
     ['read', 'level'].forEach(k => F[k].forEach(r => { r.checked = r.value === b[k]; }));   // RadioNodeList can't select an empty value
     CHECKS.forEach(k => { F[k].checked = b[k]; });
+    F.pages.value = Store.pages(b) || '';
     linksForm(b.links);
     pic = { cover: b.cover, tint: b.tint };
     asked++;                                              // drop answers still on their way for another book
@@ -570,6 +574,7 @@
     const wants = d.own === 'yes' ? d.original || d.newEdition || d.fresh : d.buy || d.top;
     $('topRow').parentElement.hidden = d.own === 'yes' && !wants;
     $('wantEditionRow').hidden = $('buyAt').hidden = $('levelRow').hidden = $('linksRow').hidden = !wants;
+    $('doneRow').hidden = d.read !== 'done';
     $('noPic').hidden = !pic.cover;
     $('pic').innerHTML = Cover.html({ ...d, title: d.title || 'Title' });
     const twin = d.title.trim() || d.isbn.trim() ? books.filter(b => b.id !== editing?.id && Match.same(b, d)) : [];
@@ -963,6 +968,7 @@
     bulk: () => { $('bulkForm').reset(); $('bulkForm').oninput(); $('bulk').showModal(); },
     samples: () => save(SAMPLES.map((b, i) => ({ ...b, sample: true, added: Date.now() - i })), 'Sample books added. Remove them from More.'),
     'clear-samples': () => save([], 'Sample books removed', books.filter(b => b.sample)),
+    reports: () => Reports.open(),
     shopping: () => { drawShopping(); $('shopping').showModal(); },
     fromBookList: () => bringIn(bookListHere()),
     backup, restore: () => $('restoreFile').click(),
@@ -1028,7 +1034,7 @@
   Store.onChange(load);
   navigator.storage?.persist?.();
   // For js/pwa.js: installing, offline, and things sent to the app.
-  window.App = { toast, openForm, openFile, act: k => ACT[k](null, document.body) };
+  window.App = { books: () => books, have, bi, AR, LEVELS, look, toast, openForm, openFile, act: k => ACT[k](null, document.body) };
   // Covers asked for without a connection are looked up when it is back.
   const owed = () => { try { return JSON.parse(localStorage.getItem('covers-owed')) || []; } catch { return []; } };
   function payCovers() {
@@ -1058,11 +1064,13 @@
   }
   // The same for the books to buy (js/tobuy.js), unless they are already on some list.
   async function booksToBuy() {
-    if (!window.TO_BUY || localStorage.getItem('my-tobuy') === '1') return;
+    if (!window.TO_BUY) return;
+    const had = +localStorage.getItem('my-tobuy') || 0, last = Math.max(...TO_BUY.map(b => b.batch || 1));
+    if (had >= last) return;
     const now = Date.now(), mine = [...books];
-    const add = TO_BUY.filter(b => !mine.some(x => x.id === b.id || Match.same(x, b))).map((b, i) => Store.clean({ ...b, added: now - i }));
+    const add = TO_BUY.filter(b => (b.batch || 1) > had && !mine.some(x => x.id === b.id || Match.same(x, b))).map((b, i) => Store.clean({ ...b, added: now - i }));
     if (add.length) { await Store.put(add); await read(); }
-    localStorage.setItem('my-tobuy', '1');
+    localStorage.setItem('my-tobuy', last);
   }
   // And every other book of the Ahmed Khaled Tawfik project (js/aktbooks.js), not marked yet.
   async function aktBooks() {

@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="css/templates.css">
 <link rel="stylesheet" href="css/midad.css">
 <link rel="stylesheet" href="css/capsule.css">
+<link rel="stylesheet" href="css/reports.css">
 <script>
   // Parts of the Midad look that are on, set before anything is drawn.
   (function () {
@@ -53,6 +54,7 @@
   </div>
   <div id="menu" popover>
     <button data-act="sort" id="sortMenu" hidden></button>
+    <button data-act="reports">Reports and charts</button>
     <button data-act="shopping">Shopping list</button>
     <button data-act="bulk">Add a list of books</button>
     <button data-act="restore">Import from Goodreads or Book List</button>
@@ -91,7 +93,7 @@
 
   <section id="library" class="sec room" aria-labelledby="h-library">
     <div class="room-in">
-      <div class="sec-head"><h2 class="sec-h" id="h-library">Books I have</h2><p class="lbl" lang="ar">كتبي</p><p class="room-count lbl" id="count"></p></div>
+      <div class="sec-head"><h2 class="sec-h" id="h-library">Books I have</h2><p class="lbl" lang="ar">كتبي</p><p class="room-count lbl" id="count"></p><button class="btn rp-go" data-act="reports">Reports / <span lang="ar" class="ar">تقارير</span></button></div>
       <button class="sort-note" data-act="sort" id="sortNote" hidden></button>
       <div class="room-tools" id="tools">
         <div class="chips" id="chips" role="group" aria-label="Show"></div>
@@ -123,6 +125,7 @@
     <div class="acts foot-acts">
       <button class="btn solid" data-act="quick">Add books / <span lang="ar" class="ar">أضف كتبًا</span></button>
       <button class="btn" data-act="shopping">Shopping list / <span lang="ar" class="ar">قائمة الشراء</span></button>
+      <button class="btn" data-act="reports">Reports / <span lang="ar" class="ar">تقارير</span></button>
       <button class="btn" data-act="backup">Save a backup / <span lang="ar" class="ar">نسخة احتياطية</span></button>
       <button class="btn" data-install>Install the app / <span lang="ar" class="ar">ثبّت التطبيق</span></button>
       <a class="btn" href="#top">Back to top / <span lang="ar" class="ar">إلى الأعلى</span> ↑</a>
@@ -131,6 +134,20 @@
 </footer>
 
 <dialog id="look" class="look" aria-label="Book"></dialog>
+
+<dialog id="reports" class="sheet rp" aria-labelledby="rp-h">
+  <div class="sheet-in">
+    <header><h2 id="rp-h">Reports <span lang="ar" class="ar">تقارير</span></h2><button type="button" class="x" data-close aria-label="Close reports"></button></header>
+    <div class="sheet-body rp-body" id="rpBody"></div>
+  </div>
+</dialog>
+
+<dialog id="rpList" class="sheet rp-list" aria-labelledby="rpl-h">
+  <div class="sheet-in">
+    <header><h2 id="rpl-h"></h2><button type="button" class="x" data-close aria-label="Close this list"></button></header>
+    <div class="sheet-body"><ul id="rpRows"></ul></div>
+  </div>
+</dialog>
 
 <dialog id="edit" class="sheet" aria-labelledby="edit-h">
   <form id="form" method="dialog" novalidate>
@@ -191,6 +208,7 @@
         <label><input type="radio" name="read" value="reading"><span>Reading</span></label>
         <label><input type="radio" name="read" value="done"><span>Finished</span></label>
       </fieldset>
+      <label id="doneRow" hidden>Finished on<input type="date" name="finished"></label>
 
       <details id="moreFields"><summary>More details</summary>
         <div class="grid">
@@ -200,6 +218,7 @@
           <label>Edition<input name="edition" dir="auto"></label>
           <label>Publisher<input name="publisher" dir="auto"></label>
           <label>Year<input name="year" inputmode="numeric"></label>
+          <label>Pages<input name="pages" inputmode="numeric" maxlength="5" autocomplete="off"></label>
           <label>Language<input name="language" dir="auto"></label>
           <label>Format<select name="format"><option value="">Not set</option><option>Hardcover</option><option>Paperback</option><option>E-book</option><option>Audiobook</option></select></label>
           <label>Topic<input name="topic" dir="auto" list="topics"><datalist id="topics"></datalist></label>
@@ -340,8 +359,10 @@
 <script src="js/mybooks.js"></script>
 <script src="js/tobuy.js"></script>
 <script src="js/aktbooks.js"></script>
+<script src="js/pages.js"></script>
 <script src="js/midad.js"></script>
 <script src="js/app.js"></script>
+<script src="js/reports.js"></script>
 <script src="js/pwa.js"></script>
 </body>
 </html>

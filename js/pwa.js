@@ -88,7 +88,7 @@
       return openForm({ title, own: 'no', buy: true, links: url ? [{ name: '', url }] : [] }, true);
     }
     const what = p.get('do');
-    if (what === 'search') $('q').focus(); else if (what === 'quick' || what === 'shopping') act(what);
+    if (what === 'search') $('q').focus(); else if (what === 'quick' || what === 'shopping' || what === 'reports') act(what);
   }
   const first = location.href;
   let fresh = true;

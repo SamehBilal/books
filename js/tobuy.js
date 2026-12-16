@@ -203,3 +203,10 @@ window.TO_BUY = [
 ].map(([id, title, author, tint, series = '', volume = '', wantEdition = '', translator = '']) => ({
   id, title, author, tint, series, volume, wantEdition, translator, own: 'no', buy: true, level: 'maybe', cover: `assets/covers/${id}.webp`,
 }));
+// Later additions, batch by batch: each batch goes in once, also where the list above already did.
+TO_BUY.push(...[
+  ['buy-204', 'حكم بالإعدام', 'أندرياس جروبر', '#6e6665', 'مارتن س. شنايدر', '2', 'ياسمين يحيى', 'بيت الكتب', '9786338257712'],
+  ['buy-205', 'أسطورة الموت', 'أندرياس جروبر', '#5e312a', 'مارتن س. شنايدر', '3', 'ياسمين يحيى', 'بيت الكتب', '9786338378936'],
+].map(([id, title, author, tint, series, volume, translator, publisher, isbn]) => ({
+  id, title, author, tint, series, volume, translator, publisher, isbn, language: 'العربية', own: 'no', buy: true, level: 'maybe', cover: `assets/covers/${id}.webp`, batch: 2,
+})));
