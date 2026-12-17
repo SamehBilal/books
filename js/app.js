@@ -1081,6 +1081,16 @@
     localStorage.setItem('my-akt', '1');
   }
   // The dummy books that used to load by themselves are cleared once. Ones added later by hand stay until removed from More.
+  // And the books read since (MY_READ in js/mybooks.js), skipping any deleted.
+  async function readBooks() {
+    if (!window.MY_READ) return;
+    const had = +localStorage.getItem('my-read') || 0, last = Math.max(...MY_READ.map(r => r[0]));
+    if (had >= last) return;
+    const ids = new Set(MY_READ.filter(r => r[0] > had).flatMap(r => r[1])), now = Date.now();
+    const put = books.filter(b => ids.has(b.id) && b.read !== 'done').map(b => Store.clean({ ...b, read: 'done', updated: now }));
+    if (put.length) { await Store.put(put); await read(); }
+    localStorage.setItem('my-read', last);
+  }
   async function start() {
     await read();
     if (localStorage.getItem('samples-shown') !== 'removed') {
@@ -1091,6 +1101,7 @@
     await ownBooks();
     await booksToBuy();
     await aktBooks();
+    await readBooks();
     render();
     if (navigator.onLine) payCovers();
   }

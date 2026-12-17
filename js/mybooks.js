@@ -402,3 +402,8 @@ for (const [batch, list] of [[2, [
 ]]]) MY_BOOKS.push(...list.map(([id, title, author, translator, publisher, year, isbn, topic, tint = '', series = '', volume = '', read = '']) => ({
   id, title, author, translator, publisher, year, isbn, topic, tint, series, volume, read, language: 'العربية', own: 'yes', batch, cover: tint && `assets/covers/${id}.webp`,
 })));
+
+// Books read since they were listed, batch by batch: each batch is marked as finished once in every browser.
+window.MY_READ = [
+  [1, [...Array.from({ length: 45 }, (x, i) => 'safari-' + (i + 1)), 'akt-special-1', 'akt-special-10']],   // سافاري 1-45, في كهوف دراجوسان, 30
+];
