@@ -557,6 +557,15 @@ for (const [batch, list] of [[2, [
   ['mine-sanad-lockedroom', 'لغز الغرفة المغلقة', 'سند راشد', '', 'سبارك للنشر والتوزيع', '2022', '', 'رعب', '#312d28'],
   ['mine-sanad-horrornight', 'ليلة رعب', 'سند راشد', '', 'سبارك للنشر والتوزيع', '2022', '', 'رعب', '#b2aca7'],
   ['mine-sanad-haunted', 'مسكون', 'تامر إبراهيم، سند راشد', '', 'سبارك للنشر والتوزيع', '2017', '', 'رعب', '#561c1a'],
+]], [14, [
+  ['mine-akm-comers', 'القادمون', 'أحمد خالد مصطفى', '', 'عصير الكتب', '2024', '9789779923369', 'رواية', '#5a4a37'],
+  ['mine-akm-devil', 'الشيطان يحكي', 'أحمد خالد مصطفى', '', 'عصير الكتب', '2023', '9789776972384', 'رعب', '#763b26', 'الشيطان يحكي', '1'],
+  ['mine-akm-cannibal', 'الشيطان يحكي: مطعم اللحوم البشرية', 'أحمد خالد مصطفى', '', 'عصير الكتب', '2020', '', 'رعب', '#4a3d37', 'الشيطان يحكي', '2'],
+  ['mine-akm-lowlands', 'أرض السافلين', 'أحمد خالد مصطفى', '', 'عصير الكتب', '2017', '9789776541290', 'رواية', '#55523e'],
+  ['mine-akm-antichrist', 'أنتيخريستوس', 'أحمد خالد مصطفى', '', 'عصير الكتب', '2017', '9789778515671', 'رواية', '#514b31', 'أنتيخريستوس', '1'],
+  ['mine-akm-antichrist2', 'أنتيخريستوس 2', 'أحمد خالد مصطفى', '', 'عصير الكتب', '2021', '9789779921570', 'رواية', '#34291d', 'أنتيخريستوس', '2'],
+  ['mine-akm-antichristcomic', 'أنتيخريستوس (النسخة المصورة)', 'أحمد خالد مصطفى', '', 'عصير الكتب', '2018', '', 'رواية مصورة', '#633f2e'],
+  ['mine-akm-nusaybin', 'ملائك نصيبين', 'أحمد خالد مصطفى', '', 'عصير الكتب', '2019', '9789776541979', 'رواية', '#3d2f27'],
 ]]]) MY_BOOKS.push(...list.map(([id, title, author, translator, publisher, year, isbn, topic, tint = '', series = '', volume = '', read = '', extra = {}]) => ({
   id, title, author, translator, publisher, year, isbn, topic, tint, series, volume, read, language: 'العربية', own: 'yes', batch, cover: tint && `assets/covers/${id}.webp`, ...extra,
 })));
@@ -593,6 +602,7 @@ window.MY_READ = [
   [15, ['buy-103', 'buy-051', 'buy-108'], { own: 'yes', buy: false, top: false, level: '' }],   // كتب سند راشد 3, 7, 8: owned
   [19, ['buy-190'], { own: 'yes', buy: false, top: false, level: '' }],   // لوليتا: bought
   [20, ['mine-dawnmirrors'], { series: 'فجر المرايا', volume: '2', year: '2022', isbn: '9789776913394' }],   // موسم الرماد is part 2
+  [21, ['akt-matraqa'], { own: 'yes', buy: false, top: false, level: '' }],   // مطرقة الساحرات, ترجمة أحمد خالد مصطفى
   [18, ['mine-garmendia'], { cover: 'assets/covers/mine-garmendia.webp', tint: '#695d46' }],
   [18, ['mine-mothersland'], { cover: 'assets/covers/mine-mothersland.webp', tint: '#646255' }],
   [18, ['mine-rudin'], { cover: 'assets/covers/mine-rudin.webp', tint: '#736a58' }],
