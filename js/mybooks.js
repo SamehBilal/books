@@ -453,10 +453,10 @@ for (const [batch, list] of [[2, [
   ['mine-ancienttraveler', 'رحلة رجل الزمن القديم', 'ليو غه', 'محسن فرجاني', 'الهيئة العامة لقصور الثقافة', '2024', '', 'رواية', '#876e67', 'آفاق عالمية', '234'],
   ['mine-glassmenagerie', 'الحيوانات الزجاجية', 'تينيسي وليامز', '', 'الهيئة العامة لقصور الثقافة', '', '', 'مسرح', '', 'آفاق عالمية', '238'],
   ['mine-swahili', 'أنطولوجيا القصة القصيرة السواحيلية', 'مجموعة مؤلفين', 'محمد يسري محمد', 'الهيئة العامة لقصور الثقافة', '2023', '9789779229317', 'قصص', '#7d6e6c', 'آفاق عالمية', '241'],
-  ['mine-rudin', 'رودين', 'إيفان تورجنيف', 'إبراهيم زكي خورشيد', 'الهيئة العامة لقصور الثقافة', '2025', '', 'رواية', '', 'آفاق عالمية', '249'],
-  ['mine-mothersland', 'أرض الأمهات', 'شهزاده سمرقندي', 'شيماء نصر الدين', 'الهيئة العامة لقصور الثقافة', '2026', '', 'رواية', '', 'آفاق عالمية', '251'],
+  ['mine-rudin', 'رودين', 'إيفان تورجنيف', 'إبراهيم زكي خورشيد', 'الهيئة العامة لقصور الثقافة', '2025', '', 'رواية', '#736a58', 'آفاق عالمية', '249'],
+  ['mine-mothersland', 'أرض الأمهات', 'شهزاده سمرقندي', 'شيماء نصر الدين', 'الهيئة العامة لقصور الثقافة', '2026', '', 'رواية', '#646255', 'آفاق عالمية', '251'],
   ['mine-simoom', 'ريح السموم ومسرحيات أخرى', 'مجموعة مؤلفين', 'عبد السلام إبراهيم', 'الهيئة العامة لقصور الثقافة', '2025', '9789779234083', 'مسرح', '#734222', 'آفاق عالمية', '252'],
-  ['mine-garmendia', 'مختارات من قصص خوليو جارمينديا', 'خوليو جارمينديا', 'نجوى عنتر', 'الهيئة العامة لقصور الثقافة', '2026', '', 'قصص', '', 'آفاق عالمية', '257'],
+  ['mine-garmendia', 'مختارات من قصص خوليو جارمينديا', 'خوليو جارمينديا', 'نجوى عنتر', 'الهيئة العامة لقصور الثقافة', '2026', '', 'قصص', '#695d46', 'آفاق عالمية', '257'],
   ['mine-worldstories', 'مختارات قصصية مترجمة من حول العالم', 'مجموعة مؤلفين', 'مجموعة من شباب المترجمين', 'الهيئة العامة لقصور الثقافة', '2023', '9789779230016', 'قصص', '#3c3834', 'آفاق عالمية', ''],
 ]]]) MY_BOOKS.push(...list.map(([id, title, author, translator, publisher, year, isbn, topic, tint = '', series = '', volume = '', read = '']) => ({
   id, title, author, translator, publisher, year, isbn, topic, tint, series, volume, read, language: 'العربية', own: 'yes', batch, cover: tint && `assets/covers/${id}.webp`,
@@ -492,6 +492,9 @@ window.MY_READ = [
   [14, ['akt-lasheen-1', 'akt-lasheen-2', 'akt-lasheen-3', 'akt-lasheen-4', 'akt-lasheen-5', 'akt-lasheen-6', 'akt-lasheen-7', 'akt-lasheen-8', 'akt-lasheen-9', 'akt-lasheen-10', 'akt-lasheen-11', 'akt-lasheen-12', 'akt-lasheen-13', 'akt-lasheen-14', 'akt-lasheen-15', 'akt-lasheen-16', 'akt-lasheen-17', 'akt-lasheen-18', 'akt-lasheen-mawaled'], { own: 'yes', buy: false, top: false, level: '', read: 'done' }],   // لاشين, all read
   [14, ['akt-lasheen-19'], { own: 'yes', buy: false, top: false, level: '' }],   // الفنارة العمياء: owned, not read yet
   [15, ['buy-103', 'buy-051', 'buy-108'], { own: 'yes', buy: false, top: false, level: '' }],   // كتب سند راشد 3, 7, 8: owned
+  [18, ['mine-garmendia'], { cover: 'assets/covers/mine-garmendia.webp', tint: '#695d46' }],
+  [18, ['mine-mothersland'], { cover: 'assets/covers/mine-mothersland.webp', tint: '#646255' }],
+  [18, ['mine-rudin'], { cover: 'assets/covers/mine-rudin.webp', tint: '#736a58' }],
   [16, ['mine-montecristo'], { cover: 'assets/covers/mine-montecristo-2.webp', tint: '#626e6e', title: 'The Count of Monte Cristo', author: 'Alexandre Dumas', translator: 'Robin Buss', publisher: 'Penguin Classics', year: '', series: '', volume: '', language: 'English' }],   // the Penguin copy
   [16, ['mine-hadjimurad'], { cover: 'assets/covers/mine-hadjimurad-2.webp', tint: '#c3bcb7', year: '' }],
   [16, ['mine-madmandiary'], { cover: 'assets/covers/mine-madmandiary-2.webp', tint: '#6d6d6a', year: '2024', isbn: '', series: '', volume: '' }],   // the 2024 edition
