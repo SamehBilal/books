@@ -582,6 +582,7 @@ for (const [batch, list] of [[2, [
 })));
 
 // Changes to books already listed, batch by batch, made once in every browser: [batch, ids, what changes (read by default)].
+// null takes a book off, unless it is owned by then.
 window.MY_READ = [
   [1, [...Array.from({ length: 45 }, (x, i) => 'safari-' + (i + 1)), 'akt-special-1', 'akt-special-10']],   // سافاري 1-45, في كهوف دراجوسان, 30
   [2, ['akt-special-1', 'akt-special-10'], { own: 'yes' }],
@@ -614,6 +615,8 @@ window.MY_READ = [
   [19, ['buy-190'], { own: 'yes', buy: false, top: false, level: '' }],   // لوليتا: bought
   [20, ['mine-dawnmirrors'], { series: 'فجر المرايا', volume: '2', year: '2022', isbn: '9789776913394' }],   // موسم الرماد is part 2
   [21, ['akt-matraqa'], { own: 'yes', buy: false, top: false, level: '' }],   // مطرقة الساحرات, ترجمة أحمد خالد مصطفى
+  [22, ['buy-023'], { cover: 'assets/covers/buy-023-2.webp', tint: '#c4a282', wantEdition: 'دار تشكيل، طبعة 2024', publisher: 'تشكيل', year: '2024', isbn: '9789776737877' }],   // العراب: the 2024 edition
+  [22, ['buy-142'], null],   // the other العراب cover: taken off
   [18, ['mine-garmendia'], { cover: 'assets/covers/mine-garmendia.webp', tint: '#695d46' }],
   [18, ['mine-mothersland'], { cover: 'assets/covers/mine-mothersland.webp', tint: '#646255' }],
   [18, ['mine-rudin'], { cover: 'assets/covers/mine-rudin.webp', tint: '#736a58' }],
