@@ -428,3 +428,5 @@ window.MY_READ = [
   [9, ['mine-jerusalem'], { cover: 'assets/covers/mine-jerusalem-2.webp', tint: '#b7aaa6' }],   // the right cover
   [9, ['mine-howtonovel'], { cover: 'assets/covers/mine-howtonovel.webp', tint: '#dedcdc', publisher: 'دار ورد' }],   // a cover at last
 ];
+// Batch 10: the new covers again, for copies that were already listed under another id (ابنة الحظ was).
+MY_READ.push(...MY_READ.filter(r => r[2]?.cover && r[1][0].startsWith('mine-')).map(([, ids, patch]) => [10, ids, patch]));

@@ -1087,9 +1087,12 @@
     const had = +localStorage.getItem('my-read') || 0, last = Math.max(...MY_READ.map(r => r[0]));
     if (had >= last) return;
     const now = Date.now(), changed = new Map();
+    // A book from js/mybooks.js that was already listed (to buy, not marked yet) kept that listing's id,
+    // but took its cover from js/mybooks.js: found by that cover then.
+    const find = id => books.find(x => x.id === id) || books.find(x => x.cover === `assets/covers/${id}.webp`);
     for (const [, ids, patch = { read: 'done' }] of MY_READ.filter(r => r[0] > had)) for (const id of ids) {
-      const b = changed.get(id) || books.find(x => x.id === id);
-      if (b && Object.keys(patch).some(k => b[k] !== patch[k])) changed.set(id, { ...b, ...patch });
+      const x = find(id), b = x && (changed.get(x.id) || x);
+      if (b && Object.keys(patch).some(k => b[k] !== patch[k])) changed.set(b.id, { ...b, ...patch });
     }
     const put = [...changed.values()].map(b => Store.clean({ ...b, updated: now }));
     if (put.length) { await Store.put(put); await read(); }
