@@ -31,7 +31,9 @@
     return [...rows.slice(0, n), { label: `${num(tail.length)} other ${rest}`, books: tail.flatMap(r => r.books), other: true }];
   }
   const first = s => s.split(/[،,]/)[0].trim();
-  const language = b => /عرب|arab/i.test(b.language) ? 'Arabic' : /engl|إنجل|انجل/i.test(b.language) ? 'English' : b.language || (/\p{Script=Arabic}/u.test(b.title) ? 'Arabic' : 'English');
+  const language = Store.language;
+  const dayN = n => `${num(n)} ${n === 1 ? 'day' : 'days'}`;
+  const ymd = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 
   // ---------- Drawing ----------
   const card = (c, body) => `<section class="rp-card ${c.wide ? 'wide' : ''}"><h3>${c.en} ${ar(c.ar)}</h3>${c.note ? `<p class="rp-note">${c.note}</p>` : ''}${body}</section>`;
@@ -43,7 +45,7 @@
     const rows = c.rows.filter(r => (r.n ?? r.books.length) > 0);
     if (!rows.length) return '';
     const n = r => r.n ?? r.books.length, unit = c.unit || books, max = Math.max(...rows.map(n)), split = !!c.split;
-    if (tables) return card(c, table(split ? [c.of || 'Name', ...c.split, 'Together'] : [c.of || 'Name', c.unit === pgs ? 'Pages' : 'Books'], rows.map(r => split ? [r.label, num(r.done), num(n(r) - r.done), num(n(r))] : [r.label, num(n(r))])));
+    if (tables) return card(c, table(split ? [c.of || 'Name', ...c.split, 'Together'] : [c.of || 'Name', c.head || (c.unit === pgs ? 'Pages' : 'Books')], rows.map(r => split ? [r.label, num(r.done), num(n(r) - r.done), num(n(r))] : [r.label, num(n(r))])));
     return card(c, (split ? key([['rk1', c.split[0]], ['rk3', c.split[1]]]) : '') + `<div class="rp-bars">${rows.map(r => {
       const tip = `${r.label}\n${split ? `${c.split[0]}: ${unit(r.done)}\n${c.split[1]}: ${unit(n(r) - r.done)}` : unit(n(r)) + (r.more ? `\n${r.more}` : '')}`;
       const w = v => (v / (c.full ? n(r) : max) * 100).toFixed(2) + '%';
@@ -56,7 +58,7 @@
   function cols(c) {
     if (!c.rows.some(r => (r.n ?? r.books.length) > 0)) return '';
     const n = r => r.n ?? r.books.length, unit = c.unit || books, max = Math.max(...c.rows.map(n));
-    if (tables) return card(c, table([c.of, c.unit === pgs ? 'Pages' : 'Books'], c.rows.map(r => [r.label, num(n(r))])));
+    if (tables) return card(c, table([c.of, c.head || (c.unit === pgs ? 'Pages' : 'Books')], c.rows.map(r => [r.label, num(n(r))])));
     return card(c, `<div class="rp-cols ${c.rows.length > 12 ? 'many' : ''}">${c.rows.map(r => `<button type="button" ${n(r) ? '' : 'disabled'} data-pick="${pick(`${c.of} ${r.label}`, r.books)}" data-rtip="${esc(`${c.of} ${r.label}\n${unit(n(r))}`)}" aria-label="${esc(`${c.of} ${r.label}, ${unit(n(r))}`)}">
       <span class="rp-c"><b>${n(r) ? num(n(r)) : ''}</b><i style="height:${(n(r) / max * 150).toFixed(1)}px"></i></span><small>${esc(r.short || r.label)}</small></button>`).join('')}</div>`);
   }
@@ -104,6 +106,29 @@
     App.AR['No plans yet'] = 'بلا خطة بعد';
 
     out.push(whole({ en: 'Where the reading stands', ar: 'حال القراءة', of: 'Reading', rows: states, wide: true }));
+    // ---------- Reading now, and how the reading goes day by day ----------
+    const now = list.filter(b => b.read === 'reading'), daily = new Map(), when = new Map();
+    for (const b of every) for (const [d, n] of Store.daily(b)) { daily.set(d, (daily.get(d) || 0) + n); when.set(d, [...(when.get(d) || []), b]); }
+    const lastDays = k => Array.from({ length: k }, (x, i) => { const d = new Date(); d.setDate(d.getDate() - k + 1 + i); return d; });
+    const recent = lastDays(30).map(d => { const k = ymd(d); return { label: d.toLocaleDateString('en', { day: 'numeric', month: 'long' }), short: String(d.getDate()), n: daily.get(k) || 0, books: when.get(k) || [] }; });
+    const inDays = k => lastDays(k).reduce((s, d) => s + (daily.get(ymd(d)) || 0), 0);
+    let streak = 0;
+    for (let d = new Date(), first = true; ; d.setDate(d.getDate() - 1), first = false) { if (daily.get(ymd(d))) streak++; else if (!first) break; }
+    const timed = every.filter(b => b.read === 'done' && b.started && b.finished).sort((a, b) => b.finished.localeCompare(a.finished));
+    const took = b => App.days(b.started, b.finished);
+    if (now.length || daily.size || timed.length) {
+      out.push(card({ en: 'Reading now', ar: 'أقرأ الآن', wide: true, note: now.length ? 'Type the page you reached on the book, under To read, and the bars and days below follow.' : 'Start a book from To read, then type the page you reach as you go.' },
+        `<div class="rp-tiles rp-now">${tile(num(now.length), now.length === 1 ? 'book being read' : 'books being read', 'أقرؤها الآن')}
+          ${tile(num(inDays(7)), 'pages in the last 7 days', 'صفحات آخر أسبوع')}
+          ${tile(num(inDays(30)), 'pages in the last 30 days', 'صفحات آخر شهر', `${num(inDays(30) / 30)} a day on average`)}
+          ${tile(dayN(streak), 'reading in a row', 'أيام متتالية')}
+          ${timed.length ? tile(dayN(timed.reduce((s, b) => s + took(b), 0) / timed.length), 'to finish a book, on average', 'متوسط مدة الكتاب', `over ${books(timed.length)}`) : ''}</div>`));
+      if (now.length) out.push(bars({ en: 'How far along each book is', ar: 'أين وصلت في كل كتاب', of: 'Book', unit: pgs, wide: true, split: ['Read', 'Left'], full: true,
+        note: now.some(b => !P(b)) ? `${books(now.filter(b => !P(b)).length)} without a page count ${now.filter(b => !P(b)).length === 1 ? 'is' : 'are'} left out.` : '',
+        show: r => `${Math.round(r.done / r.n * 100)}%`, rows: now.filter(P).map(b => ({ ...bookRow(b), done: Math.min(P(b), +b.at || 0) })).sort((a, b) => b.done / b.n - a.done / a.n) }));
+      if (daily.size) out.push(cols({ en: 'Pages read each day', ar: 'صفحات كل يوم', of: 'On', unit: pgs, wide: true, note: 'The last 30 days, from the pages you type in as you read.', rows: recent }));
+      if (timed.length) out.push(bars({ en: 'Days each book took', ar: 'كم يومًا أخذ كل كتاب', of: 'Book', unit: dayN, head: 'Days', note: 'The last ten finished with a start date.', rows: timed.slice(0, 10).map(b => ({ ...bookRow(b), n: took(b) })) }));
+    }
     if (!tables && list.length) out.push(card({ en: 'Every book, one square each', ar: 'كل كتاب مربع', note: 'Dark squares are finished. Press one to open the book.', wide: true },
       `<div class="rp-map" role="img" aria-label="${done.length} of ${list.length} squares are dark">${[...list].sort((a, b) => (b.series ? 1 : 0) - (a.series ? 1 : 0) || a.series.localeCompare(b.series) || (+a.volume || 0) - (+b.volume || 0) || a.title.localeCompare(b.title)).map(b => `<button type="button" tabindex="-1" class="${read(b) ? 'rk1' : b.read === 'reading' ? 'rk2' : b.read === 'want' ? 'rk3' : 'rk4'}" data-book="${b.id}" data-rtip="${esc(`${b.title}${b.volume ? ` ${b.volume}` : ''}\n${[b.author, P(b) && pgs(P(b))].filter(Boolean).join(', ')}`)}"></button>`).join('')}</div>`));
     const cards = [

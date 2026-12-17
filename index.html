@@ -98,13 +98,14 @@
       <div class="room-tools" id="tools">
         <div class="chips" id="chips" role="group" aria-label="Show"></div>
         <label id="seriesPick" hidden>Series <select id="series"></select></label>
+        <label id="langPick" hidden>Language <select id="lang"></select></label>
         <label>Sort by <select id="sort"><option value="added">Newest added</option><option value="series">Series and number</option><option value="title">Title</option><option value="author">Author</option></select></label>
       </div>
       <div id="b-library"></div>
     </div>
   </section>
 
-  <section id="read" class="sec" aria-labelledby="h-read"><div class="sec-head"><h2 class="sec-h" id="h-read">Want to read</h2><p class="lbl" lang="ar">أريد قراءتها</p></div><div id="b-read"></div></section>
+  <section id="read" class="sec" aria-labelledby="h-read"><div class="sec-head"><h2 class="sec-h" id="h-read">To read</h2><p class="lbl" lang="ar">للقراءة</p></div><div id="b-read"></div></section>
 
   <section id="fix" class="sec fix" aria-labelledby="h-fix">
     <div class="sec-head"><h2 class="sec-h" id="h-fix">Needs a better copy</h2><p class="lbl" lang="ar">تحتاج نسخة أفضل</p></div>
@@ -208,7 +209,11 @@
         <label><input type="radio" name="read" value="reading"><span>Reading</span></label>
         <label><input type="radio" name="read" value="done"><span>Finished</span></label>
       </fieldset>
-      <label id="doneRow" hidden>Finished on<input type="date" name="finished"></label>
+      <div class="grid">
+        <label id="startRow" hidden>Started on<input type="date" name="started"></label>
+        <label id="atRow" hidden>Page reached<input name="at" inputmode="numeric" maxlength="5" autocomplete="off"></label>
+        <label id="doneRow" hidden>Finished on<input type="date" name="finished"></label>
+      </div>
 
       <details id="moreFields"><summary>More details</summary>
         <div class="grid">
@@ -219,7 +224,7 @@
           <label>Publisher<input name="publisher" dir="auto"></label>
           <label>Year<input name="year" inputmode="numeric"></label>
           <label>Pages<input name="pages" inputmode="numeric" maxlength="5" autocomplete="off"></label>
-          <label>Language<input name="language" dir="auto"></label>
+          <label>Language<select name="language"><option value="">From the title</option><option value="Arabic">Arabic / عربي</option><option value="English">English / إنجليزي</option><option value="Mixed">Mixed / مختلط</option></select></label>
           <label>Format<select name="format"><option value="">Not set</option><option>Hardcover</option><option>Paperback</option><option>E-book</option><option>Audiobook</option></select></label>
           <label>Topic<input name="topic" dir="auto" list="topics"><datalist id="topics"></datalist></label>
           <label>Where it’s kept<input name="place" dir="auto" list="places"><datalist id="places"></datalist></label>

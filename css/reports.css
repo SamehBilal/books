@@ -112,3 +112,4 @@
   .rp-row { padding: 7px 0; }
 }
 @media (forced-colors: active) { .rp :is(.rk1, .rk2, .rk3, .rk4), .rp-c i, .rp-meter i { forced-color-adjust: none; } }
+.rp-tiles.rp-now { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }

@@ -293,3 +293,15 @@
 :is(html, .m-menu) .look.tall .pg .btn { height: 40px; padding: 0 13px; }
 :is(html, .m-menu) .look.tall .pg .move { height: 40px; }
 .tog:has(.gl) { padding-block: 6px; line-height: 1.45; }
+
+/* Reading progress: a thin bar, the page reached (typed in place) and the pace. */
+.mg-h { width: 100%; margin: 6px 0 26px; font: 600 15px/1.3 var(--sans); letter-spacing: .02em; }
+.mg-h ~ .mg-h { margin-top: 56px; }
+.mg-h i { font-style: normal; color: var(--muted); font-weight: 400; margin-inline-start: 4px; }
+.prog { width: min(100%, 220px); display: grid; gap: 6px; text-align: center; }
+.pg .prog { width: 100%; margin: 14px 0 4px; text-align: start; }
+.prog-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.prog-bar i { display: block; height: 100%; border-radius: 3px; background: var(--cobalt); transition: width .4s ease; }
+.prog-at { margin: 0; }
+.prog-at input { width: 5.2em; padding: 3px 6px; margin-inline-start: 4px; font: inherit; text-align: center; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; }
+.prog-note { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.45; }

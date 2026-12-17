@@ -7,7 +7,7 @@ Open `index.html` in a browser. There is nothing to install.
 Dummy books for trying the design are in `js/samples.js`. They no longer load by themselves: an empty library offers them, and **More > Remove sample books** clears them.
 
 ## My own books
-`js/mybooks.js` lists 612 books (291 from ما وراء الطبيعة, فانتازيا, سافاري, رجفة الخوف and روايات عالمية للجيب, then 10 as batch 2, 6 as batch 3, 14 as batch 4, 13 as batch 5, 45 as batch 6, 1 as batch 7, 2 as batch 8, 5 as batch 9, 30 as batch 10, 18 as batch 11, 9 as batch 12, 87 as batch 13, 8 as batch 14, 10 as batch 15, 1 as batch 16 and 62 as batch 17) that go into "I have" once in every browser that opens the page.
+`js/mybooks.js` lists 642 books (291 from ما وراء الطبيعة, فانتازيا, سافاري, رجفة الخوف and روايات عالمية للجيب, then 10 as batch 2, 6 as batch 3, 14 as batch 4, 13 as batch 5, 45 as batch 6, 1 as batch 7, 2 as batch 8, 5 as batch 9, 30 as batch 10, 18 as batch 11, 9 as batch 12, 87 as batch 13, 8 as batch 14, 10 as batch 15, 1 as batch 16, 62 as batch 17 and 30 as batch 18) that go into "I have" once in every browser that opens the page.
 Deleted ones stay deleted. To add more books later, give them the next `batch` number: browsers that already have the earlier ones get only the new batch. The first list and covers (`assets/covers/`) come from the `ahmed-khaled-tawfik` project; the cover art belongs to its publishers.
 
 `js/tobuy.js` does the same for 198 books in "To buy", marked Maybe. Different editions of one title are separate, with the edition noted.
@@ -97,5 +97,13 @@ The Codrops designs may be used and built upon, but not republished as they are.
 More → Reports (also in "Books I have", at the foot of the page, and at `index.html?do=reports`) counts what is read and what is left, in books and pages, and charts series, authors, translators, publishers, topics, lengths, years and lists. `js/reports.js` works everything out from the books each time it draws; every bar opens the books behind it, and "Show numbers" turns the charts into tables.
 
 Page counts for the books that come with the page are in `js/pages.js`, by id. A number typed in Edit → Pages wins. Books without a sure number are left out of the page totals, and the report says how many. Marking a book as finished stores that day's date, for the monthly charts.
+
+## Reading progress
+
+"To read" shows the books being read first, under "Currently reading", each with a bar and a box for the page reached; the opened book has the same. Starting a book stores the day (`started`) and the page it starts from; every page typed in after that goes into the book's `log` as `[day, page]`, keeping each day's first and latest entry, and reaching the last page marks it finished. Reports turn the log into "Reading now" (books being read, pages in the last 7 and 30 days, days in a row, average days per book), "How far along each book is", "Pages read each day" for the last 30 days and "Days each book took". Edit has "Started on" and "Page reached" for corrections.
+
+## Language
+
+A book's language is Arabic, English or Mixed (both in one book), chosen in Edit → More details. Left unset, it follows the title: Arabic script is Arabic, Arabic with Latin words is Mixed, anything else English. Older values such as "العربية" are read as Arabic. "I have" can be filtered by language when there is more than one, and Reports count them.
 
 `js/tobuy.js` also works in batches: add new books with the next `batch` number and each browser gets them once.

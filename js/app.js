@@ -86,13 +86,24 @@
   const icoMover = b => `<span class="ico i-move" data-tip="${tip('Move to')}">${mover(b).replace('class="level move" ', '')}</span>`;
 
   // ---------- Saving ----------
+  const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+  const days = (from, to = today()) => Math.round((Date.parse(to) - Date.parse(from)) / 864e5) + 1;
+  // Where a book being read stands: the bar, the page, and how fast it goes.
+  function progress(b, editable) {
+    const P = Store.pages(b), at = +b.at || 0, pct = P ? Math.min(100, at / P * 100) : 0;
+    const d = b.started ? days(b.started) : 0, perDay = d && at ? at / d : 0;
+    const said = [b.started && `Started ${b.started}`, d && count(d, 'day', 'days'), perDay && `${Math.round(perDay)} pages a day`,
+      P && perDay && P > at && `about ${count(Math.ceil((P - at) / perDay), 'day', 'days')} left`].filter(Boolean).join(' · ');
+    return `<div class="prog"><div class="prog-bar" role="img" aria-label="${P ? `${Math.round(pct)}% read` : `Page ${at}`}"><i style="width:${pct.toFixed(1)}%"></i></div>
+      <p class="prog-at lbl">${editable ? `<label>Page <input type="number" min="0" max="99999" inputmode="numeric" data-at data-id="${b.id}" value="${at || ''}" aria-label="The page you reached in ${esc(b.title)}"></label>` : `Page ${at}`}${P ? ` of ${P}${at ? ` · ${Math.round(pct)}%` : ''}` : ''}</p>
+      ${said ? `<p class="prog-note">${said}</p>` : ''}</div>`;
+  }
   async function save(changed, message, removed = []) {
     const ids = new Set([...changed, ...removed].map(b => b.id));
     const before = books.filter(b => ids.has(b.id));
     // A book marked as finished now gets today's date, for the reports.
-    const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
     const ends = b => b.read === 'done' && !b.finished && before.some(o => o.id === b.id && o.read !== 'done');
-    const fresh = changed.map(b => Store.clean({ ...b, finished: ends(b) ? today() : b.finished, updated: Date.now() }));
+    const fresh = changed.map(b => Store.clean({ ...b, finished: ends(b) ? today() : b.finished, ...track(b, before.find(o => o.id === b.id)), updated: Date.now() }));
     try {
       if (fresh.length) await Store.put(fresh);
       if (removed.length) await Store.remove(removed.map(b => b.id));
@@ -113,6 +124,19 @@
     return fresh;
   }
   const change = (b, patch, message) => save([{ ...b, ...patch }], message);
+  // Reading progress. Starting a book dates it and notes the page it starts from; each new page reached is noted
+  // for that day; finishing notes the last page.
+  function track(b, o) {
+    if (!o) return {};
+    const t = today(), log = [...(b.log || [])];
+    let started = b.started;
+    // A day keeps its first entry (where it started from) and its latest one.
+    const note = p => { if (log.length > 1 && log.at(-1)[0] === t && log.at(-2)[0] === t) log[log.length - 1] = [t, p]; else log.push([t, p]); };
+    if (b.read === 'reading' && o.read !== 'reading') { started = started || t; if (!log.length || log[log.length - 1][1] !== (+b.at || 0)) note(+b.at || 0); }
+    else if (b.read === 'reading' && (+b.at || 0) !== (+o.at || 0)) note(+b.at || 0);
+    else if (b.read === 'done' && o.read === 'reading' && log.length) { const p = Store.pages(b); if (p > log[log.length - 1][1]) note(p); }
+    return { started, log };
+  }
   // A cover that came with the page keeps the colour listed for it now, even if its picture was replaced since.
   const TINT = new Map([...(window.MY_BOOKS || []), ...(window.TO_BUY || []), ...(window.AKT_BOOKS || [])].map(b => [b.cover, b.tint]));
   async function read() { books = (await Store.all()).map(Store.clean); books.forEach(b => { b.tint = TINT.get(b.cover) || b.tint; }); }
@@ -198,6 +222,8 @@
   // Reading Room: every book you have, on wooden boards.
   const LIB = [['all', 'All', () => true], ['unread', 'Not read', b => b.read !== 'done' && b.read !== 'reading'], ['reading', 'Reading', b => b.read === 'reading'],
     ['done', 'Finished', b => b.read === 'done'], ['lent', 'Lent out', b => b.lentTo]];
+  const LANG_AR = { Arabic: 'عربي', English: 'إنجليزي', Mixed: 'مختلط' };
+  let libLang = '';
   const inSeries = (a, b) => a.series.localeCompare(b.series) || order(a.volume, b.volume) || order(a.title, b.title);
   const SORT = {
     added: newest,
@@ -228,7 +254,11 @@
     if (!sets.has(libSeries)) libSeries = '';
     $('seriesPick').hidden = !names.length;
     $('series').innerHTML = `<option value="">All / الكل</option>` + names.map(([s, n]) => `<option value="${esc(s)}"${s === libSeries ? ' selected' : ''}>${esc(s)} (${n})</option>`).join('');
-    const full = mine.filter(b => (!libSeries || b.series === libSeries) && LIB.find(x => x[0] === libFilter)[2](b)).sort(libSeries && $('sort').value === 'added' ? inSeries : SORT[$('sort').value]);
+    const tongues = ['Arabic', 'English', 'Mixed'].map(l => [l, mine.filter(b => Store.language(b) === l).length]).filter(x => x[1]);
+    if (!tongues.some(x => x[0] === libLang)) libLang = '';
+    $('langPick').hidden = tongues.length < 2;
+    $('lang').innerHTML = `<option value="">All / الكل</option>` + tongues.map(([l, n]) => `<option value="${l}"${l === libLang ? ' selected' : ''}>${l} / ${LANG_AR[l]} (${n})</option>`).join('');
+    const full = mine.filter(b => (!libSeries || b.series === libSeries) && (!libLang || Store.language(b) === libLang) && LIB.find(x => x[0] === libFilter)[2](b)).sort(libSeries && $('sort').value === 'added' ? inSeries : SORT[$('sort').value]);
     const n = rowSize = perRow(), rows = [];
     // A long library starts with a few boards, so the sections below stay within reach.
     const some = Math.ceil(36 / n) * n, list = libAll || full.length <= some + n ? full : full.slice(0, some);
@@ -241,12 +271,15 @@
 
   // Manga Reading List
   function drawRead() {
-    const list = books.filter(is.read).sort((a, b) => (b.read === 'reading') - (a.read === 'reading') || newest(a, b));
-    put('b-read', list.length ? `<div class="mg-grid">${list.map(b => `<article class="mg" style="--avg:${Cover.tint(b)}">
+    const now = books.filter(b => b.read === 'reading').sort((a, b) => (b.log.at(-1)?.[0] || b.started).localeCompare(a.log.at(-1)?.[0] || a.started) || newest(a, b));
+    const later = books.filter(b => b.read === 'want').sort(newest);
+    const card = b => `<article class="mg ${b.read === 'reading' ? 'now' : ''}" style="--avg:${Cover.tint(b)}">
         <div class="mg-pic" data-act="look" data-id="${b.id}" aria-hidden="true">${Cover.html(b)}</div>
         <h3 dir="auto"><button class="plain" data-act="look" data-id="${b.id}">${name(b)}</button></h3>
-        <p class="lbl">${b.read === 'reading' ? 'Reading now' : have(b) ? 'On your shelf' : 'Not bought yet'}</p>
-        <div class="acts icos">${b.read === 'reading' ? ico('finish', b, 'Finished it', 'check', 'solid') : ico('start', b, 'Start reading', 'read', 'solid')}${icoMover(b)}</div></article>`).join('')}</div>`
+        ${b.read === 'reading' ? progress(b, true) : `<p class="lbl">${have(b) ? 'On your shelf' : 'Not bought yet'}</p>`}
+        <div class="acts icos">${b.read === 'reading' ? ico('finish', b, 'Finished it', 'check', 'solid') : ico('start', b, 'Start reading', 'read', 'solid')}${icoMover(b)}</div></article>`;
+    const part = (en, ar, list) => list.length ? `<h3 class="mg-h">${en} / <span lang="ar" class="ar">${ar}</span> <i>${list.length}</i></h3><div class="mg-grid">${list.map(card).join('')}</div>` : '';
+    put('b-read', now.length || later.length ? part('Currently reading', 'أقرؤها الآن', now) + part('Want to read', 'أريد قراءتها', later)
       : empty('Your reading list is clear.', 'data-act="quick" data-as="read"', 'Add something to read'));
   }
 
@@ -397,7 +430,7 @@
   const onoff = (b, k, text, icon) => tog(b, 'tog', b[k], text, icon, `data-k="${k}"`);
   const rise = html => html ? `<div class="d-mask"><div class="d-rise">${html}</div></div>` : '';
   const facts = b => fact('Edition', b.edition) + fact('Looking for', b.wantEdition) + (is.buy(b) || needs(b).length ? fact('Buy at', where(b)) : '') + fact('Price', b.price && `EGP ${b.price}`) +
-    fact('Pages', Store.pages(b)) + fact('Finished', b.finished) + fact('Translator', b.translator) + fact('Series', b.series) + fact('Topic', b.topic) + fact('Kept in', b.place) + fact('ISBN', b.isbn);
+    fact('Pages', Store.pages(b)) + fact('Started', b.started) + fact('Finished', b.finished) + fact('Translator', b.translator) + fact('Series', b.series) + fact('Topic', b.topic) + fact('Kept in', b.place) + fact('ISBN', b.isbn);
   function pages(b) {
     const toBuy = is.buy(b) || needs(b).length > 0;
     const kin = books.filter(x => x !== b && !Match.same(x, b) && ((b.series && Match.norm(x.series) === Match.norm(b.series)) || (b.author && Match.norm(x.author) === Match.norm(b.author))))
@@ -405,7 +438,7 @@
     const main = is.buy(b) ? ibtn('got', b, 'I bought it', 'check', 'cobalt') : needs(b).length ? ibtn('replaced', b, 'I replaced it', 'check', 'cobalt') : b.letgo ? ibtn('gone', b, 'It’s gone', 'out', 'cobalt') : b.own === 'ask' ? ibtn('got', b, 'I have it', 'check', 'cobalt') + ibtn('lack', b, 'I don’t have it', 'cross') : '';
     return [
       [`<div class="pg">${rise(b.author && `<p class="pg-by lbl" dir="auto">${by(b)}</p>`)}${rise(`<h2 dir="auto">${name(b)}</h2>`)}
-        ${rise([b.year, b.publisher, b.language, b.format].some(Boolean) && `<p class="pg-meta lbl">${[b.year, b.publisher, b.language, b.format].filter(Boolean).map(v => `<bdi>${esc(v)}</bdi>`).join(' / ')}</p>`)}
+        ${rise(`<p class="pg-meta lbl">${[b.year, b.publisher, Store.language(b), b.format].filter(Boolean).map(v => `<bdi>${esc(v)}</bdi>`).join(' / ')}</p>`)}
         ${rise(`<p class="pg-status">${esc(status(b))}.</p>`)}
         ${rise(facts(b) && `<dl>${facts(b)}</dl>`)}
         ${rise(`<div class="acts">${main}${toBuy ? links(b) : ''}${toBuy ? ibtn('links', b, 'Store link', 'link') : ''}${ibtn('edit', b, 'Edit', 'pen')}${eds(b).length ? ibtn('eds', b, 'Editions', 'layers').replace('Editions', `Editions (${eds(b).length + 1}) / <span lang="ar" class="ar">الطبعات</span>`) : ''}<span class="pg-move">${glyph('move')}${mover(b)}</span></div>`)}
@@ -418,6 +451,7 @@
         ${have(b) || is.buy(b) ? '' : `<div class="acts">${ibtn('got', b, 'I have it now', 'check')}</div>`}</div>`,
       `<div class="pg"><h3>Reading</h3><div class="togs">${[['want', 'Want to read', 'keep'], ['reading', 'Reading', 'read'], ['done', 'Finished', 'check']].map(([v, l, i]) =>
           tog(b, 'reading', b.read === v, l, i, `data-v="${v}"`)).join('')}</div>
+        ${b.read === 'reading' ? progress(b, true) : b.read === 'done' && b.started && b.finished ? `<p class="prog-note">Read in ${count(days(b.started, b.finished), 'day', 'days')}, ${b.started} to ${b.finished}.</p>` : ''}
         <h3>Notes</h3><p class="pg-notes" dir="auto">${esc(b.notes) || '<span class="hint">No notes yet. Use Edit to write some.</span>'}</p></div>`],
       editionPages(b),
       ...(kin.length ? [[`<div class="pg"><h3>Related books</h3><p>You have ${kin.filter(have).length} of ${kin.length}.</p></div>`,
@@ -529,7 +563,7 @@
   const form = $('form'), F = form.elements;
   let editing = null, pic = { cover: '', tint: '' };
   const AS = { own: { own: 'yes' }, buy: { own: 'no', buy: true }, read: { own: 'no', read: 'want' } };
-  const FIELDS = ['title', 'author', 'translator', 'isbn', 'series', 'volume', 'edition', 'publisher', 'year', 'language', 'format', 'topic', 'place', 'lentTo', 'wantEdition', 'hall', 'stand', 'shop', 'price', 'notes', 'own', 'read', 'level', 'pages', 'finished'];
+  const FIELDS = ['title', 'author', 'translator', 'isbn', 'series', 'volume', 'edition', 'publisher', 'year', 'language', 'format', 'topic', 'place', 'lentTo', 'wantEdition', 'hall', 'stand', 'shop', 'price', 'notes', 'own', 'read', 'level', 'pages', 'started', 'at', 'finished'];
   const CHECKS = ['buy', 'top', 'original', 'newEdition', 'fresh', 'letgo'];
 
   function openForm(b, isNew) {
@@ -575,6 +609,8 @@
     $('topRow').parentElement.hidden = d.own === 'yes' && !wants;
     $('wantEditionRow').hidden = $('buyAt').hidden = $('levelRow').hidden = $('linksRow').hidden = !wants;
     $('doneRow').hidden = d.read !== 'done';
+    $('startRow').hidden = !['reading', 'done'].includes(d.read);
+    $('atRow').hidden = d.read !== 'reading';
     $('noPic').hidden = !pic.cover;
     $('pic').innerHTML = Cover.html({ ...d, title: d.title || 'Title' });
     const twin = d.title.trim() || d.isbn.trim() ? books.filter(b => b.id !== editing?.id && Match.same(b, d)) : [];
@@ -991,6 +1027,13 @@
       if (open) $('look').querySelector('[data-move]')?.focus({ preventScroll: true });
       return;
     }
+    const pg = e.target.closest('[data-at]'), r = pg && byId(pg.dataset.id);
+    if (r) {
+      const n = Math.max(0, Math.min(99999, Math.round(+pg.value) || 0)), P = Store.pages(r), home = pg.closest('section, dialog')?.id;
+      await change(r, P && n >= P ? { at: String(n), read: 'done' } : { at: String(n) }, P && n >= P ? 'Finished it. Well done' : `Page ${n} saved`);
+      document.querySelector(`#${home} [data-at][data-id="${r.id}"]`)?.focus({ preventScroll: true });
+      return;
+    }
     const s = e.target.closest('[data-level]'), b = s && byId(s.dataset.id), home = s?.closest('section')?.id;
     if (!b) return;
     await change(b, { level: s.value }, s.value ? `Marked “${levelName({ level: s.value })}”` : 'Level cleared');
@@ -1001,6 +1044,7 @@
   addEventListener('drawn', () => { near.disconnect(); document.querySelectorAll('.ab').forEach(el => near.observe(el)); });
   $('sort').onchange = e => { localStorage.setItem('sort', e.target.value); drawLibrary(); };
   $('series').onchange = e => { libSeries = e.target.value; libAll = false; drawLibrary(); };
+  $('lang').onchange = e => { libLang = e.target.value; libAll = false; drawLibrary(); };
   if (SORT[localStorage.getItem('sort')]) $('sort').value = localStorage.getItem('sort');
 
   // Books on the shelf lean toward the pointer.
@@ -1034,7 +1078,7 @@
   Store.onChange(load);
   navigator.storage?.persist?.();
   // For js/pwa.js: installing, offline, and things sent to the app.
-  window.App = { books: () => books, have, bi, AR, LEVELS, look, toast, openForm, openFile, act: k => ACT[k](null, document.body) };
+  window.App = { books: () => books, have, bi, AR, LEVELS, look, toast, openForm, openFile, today, days, act: k => ACT[k](null, document.body) };
   // Covers asked for without a connection are looked up when it is back.
   const owed = () => { try { return JSON.parse(localStorage.getItem('covers-owed')) || []; } catch { return []; } };
   function payCovers() {
