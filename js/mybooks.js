@@ -577,6 +577,8 @@ for (const [batch, list] of [[2, [
   ['mine-amr-yaqoub', 'واحة اليعقوب', 'عمرو عبد الحميد', '', 'عصير الكتب', '2025', '9789779924366', 'رواية', '#5a503b', '', '', 'done'],
   ['mine-amr-mento', 'مينتو', 'عمرو عبد الحميد', '', 'عصير الكتب', '2026', '9789779926551', 'رواية', '#7b695d', '', '', 'done'],
   ['mine-amr-floma', 'فلوما', 'عمرو عبد الحميد', '', 'أرجوحة لكتب الأطفال', '2025', '9789779612188', 'أطفال', '#bcc49f'],
+]], [16, [
+  ['mine-amr-bluecollar2', 'فتاة الياقة الزرقاء', 'عمرو عبد الحميد', '', 'عصير الكتب', '2021', '9789776902114', 'رواية', '#6c7860', '', '', 'done', { copy: true, notes: 'Second copy' }],
 ]]]) MY_BOOKS.push(...list.map(([id, title, author, translator, publisher, year, isbn, topic, tint = '', series = '', volume = '', read = '', extra = {}]) => ({
   id, title, author, translator, publisher, year, isbn, topic, tint, series, volume, read, language: 'العربية', own: 'yes', batch, cover: tint && `assets/covers/${id}.webp`, ...extra,
 })));
@@ -617,6 +619,15 @@ window.MY_READ = [
   [21, ['akt-matraqa'], { own: 'yes', buy: false, top: false, level: '' }],   // مطرقة الساحرات, ترجمة أحمد خالد مصطفى
   [22, ['buy-023'], { cover: 'assets/covers/buy-023-2.webp', tint: '#c4a282', wantEdition: 'دار تشكيل، طبعة 2024', publisher: 'تشكيل', year: '2024', isbn: '9789776737877' }],   // العراب: the 2024 edition
   [22, ['buy-142'], null],   // the other العراب cover: taken off
+  [23, ['mine-othertown'], { cover: 'assets/covers/mine-othertown-2.webp', tint: '#a7b8ca', publisher: 'دار الشروق', year: '' }],
+  [23, ['mine-enemybrothers'], { cover: 'assets/covers/mine-enemybrothers-2.webp', tint: '#8c909e', publisher: 'الهيئة المصرية العامة للكتاب', series: 'مكتبة الأسرة', year: '2019', isbn: '' }],
+  [23, ['mine-mawsim'], { cover: 'assets/covers/mine-mawsim-2.webp', tint: '#7f6c57', publisher: 'دار الجيل', year: '', isbn: '' }],
+  [23, ['mine-stayalive'], { cover: 'assets/covers/mine-stayalive-2.webp', tint: '#312f2d', publisher: 'تويا', year: '', isbn: '' }],
+  [23, ['mine-bari'], { cover: 'assets/covers/mine-bari-2.webp', tint: '#30292f', publisher: 'تويا', year: '', isbn: '' }],
+  [23, ['mine-youaremine1'], { cover: 'assets/covers/mine-youaremine1-2.webp', tint: '#dcbad8', publisher: 'أطياف للنشر والتوزيع', year: '', isbn: '' }],
+  [23, ['mine-jasminehouse'], { cover: 'assets/covers/mine-jasminehouse-2.webp', tint: '#b1afb5', publisher: '', year: '' }],
+  [23, ['mine-azazeel'], { cover: 'assets/covers/mine-azazeel-2.webp', tint: '#dad1c9', year: '' }],
+  [23, ['mine-silkroad'], { cover: 'assets/covers/mine-silkroad-2.webp', tint: '#7b7081', year: '', isbn: '' }],
   [18, ['mine-garmendia'], { cover: 'assets/covers/mine-garmendia.webp', tint: '#695d46' }],
   [18, ['mine-mothersland'], { cover: 'assets/covers/mine-mothersland.webp', tint: '#646255' }],
   [18, ['mine-rudin'], { cover: 'assets/covers/mine-rudin.webp', tint: '#736a58' }],

@@ -219,3 +219,10 @@ TO_BUY.push(...[
 ].map(([id, title, author, tint, series, volume, translator, publisher, isbn]) => ({
   id, title, author, tint, series, volume, translator, publisher, isbn, language: 'العربية', own: 'no', buy: true, level: 'maybe', cover: `assets/covers/${id}.webp`, batch: 3,
 })));
+// Batch 4: other editions of books I have.
+TO_BUY.push(...[
+  ['buy-211', 'باري: أنشودة سودان', 'إبراهيم أحمد عيسى', '#798483', 'دار الكرمة', '9789778625554'],
+  ['buy-212', 'ابق حيًا', 'إبراهيم أحمد عيسى', '#bca692', 'دار الكرمة', '9789778625561'],
+].map(([id, title, author, tint, publisher, isbn]) => ({
+  id, title, author, tint, publisher, isbn, wantEdition: publisher, language: 'العربية', own: 'no', buy: true, level: 'maybe', cover: `assets/covers/${id}.webp`, batch: 4,
+})));

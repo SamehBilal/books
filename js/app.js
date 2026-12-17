@@ -1049,8 +1049,8 @@
     const had = +localStorage.getItem('my-books') || 0, last = Math.max(...MY_BOOKS.map(b => b.batch || 1));
     if (had >= last) return;
     const ids = new Set(books.map(b => b.id)), now = Date.now(), mine = books.filter(b => have(b) && !b.sample);
-    // A second copy kept to let go goes in even beside the one already owned.
-    const add = MY_BOOKS.filter(b => (b.batch || 1) > had && !ids.has(b.id) && (b.letgo || !mine.some(x => Match.same(x, b))))
+    // A second copy (kept, or kept to let go) goes in even beside the one already owned.
+    const add = MY_BOOKS.filter(b => (b.batch || 1) > had && !ids.has(b.id) && (b.letgo || b.copy || !mine.some(x => Match.same(x, b))))
       .sort((a, b) => (b.batch || 1) - (a.batch || 1)).map((b, i) => Store.clean({ ...b, added: now - i }));
     // One already listed to buy or not marked yet becomes owned in place, keeping its notes. A wish for another edition stays.
     const words = b => Match.tokens(b.translator), other = (x, b) => x.wantEdition || (words(x).length && words(b).length && !words(x).some(w => words(b).includes(w)));
@@ -1069,7 +1069,9 @@
     const had = +localStorage.getItem('my-tobuy') || 0, last = Math.max(...TO_BUY.map(b => b.batch || 1));
     if (had >= last) return;
     const now = Date.now(), mine = [...books];
-    const add = TO_BUY.filter(b => (b.batch || 1) > had && !mine.some(x => x.id === b.id || Match.same(x, b))).map((b, i) => Store.clean({ ...b, added: now - i }));
+    // A wish for another edition of a book I have goes in beside it.
+    const add = TO_BUY.filter(b => (b.batch || 1) > had && !mine.some(x => x.id === b.id || (Match.same(x, b) && !(b.wantEdition && have(x)))))
+      .map((b, i) => Store.clean({ ...b, added: now - i }));
     if (add.length) { await Store.put(add); await read(); }
     localStorage.setItem('my-tobuy', last);
   }
