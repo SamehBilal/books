@@ -431,6 +431,7 @@ window.MY_READ = [
   [11, ['mine-thennone'], { cover: 'assets/covers/mine-thennone-2.webp', tint: '#b4bdbe', publisher: 'دار الأجيال', translator: '', year: '', isbn: '' }],
   [11, ['mine-egyptiantomb'], { cover: 'assets/covers/mine-egyptiantomb.webp', tint: '#7f6d4e', publisher: 'إبهار' }],
   [11, ['mine-alchemist'], { cover: 'assets/covers/mine-alchemist-2.webp', tint: '#b9572f' }],
+  [12, ['akt-comics-1', 'akt-comics-2'], { own: 'yes', buy: false, top: false, level: '' }],   // أسطورة ميسيا, أسطورة المرأة الأفعى
 ];
 // Batch 10: the new covers again, for copies that were already listed under another id (ابنة الحظ was).
 MY_READ.push(...MY_READ.filter(r => r[0] < 10 && r[2]?.cover && r[1][0].startsWith('mine-')).map(([, ids, patch]) => [10, ids, patch]));
