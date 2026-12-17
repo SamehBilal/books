@@ -1081,13 +1081,17 @@
     localStorage.setItem('my-akt', '1');
   }
   // The dummy books that used to load by themselves are cleared once. Ones added later by hand stay until removed from More.
-  // And the books read since (MY_READ in js/mybooks.js), skipping any deleted.
+  // And the changes since (MY_READ in js/mybooks.js): read, or now owned. Deleted books stay deleted.
   async function readBooks() {
     if (!window.MY_READ) return;
     const had = +localStorage.getItem('my-read') || 0, last = Math.max(...MY_READ.map(r => r[0]));
     if (had >= last) return;
-    const ids = new Set(MY_READ.filter(r => r[0] > had).flatMap(r => r[1])), now = Date.now();
-    const put = books.filter(b => ids.has(b.id) && b.read !== 'done').map(b => Store.clean({ ...b, read: 'done', updated: now }));
+    const now = Date.now(), changed = new Map();
+    for (const [, ids, patch = { read: 'done' }] of MY_READ.filter(r => r[0] > had)) for (const id of ids) {
+      const b = changed.get(id) || books.find(x => x.id === id);
+      if (b && Object.keys(patch).some(k => b[k] !== patch[k])) changed.set(id, { ...b, ...patch });
+    }
+    const put = [...changed.values()].map(b => Store.clean({ ...b, updated: now }));
     if (put.length) { await Store.put(put); await read(); }
     localStorage.setItem('my-read', last);
   }
