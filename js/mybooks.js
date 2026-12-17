@@ -405,7 +405,7 @@ for (const [batch, list] of [[2, [
 ]], [9, [
   ['mine-lyinglife', 'حياة البالغين الكاذبة', 'إيلينا فيرانتي', 'معاوية عبد المجيد', 'دار الآداب', '', '9789776633346', 'رواية', '#dbd2bc'],
   ['mine-aloneberlin', 'وحيدًا في برلين', 'هانس فالادا', 'محمد ناصر صلاح', 'بيت الكتب', '2025', '9786338257163', 'رواية', '#7c7776'],
-  ['mine-blackbrothers', 'الإخوة السود: عهد الأصدقاء', 'ليزا تيتزنر', 'عبد الرازق بلهاشمي', 'كلمات', '', '', 'رواية', '#ae775d'],
+  ['mine-blackbrothers', 'الإخوة السود', 'ليزا تتسنر', 'خليل الشيخ', 'كلمة', '2009', '', 'رواية', '#514e4e'],
   ['mine-finalproblem', 'شيرلوك هولمز: المشكلة الأخيرة', 'آرثر كونان دويل', '', 'مكتبة جرير', '', '', 'جريمة', '#2f796d', 'كلاسيكيات مبسطة'],
   ['mine-emptyhouse', 'شيرلوك هولمز: مغامرة المنزل الفارغ', 'آرثر كونان دويل', '', 'مكتبة جرير', '', '', 'جريمة', '#cfa739', 'كلاسيكيات مبسطة'],
 ]], [10, [
@@ -495,6 +495,7 @@ window.MY_READ = [
   [16, ['mine-montecristo'], { cover: 'assets/covers/mine-montecristo-2.webp', tint: '#626e6e', title: 'The Count of Monte Cristo', author: 'Alexandre Dumas', translator: 'Robin Buss', publisher: 'Penguin Classics', year: '', series: '', volume: '', language: 'English' }],   // the Penguin copy
   [16, ['mine-hadjimurad'], { cover: 'assets/covers/mine-hadjimurad-2.webp', tint: '#c3bcb7', year: '' }],
   [16, ['mine-madmandiary'], { cover: 'assets/covers/mine-madmandiary-2.webp', tint: '#6d6d6a', year: '2024', isbn: '', series: '', volume: '' }],   // the 2024 edition
+  [17, ['mine-blackbrothers'], { cover: 'assets/covers/mine-blackbrothers-2.webp', tint: '#514e4e', title: 'الإخوة السود', author: 'ليزا تتسنر', translator: 'خليل الشيخ', publisher: 'كلمة', year: '2009' }],   // the كلمة edition
   [16, ['mine-deathnet'], { cover: 'assets/covers/mine-deathnet-2.webp', tint: '#d5e4d5', publisher: '', isbn: '' }],   // the old قصص هندية edition
 ];
 // Batch 10: the new covers again, for copies that were already listed under another id (ابنة الحظ was).
