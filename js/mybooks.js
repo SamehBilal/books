@@ -418,4 +418,5 @@ window.MY_READ = [
   [5, ['mine-fortune'], { cover: 'assets/covers/mine-fortune-2.webp', tint: '#95876a', publisher: 'دار المدى', year: '', isbn: '' }],
   [5, ['mine-sepia'], { cover: 'assets/covers/mine-sepia-2.webp', tint: '#796f5b', publisher: 'دار المدى', year: '', isbn: '' }],
   [6, ['mine-cain'], { cover: 'assets/covers/mine-cain-2.webp', tint: '#cccac8' }],
+  [7, ['buy-143'], { cover: 'assets/covers/buy-143-2.webp', tint: '#44372a', publisher: 'منشورات الجمل' }],   // العمى, the edition to buy
 ];
