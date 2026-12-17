@@ -407,4 +407,7 @@ for (const [batch, list] of [[2, [
 window.MY_READ = [
   [1, [...Array.from({ length: 45 }, (x, i) => 'safari-' + (i + 1)), 'akt-special-1', 'akt-special-10']],   // سافاري 1-45, في كهوف دراجوسان, 30
   [2, ['akt-special-1', 'akt-special-10'], { own: 'yes' }],
+  [3, Array.from({ length: 40 }, (x, i) => 'paranormal-' + (i + 1)).filter(id => id !== 'paranormal-35')],   // ما وراء الطبيعة 1-34 and 36-40
+  [3, [2, 4, 5, 6, 7, 8, 9].map(n => 'akt-special-' + n), { own: 'yes' }],   // the other special issues
+  [3, ['buy-080'], { own: 'yes', buy: false, top: false, level: '', series: 'الأعداد الخاصة' }],   // الأبجدية, special issue 3, was on the buy list
 ];
