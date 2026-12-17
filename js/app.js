@@ -625,9 +625,9 @@
   F.top.addEventListener('change', () => { if (F.top.checked && F.own.value !== 'yes') F.buy.checked = true; sync(); });
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    if (!F.title.value.trim()) { F.title.setCustomValidity('Write the title first.'); F.title.reportValidity(); return; }
+    if (!F.title.value.trim()) { F.title.setCustomValidity(I18N.t('Write the title first.')); F.title.reportValidity(); return; }
     const bad = $('linksRow').hidden ? null : linkRows().find(l => l.url.trim() && !Store.link(l));
-    if (bad) { bad.el.setCustomValidity('That isn’t a web address. Copy it from the store’s page, like https://store.com/book'); bad.el.reportValidity(); return; }
+    if (bad) { bad.el.setCustomValidity(I18N.t('That isn’t a web address. Copy it from the store’s page, like https://store.com/book')); bad.el.reportValidity(); return; }
     await save([{ ...(editing || { added: Date.now() }), ...draft() }], editing ? 'Changes saved' : 'Book added');
     $('edit').close();
     $('q').value = ''; $('answer').hidden = true;
@@ -1063,7 +1063,8 @@
     const on = $('tabs').querySelector('[aria-current]');
     const ind = $('tabs').querySelector('.tab-ind');
     if (on && ind) { ind.style.width = on.offsetWidth + 'px'; ind.style.transform = `translateX(${on.offsetLeft}px)`; }
-    if (on) $('tabs').scrollLeft = on.offsetLeft - ($('tabs').clientWidth - on.offsetWidth) / 2;
+    // From the middles on screen, so it works right to left as well.
+    if (on) { const t = $('tabs').getBoundingClientRect(), r = on.getBoundingClientRect(); $('tabs').scrollLeft += r.left + r.width / 2 - (t.left + t.width / 2); }
   }
   // A short last section can't reach the middle of the screen, so the end of the page counts as it.
   addEventListener('scroll', () => { if (here !== 'go' && scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) { here = 'go'; spy(); } }, { passive: true });

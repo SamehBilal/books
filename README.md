@@ -86,6 +86,7 @@ Titles, authors and ISBNs you add or look up are sent to openlibrary.org, and Ar
 ## Code
 - `js/match.js`: search and duplicate detection, English and Arabic. Test with `node tests/match.test.js`.
 - `js/lookup.js`: the online catalogues. `js/import.js`: Goodreads and book-list files. Test with `node tests/import.test.js`.
+- `js/i18n.js`: the site's words in Arabic, English or both.
 - `js/store.js`: saving, and checking of backup files. `js/cover.js`: covers and spines. `js/shelf3d.js`: the 3D shelf. `js/app.js`: the rest.
 - `css/app.css`: page, search and forms. `css/templates.css`: covers, shelf and sections.
 - Fonts (Open Font License): Newsreader, Inter Tight and Instrument Serif; Markazi Text and Noto Sans Arabic for Arabic; Noto Kufi Arabic and Amiri for the Midad look.
@@ -102,7 +103,11 @@ Page counts for the books that come with the page are in `js/pages.js`, by id. A
 
 "To read" shows the books being read first, under "Currently reading", each with a bar and a box for the page reached; the opened book has the same. Starting a book stores the day (`started`) and the page it starts from; every page typed in after that goes into the book's `log` as `[day, page]`, keeping each day's first and latest entry, and reaching the last page marks it finished. Reports turn the log into "Reading now" (books being read, pages in the last 7 and 30 days, days in a row, average days per book), "How far along each book is", "Pages read each day" for the last 30 days and "Days each book took". Edit has "Started on" and "Page reached" for corrections.
 
-## Language
+## The site's language
+
+More → Site language chooses the words of the site itself: العربية, English, or Both, the English with an Arabic gloss as the site was first made (the default). Each browser remembers its choice. Arabic turns the page right to left. `js/i18n.js` does it as the page draws: English hides the Arabic glosses; Arabic keeps them, drops the English beside them and translates the rest from its own table, with the counting forms Arabic needs (كتاب واحد، كتابان، 3 كتب، 11 كتابًا). Titles, authors and notes are never changed. A new piece of English in the code needs its Arabic added to that table, or it shows in English.
+
+## A book's language
 
 A book's language is Arabic, English or Mixed (both in one book), chosen in Edit → More details. Left unset, it follows the title: Arabic script is Arabic, Arabic with Latin words is Mixed, anything else English. Older values such as "العربية" are read as Arabic. "I have" can be filtered by language when there is more than one, and Reports count them.
 

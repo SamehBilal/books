@@ -1,6 +1,6 @@
 // The saved copy of the page opens first, so it doesn't wait for the connection, and it works offline.
 // VERSION is a fingerprint of the files below. After changing any of them run: node tests/sw.test.js --stamp
-const VERSION = 'e8779b7881';
+const VERSION = 'f2a1ad45e9';
 const NAME = 'my-library-' + VERSION;
 // Covers, fonts and pictures are kept from one version to the next. js/pwa.js saves all those in assets/offline.json ahead of time. Raise the number if one changes but keeps its file name.
 const ART = 'my-library-art-1';
@@ -16,6 +16,7 @@ const FILES = [
   'js/app.js',
   'js/cover.js',
   'js/import.js',
+  'js/i18n.js',
   'js/known.js',
   'js/lookup.js',
   'js/match.js',

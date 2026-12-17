@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="css/midad.css">
 <link rel="stylesheet" href="css/capsule.css">
 <link rel="stylesheet" href="css/reports.css">
+<script src="js/i18n.js"></script>
 <script>
   // Parts of the Midad look that are on, set before anything is drawn.
   (function () {
@@ -54,6 +55,8 @@
   </div>
   <div id="menu" popover>
     <button data-act="sort" id="sortMenu" hidden></button>
+    <div class="ui-lang" role="group" aria-labelledby="uiLangH"><span id="uiLangH">Site language / <span lang="ar" class="ar">لغة الموقع</span></span>
+      <span class="ui-opts" data-raw><button type="button" data-ui="ar" lang="ar">العربية</button><button type="button" data-ui="en">English</button><button type="button" data-ui="mixed" dir="ltr">Both / <span lang="ar">الاثنتان</span></button></span></div>
     <button data-act="reports">Reports and charts</button>
     <button data-act="shopping">Shopping list</button>
     <button data-act="bulk">Add a list of books</button>
