@@ -458,6 +458,16 @@ for (const [batch, list] of [[2, [
   ['mine-simoom', 'ريح السموم ومسرحيات أخرى', 'مجموعة مؤلفين', 'عبد السلام إبراهيم', 'الهيئة العامة لقصور الثقافة', '2025', '9789779234083', 'مسرح', '#734222', 'آفاق عالمية', '252'],
   ['mine-garmendia', 'مختارات من قصص خوليو جارمينديا', 'خوليو جارمينديا', 'نجوى عنتر', 'الهيئة العامة لقصور الثقافة', '2026', '', 'قصص', '#695d46', 'آفاق عالمية', '257'],
   ['mine-worldstories', 'مختارات قصصية مترجمة من حول العالم', 'مجموعة مؤلفين', 'مجموعة من شباب المترجمين', 'الهيئة العامة لقصور الثقافة', '2023', '9789779230016', 'قصص', '#3c3834', 'آفاق عالمية', ''],
+]], [12, [
+  ['mine-frankbaghdad', 'فرانكشتاين في بغداد', 'أحمد سعداوي', '', 'منشورات الجمل', '', '', 'رواية', '#66312e', '', ''],
+  ['mine-powerglory', 'القوة والمجد', 'جراهام جرين', 'حسين محمد القباني', 'الهيئة المصرية العامة للكتاب', '2021', '9789779131306', 'رواية', '#949ec4', 'مكتبة الأسرة', ''],
+  ['mine-christrecrucified', 'المسيح يصلب من جديد', 'نيكوس كازانتزاكيس', 'شوقي جلال', 'الهيئة المصرية العامة للكتاب', '2019', '9789779124810', 'رواية', '#86a9cc', 'مكتبة الأسرة', ''],
+  ['mine-hardtimes', 'أوقات عصيبة', 'تشارلز ديكنز', 'نظمي لوقا', 'الهيئة المصرية العامة للكتاب', '2021', '9789779131283', 'رواية', '#95a1c9', 'مكتبة الأسرة', ''],
+  ['mine-hell', 'الجحيم', 'هنري باربوس', 'فتحي العشري', 'الهيئة المصرية العامة للكتاب', '2019', '9789779125411', 'رواية', '#6883cf', 'مكتبة الأسرة', ''],
+  ['mine-micemen', 'فئران ورجال', 'جون شتاينبك', 'سامح الجباس', 'الهيئة المصرية العامة للكتاب', '2019', '9789779125053', 'رواية', '#99abd6', 'مكتبة الأسرة', ''],
+  ['mine-deadhouse', 'منزل الأموات', 'فيودور دوستويفسكي', 'عباس حافظ', 'الهيئة العامة لقصور الثقافة', '', '', 'رواية', '#625d5d', 'آفاق عالمية', '248'],
+  ['mine-foodgods', 'طعام الآلهة وكيف جاء إلى الأرض', 'هـ. ج. ويلز', '', 'الهيئة العامة لقصور الثقافة', '', '', 'خيال علمي', '', 'آفاق عالمية', '243'],
+  ['mine-bovary', 'مدام بوفاري', 'جوستاف فلوبير', 'محمد مندور', 'الهيئة العامة لقصور الثقافة', '2024', '', 'رواية', '#7b6d43', 'آفاق عالمية', '230'],
 ]]]) MY_BOOKS.push(...list.map(([id, title, author, translator, publisher, year, isbn, topic, tint = '', series = '', volume = '', read = '']) => ({
   id, title, author, translator, publisher, year, isbn, topic, tint, series, volume, read, language: 'العربية', own: 'yes', batch, cover: tint && `assets/covers/${id}.webp`,
 })));
@@ -492,6 +502,7 @@ window.MY_READ = [
   [14, ['akt-lasheen-1', 'akt-lasheen-2', 'akt-lasheen-3', 'akt-lasheen-4', 'akt-lasheen-5', 'akt-lasheen-6', 'akt-lasheen-7', 'akt-lasheen-8', 'akt-lasheen-9', 'akt-lasheen-10', 'akt-lasheen-11', 'akt-lasheen-12', 'akt-lasheen-13', 'akt-lasheen-14', 'akt-lasheen-15', 'akt-lasheen-16', 'akt-lasheen-17', 'akt-lasheen-18', 'akt-lasheen-mawaled'], { own: 'yes', buy: false, top: false, level: '', read: 'done' }],   // لاشين, all read
   [14, ['akt-lasheen-19'], { own: 'yes', buy: false, top: false, level: '' }],   // الفنارة العمياء: owned, not read yet
   [15, ['buy-103', 'buy-051', 'buy-108'], { own: 'yes', buy: false, top: false, level: '' }],   // كتب سند راشد 3, 7, 8: owned
+  [19, ['buy-190'], { own: 'yes', buy: false, top: false, level: '' }],   // لوليتا: bought
   [18, ['mine-garmendia'], { cover: 'assets/covers/mine-garmendia.webp', tint: '#695d46' }],
   [18, ['mine-mothersland'], { cover: 'assets/covers/mine-mothersland.webp', tint: '#646255' }],
   [18, ['mine-rudin'], { cover: 'assets/covers/mine-rudin.webp', tint: '#736a58' }],
