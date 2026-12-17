@@ -1095,8 +1095,8 @@
     const find = id => books.find(x => x.id === id) || books.find(x => x.cover === `assets/covers/${id}.webp`);
     for (const [, ids, patch = { read: 'done' }] of MY_READ.filter(r => r[0] > had)) for (const id of ids) {
       const x = find(id), b = x && (changed.get(x.id) || x);
-      // null takes a listing off, unless it was bought by then.
-      if (patch === null) { if (b && !have(b)) { gone.add(b.id); changed.delete(b.id); } continue; }
+      // null takes a listing off, unless it was bought by then; 'delete' takes it off anyway (a book listed by mistake).
+      if (patch === null || patch === 'delete') { if (b && (patch === 'delete' || !have(b))) { gone.add(b.id); changed.delete(b.id); } continue; }
       if (b && !gone.has(b.id) && Object.keys(patch).some(k => b[k] !== patch[k])) changed.set(b.id, { ...b, ...patch });
     }
     const put = [...changed.values()].map(b => Store.clean({ ...b, updated: now }));

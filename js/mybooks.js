@@ -498,8 +498,7 @@ for (const [batch, list] of [[2, [
   ['mine-yaqtinia', 'يقطينيا: العالم القديم', 'ياسر بهجت', '', 'يتخيلون', '2015', '9789948180968', 'فانتازيا', '#403438', '', '', 'done'],
   ['mine-stayalive', 'ابق حيًا', 'إبراهيم أحمد عيسى', '', 'دار الكرمة', '2023', '9789778625561', 'رواية', '#bca692'],
   ['mine-naivefilms', 'مثل الأفلام الساذجة', 'نورا ناجي', '', 'دار الشروق', '2022', '9789770937389', 'قصص', '#674878'],
-  ['mine-youaremine1', 'أنت لي: الجزء الأول', 'منى المرشود', '', 'الدار العربية للعلوم ناشرون', '2014', '9786140112490', 'رواية', '#845042', '', '', 'done'],
-  ['mine-youaremine2', 'أنت لي: الجزء الثاني', 'منى المرشود', '', 'الدار العربية للعلوم ناشرون', '2014', '9786140126336', 'رواية', '#6d3525', '', '', 'done'],
+  ['mine-youaremine1', 'أنت لي', 'منى المرشود', '', 'أطياف للنشر والتوزيع', '', '', 'رواية', '#dcbad8', '', '', 'done'],
   ['mine-tirmidhi', 'رواه الترمذي: صحيفة بني العباس', 'أدهم العبودي', '', 'المصري للنشر والتوزيع', '2022', '9789777701648', 'رواية', '#8c8675'],
   ['mine-skymask', 'قناع بلون السماء', 'باسم خندقجي', '', 'دار الآداب', '2023', '9789953896885', 'رواية', '#adb8aa', 'قناع بلون السماء', '1'],
   ['mine-holocaust', 'سادن المحرقة', 'باسم خندقجي', '', 'دار الآداب', '2024', '9789953897691', 'رواية', '#a39893', 'قناع بلون السماء', '2'],
@@ -584,7 +583,7 @@ for (const [batch, list] of [[2, [
 })));
 
 // Changes to books already listed, batch by batch, made once in every browser: [batch, ids, what changes (read by default)].
-// null takes a book off, unless it is owned by then.
+// null takes a book off, unless it is owned by then; 'delete' takes it off anyway.
 window.MY_READ = [
   [1, [...Array.from({ length: 45 }, (x, i) => 'safari-' + (i + 1)), 'akt-special-1', 'akt-special-10']],   // سافاري 1-45, في كهوف دراجوسان, 30
   [2, ['akt-special-1', 'akt-special-10'], { own: 'yes' }],
@@ -628,6 +627,8 @@ window.MY_READ = [
   [23, ['mine-jasminehouse'], { cover: 'assets/covers/mine-jasminehouse-2.webp', tint: '#b1afb5', publisher: '', year: '' }],
   [23, ['mine-azazeel'], { cover: 'assets/covers/mine-azazeel-2.webp', tint: '#dad1c9', year: '' }],
   [23, ['mine-silkroad'], { cover: 'assets/covers/mine-silkroad-2.webp', tint: '#7b7081', year: '', isbn: '' }],
+  [24, ['mine-youaremine1'], { title: 'أنت لي' }],   // one volume
+  [24, ['mine-youaremine2'], 'delete'],
   [18, ['mine-garmendia'], { cover: 'assets/covers/mine-garmendia.webp', tint: '#695d46' }],
   [18, ['mine-mothersland'], { cover: 'assets/covers/mine-mothersland.webp', tint: '#646255' }],
   [18, ['mine-rudin'], { cover: 'assets/covers/mine-rudin.webp', tint: '#736a58' }],
