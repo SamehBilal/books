@@ -441,6 +441,7 @@ window.MY_READ = [
   [13, ['buy-167'], { own: 'yes', buy: false, top: false, level: '', title: 'ذاكرة غانياتي الحزينات' }],   // bought, and Almani's title
   [14, ['akt-lasheen-1', 'akt-lasheen-2', 'akt-lasheen-3', 'akt-lasheen-4', 'akt-lasheen-5', 'akt-lasheen-6', 'akt-lasheen-7', 'akt-lasheen-8', 'akt-lasheen-9', 'akt-lasheen-10', 'akt-lasheen-11', 'akt-lasheen-12', 'akt-lasheen-13', 'akt-lasheen-14', 'akt-lasheen-15', 'akt-lasheen-16', 'akt-lasheen-17', 'akt-lasheen-18', 'akt-lasheen-mawaled'], { own: 'yes', buy: false, top: false, level: '', read: 'done' }],   // لاشين, all read
   [14, ['akt-lasheen-19'], { own: 'yes', buy: false, top: false, level: '' }],   // الفنارة العمياء: owned, not read yet
+  [15, ['buy-103', 'buy-051', 'buy-108'], { own: 'yes', buy: false, top: false, level: '' }],   // كتب سند راشد 3, 7, 8: owned
 ];
 // Batch 10: the new covers again, for copies that were already listed under another id (ابنة الحظ was).
 MY_READ.push(...MY_READ.filter(r => r[0] < 10 && r[2]?.cover && r[1][0].startsWith('mine-')).map(([, ids, patch]) => [10, ids, patch]));
