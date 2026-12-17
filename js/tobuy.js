@@ -210,3 +210,13 @@ TO_BUY.push(...[
 ].map(([id, title, author, tint, series, volume, translator, publisher, isbn]) => ({
   id, title, author, tint, series, volume, translator, publisher, isbn, language: 'العربية', own: 'no', buy: true, level: 'maybe', cover: `assets/covers/${id}.webp`, batch: 2,
 })));
+// Batch 3: books from إبهار.
+TO_BUY.push(...[
+  ['buy-206', 'دموع الآلهة', 'يحيى عبد القادر', '#724336', 'دموع الآلهة', '1', '', 'إبهار', ''],
+  ['buy-207', 'أطياف وأطلال', 'يحيى عبد القادر', '#6b3e3e', 'دموع الآلهة', '2', '', 'إبهار', ''],
+  ['buy-208', 'سكاي وارد: اظفر بالنجوم', 'براندن ساندرسون', '#524d40', 'سكاي وارد', '1', 'محمد عصمت', 'إبهار', ''],
+  ['buy-209', 'أسطورة جوهرة الملك', 'أحمد عبد القادر', '#554441', 'الفتى الفهد', '1', '', 'إبهار', ''],
+  ['buy-210', 'أسطورة كتاب القدر', 'أحمد عبد القادر', '#4b3940', 'الفتى الفهد', '2', '', 'إبهار', ''],
+].map(([id, title, author, tint, series, volume, translator, publisher, isbn]) => ({
+  id, title, author, tint, series, volume, translator, publisher, isbn, language: 'العربية', own: 'no', buy: true, level: 'maybe', cover: `assets/covers/${id}.webp`, batch: 3,
+})));

@@ -399,6 +399,9 @@ for (const [batch, list] of [[2, [
   ['mine-howtonovel', 'كيف تكتب الرواية', 'غابرييل غارسيا ماركيز', 'صالح علماني', '', '', '', 'أدب'],
 ]], [7, [
   ['mine-deadline', 'آخر موعد للقتل', 'أندرياس جروبر', 'ياسمين يحيى', 'بيت الكتب', '2025', '9789779613925', 'جريمة', '#383d42', 'مارتن س. شنايدر', '1'],
+]], [8, [
+  ['mine-dawnmirrors', 'فجر المرايا: موسم الرماد', 'منار بدر الدين', '', 'إبهار', '', '', 'فانتازيا', '#32506b'],
+  ['mine-demonology', 'ديمونولجي', 'هيثم موسى', '', 'إبهار', '', '', 'رعب', '#cebaa5', '', '', 'done'],
 ]]]) MY_BOOKS.push(...list.map(([id, title, author, translator, publisher, year, isbn, topic, tint = '', series = '', volume = '', read = '']) => ({
   id, title, author, translator, publisher, year, isbn, topic, tint, series, volume, read, language: 'العربية', own: 'yes', batch, cover: tint && `assets/covers/${id}.webp`,
 })));
