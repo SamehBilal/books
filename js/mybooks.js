@@ -402,6 +402,12 @@ for (const [batch, list] of [[2, [
 ]], [8, [
   ['mine-dawnmirrors', 'فجر المرايا: موسم الرماد', 'منار بدر الدين', '', 'إبهار', '', '', 'فانتازيا', '#32506b'],
   ['mine-demonology', 'ديمونولجي', 'هيثم موسى', '', 'إبهار', '', '', 'رعب', '#cebaa5', '', '', 'done'],
+]], [9, [
+  ['mine-lyinglife', 'حياة البالغين الكاذبة', 'إيلينا فيرانتي', 'معاوية عبد المجيد', 'دار الآداب', '', '9789776633346', 'رواية', '#dbd2bc'],
+  ['mine-aloneberlin', 'وحيدًا في برلين', 'هانس فالادا', 'محمد ناصر صلاح', 'بيت الكتب', '2025', '9786338257163', 'رواية', '#7c7776'],
+  ['mine-blackbrothers', 'الإخوة السود: عهد الأصدقاء', 'ليزا تيتزنر', 'عبد الرازق بلهاشمي', 'كلمات', '', '', 'رواية', '#ae775d'],
+  ['mine-finalproblem', 'شيرلوك هولمز: المشكلة الأخيرة', 'آرثر كونان دويل', '', 'مكتبة جرير', '', '', 'جريمة', '#2f796d', 'كلاسيكيات مبسطة'],
+  ['mine-emptyhouse', 'شيرلوك هولمز: مغامرة المنزل الفارغ', 'آرثر كونان دويل', '', 'مكتبة جرير', '', '', 'جريمة', '#cfa739', 'كلاسيكيات مبسطة'],
 ]]]) MY_BOOKS.push(...list.map(([id, title, author, translator, publisher, year, isbn, topic, tint = '', series = '', volume = '', read = '']) => ({
   id, title, author, translator, publisher, year, isbn, topic, tint, series, volume, read, language: 'العربية', own: 'yes', batch, cover: tint && `assets/covers/${id}.webp`,
 })));
@@ -432,6 +438,7 @@ window.MY_READ = [
   [11, ['mine-egyptiantomb'], { cover: 'assets/covers/mine-egyptiantomb.webp', tint: '#7f6d4e', publisher: 'إبهار' }],
   [11, ['mine-alchemist'], { cover: 'assets/covers/mine-alchemist-2.webp', tint: '#b9572f' }],
   [12, ['akt-comics-1', 'akt-comics-2'], { own: 'yes', buy: false, top: false, level: '' }],   // أسطورة ميسيا, أسطورة المرأة الأفعى
+  [13, ['buy-167'], { own: 'yes', buy: false, top: false, level: '', title: 'ذاكرة غانياتي الحزينات' }],   // bought, and Almani's title
 ];
 // Batch 10: the new covers again, for copies that were already listed under another id (ابنة الحظ was).
 MY_READ.push(...MY_READ.filter(r => r[0] < 10 && r[2]?.cover && r[1][0].startsWith('mine-')).map(([, ids, patch]) => [10, ids, patch]));
