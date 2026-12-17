@@ -101,7 +101,10 @@
     if (!full && !(oneHasSubtitle && sameWords(ma, mb))) return false;
     const aa = tokens(a.author), ab = tokens(b.author);
     if (!aa.length || !ab.length) return true;
-    return aa.some(x => x.length > 1 && ab.some(y => wordScore(x, y) >= 0.65));
+    // One shared first name is not enough (إبراهيم أحمد عيسى is not أحمد خالد توفيق): two shared words, or the same last name.
+    const near = (x, y) => x.length > 1 && wordScore(x, y) >= 0.65;
+    const shared = aa.filter(x => ab.some(y => near(x, y))).length;
+    return shared >= Math.min(2, aa.length, ab.length) || near(aa[aa.length - 1], ab[ab.length - 1]);
   }
 
   // Editions of one work, found fast: books are sorted into boxes by their main title once, then compared inside the box.

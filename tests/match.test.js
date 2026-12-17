@@ -41,6 +41,9 @@ test('not the same book', () => {
   assert.ok(!M.same(b('Berserk', '', { volume: '1' }), b('Berserk', '', { volume: '2' })));
   assert.ok(!M.same(b('Emma', 'Jane Austen'), b('Emma', 'Kaoru Mori')));
   assert.ok(!M.same(b('Star Wars: Thrawn'), b('Star Wars: Bloodline')));
+  // A near title and one shared first name: two writers.
+  assert.ok(!M.same(b('طريق الحرير', 'إبراهيم أحمد عيسى'), b('الحريق', 'أحمد خالد توفيق')));
+  assert.ok(M.same(b('الحريق', 'د. أحمد خالد توفيق'), b('الحريق', 'أحمد خالد توفيق')));
 });
 test('list lines', () => {
   const p = (s, title, author = '') => assert.deepEqual(M.parseLine(s), { title, author }, s);

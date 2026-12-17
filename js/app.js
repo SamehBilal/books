@@ -1049,7 +1049,8 @@
     const had = +localStorage.getItem('my-books') || 0, last = Math.max(...MY_BOOKS.map(b => b.batch || 1));
     if (had >= last) return;
     const ids = new Set(books.map(b => b.id)), now = Date.now(), mine = books.filter(b => have(b) && !b.sample);
-    const add = MY_BOOKS.filter(b => (b.batch || 1) > had && !ids.has(b.id) && !mine.some(x => Match.same(x, b)))
+    // A second copy kept to let go goes in even beside the one already owned.
+    const add = MY_BOOKS.filter(b => (b.batch || 1) > had && !ids.has(b.id) && (b.letgo || !mine.some(x => Match.same(x, b))))
       .sort((a, b) => (b.batch || 1) - (a.batch || 1)).map((b, i) => Store.clean({ ...b, added: now - i }));
     // One already listed to buy or not marked yet becomes owned in place, keeping its notes. A wish for another edition stays.
     const words = b => Match.tokens(b.translator), other = (x, b) => x.wantEdition || (words(x).length && words(b).length && !words(x).some(w => words(b).includes(w)));
