@@ -353,8 +353,8 @@ for (const [batch, list] of [[2, [
   ['mine-crossing', 'العبور', 'كليمنت بورد', 'مينا تكلا', 'المحروسة', '2022', '9789773139254', 'رواية مصورة', '#7175a2'],
 ]], [6, [
   ['mine-stepmother', 'امتداح الخالة', 'ماريو بارغاس يوسا', 'صالح علماني', 'منشورات الجمل', '2018', '9789933354183', 'رواية', '#22150c', '', '', 'done'],
-  ['mine-winternotes', 'ذكريات شتاء عن مشاعر صيف', 'فيودور دوستويفسكي', 'سامي الدروبي', 'دار التنوير', '2021', '9786144721919', 'أدب', '#468135'],
-  ['mine-daddylonglegs', 'صاحب الظل الطويل', 'جين ويبستر', 'إلياس عمران', 'أدليس بلزمة', '2025', '9789969573961', 'رواية', '#c1b6a3'],
+  ['mine-winternotes', 'ذكريات شتاء عن مشاعر صيف', 'فيودور دوستويفسكي', '', 'إبهار', '', '', 'أدب', '#cac9c1'],
+  ['mine-daddylonglegs', 'صاحب الظل الطويل', 'جين ويبستر', 'إلياس عمران', 'إبهار', '', '', 'رواية', '#d7c6b0'],
   ['mine-tomb', 'المقبرة وقصص أخرى', 'هوارد فيليبس لافكرافت', 'رشا سراج', 'إبداع', '2021', '9789777793582', 'رعب', '#957264'],
   ['mine-salt', 'ملح', 'كانج كيونج آي', 'محمد جلال', 'صفصافة', '2022', '9789778211290', 'رواية', '#966e5b'],
   ['mine-stranger', 'الغريب', 'ألبير كامو', 'محمد غطاس', 'الدار المصرية اللبنانية', '2020', '9789772703593', 'رواية', '#2c2d2d'],
@@ -410,4 +410,6 @@ window.MY_READ = [
   [3, Array.from({ length: 40 }, (x, i) => 'paranormal-' + (i + 1)).filter(id => id !== 'paranormal-35')],   // ما وراء الطبيعة 1-34 and 36-40
   [3, [2, 4, 5, 6, 7, 8, 9].map(n => 'akt-special-' + n), { own: 'yes' }],   // the other special issues
   [3, ['buy-080'], { own: 'yes', buy: false, top: false, level: '', series: 'الأعداد الخاصة' }],   // الأبجدية, special issue 3, was on the buy list
+  [4, ['mine-winternotes'], { cover: 'assets/covers/mine-winternotes-2.webp', tint: '#cac9c1', publisher: 'إبهار', translator: '', year: '', isbn: '' }],   // the right cover and edition
+  [4, ['mine-daddylonglegs'], { cover: 'assets/covers/mine-daddylonglegs-2.webp', tint: '#d7c6b0', publisher: 'إبهار', year: '', isbn: '' }],
 ];
