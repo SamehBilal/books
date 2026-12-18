@@ -269,11 +269,8 @@
           <span class="rr-slab"></span>${Cover.html(b)}<span class="rr-marks">${marks(b)}</span></button>`).join('')}</div>`).join('') + (list.length < full.length ? `<div class="acts rr-more"><button class="btn cobalt" data-act="liball">${bi('Show all')} <span>(${full.length})</span></button></div>` : ''));
   }
 
-  // Reading now: on the home page, under the most wanted shelf, while a book is open on the nightstand.
-  function drawNow() {
-    const now = books.filter(b => b.read === 'reading').sort((a, b) => (b.log.at(-1)?.[0] || b.started).localeCompare(a.log.at(-1)?.[0] || a.started) || newest(a, b));
-    $('now').hidden = !now.length;
-    if (!now.length) return put('b-now', '');
+  // The reading stats over "Currently reading" in To read: pages this week, days in a row, pages to go.
+  function readStats(now) {
     const daily = new Map();
     for (const b of books) for (const [d, n] of Store.daily(b)) daily.set(d, (daily.get(d) || 0) + n);
     const ymd = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10), back = k => { const d = new Date(); d.setDate(d.getDate() - k); return ymd(d); };
@@ -281,24 +278,9 @@
     let streak = 0;
     for (let i = 0; ; i++) { if (daily.get(back(i))) streak++; else if (i) break; }
     const left = now.reduce((s, b) => s + Math.max(0, Store.pages(b) - (+b.at || 0)), 0);
-    const last = b => b.log.at(-1)?.[0], ago = b => { const n = last(b) ? days(last(b)) - 1 : 0; return n ? `Last read ${n === 1 ? 'yesterday' : `${n} days ago`}` : last(b) ? 'Read today' : ''; };
-    const card = b => {
-      const P = Store.pages(b), at = +b.at || 0, pct = P ? Math.min(100, Math.round(at / P * 100)) : 0;
-      return `<article class="nw" style="--avg:${Cover.tint(b)}">
-        <button class="nw-pic" data-act="look" data-id="${b.id}" aria-label="Open ${esc(b.title)}">${Cover.html(b)}</button>
-        <div class="nw-t">
-          <p class="nw-pct" aria-hidden="true">${P ? `${pct}<small>%</small>` : at ? `<small>p.</small>${at}` : '—'}</p>
-          <h3 dir="auto"><button class="plain" data-act="look" data-id="${b.id}">${name(b)}</button></h3>
-          <p class="nw-by lbl" dir="auto">${by(b)}</p>
-          ${progress(b, true)}
-          <p class="nw-ago">${[ago(b), P && at < P && count(P - at, 'page', 'pages') + ' to go'].filter(Boolean).join(' · ')}</p>
-          <div class="acts icos">${ico('finish', b, 'Finished it', 'check', 'solid')}${ico('look', b, 'Open', 'read')}</div>
-        </div></article>`;
-    };
-    put('b-now', `<div class="nw-stats">${[[now.length, now.length === 1 ? 'book open' : 'books open', 'أقرؤها الآن'], [week, 'pages this week', 'صفحات هذا الأسبوع'], [streak, streak === 1 ? 'day in a row' : 'days in a row', 'أيام متتالية'], [left, 'pages to go', 'صفحات باقية']]
+    return `<div class="nw-stats">${[[week, 'pages this week', 'صفحات هذا الأسبوع'], [streak, streak === 1 ? 'day in a row' : 'days in a row', 'أيام متتالية'], [left, 'pages to go', 'صفحات باقية']]
         .map(([n, en, a]) => `<p><b>${n.toLocaleString('en')}</b><span>${en} / <span lang="ar" class="ar">${a}</span></span></p>`).join('')}
-        <button class="btn" data-act="reports">${bi('Reading report')}</button></div>
-      <div class="nw-list">${now.map(card).join('')}</div>`);
+        <button class="btn" data-act="reports">${bi('Reading report')}</button></div>`;
   }
 
   // Manga Reading List
@@ -311,7 +293,7 @@
         ${b.read === 'reading' ? progress(b, true) : `<p class="lbl">${have(b) ? 'On your shelf' : 'Not bought yet'}</p>`}
         <div class="acts icos">${b.read === 'reading' ? ico('finish', b, 'Finished it', 'check', 'solid') : ico('start', b, 'Start reading', 'read', 'solid')}${icoMover(b)}</div></article>`;
     const part = (en, ar, list) => list.length ? `<h3 class="mg-h">${en} / <span lang="ar" class="ar">${ar}</span> <i>${list.length}</i></h3><div class="mg-grid">${list.map(card).join('')}</div>` : '';
-    put('b-read', now.length || later.length ? part('Currently reading', 'أقرؤها الآن', now) + part('Want to read', 'أريد قراءتها', later)
+    put('b-read', now.length || later.length ? (now.length ? readStats(now) : '') + part('Currently reading', 'أقرؤها الآن', now) + part('Want to read', 'أريد قراءتها', later)
       : empty('Your reading list is clear.', 'data-act="quick" data-as="read"', 'Add something to read'));
   }
 
@@ -365,7 +347,7 @@
     if (!$('tabs').firstChild) $('tabs').innerHTML = '<div class="tab-ind" aria-hidden="true"></div>' + SECTIONS.map(([k, l]) => `<a class="lbl" href="#${k}" data-k="${k}">${bi(l)} <i></i></a>`).join('');
     SECTIONS.forEach(([k]) => { const i = $('tabs').querySelector(`[data-k=${k}] i`), n = String(books.filter(is[k]).length); if (i.textContent !== n) i.textContent = n; });
     spy();
-    drawWanted(); drawNow(); drawBuy(); drawLibrary(); drawRead(); drawFix(); drawGo(); drawFoot();
+    drawWanted(); drawBuy(); drawLibrary(); drawRead(); drawFix(); drawGo(); drawFoot();
     $('clearSamples').hidden = !books.some(b => b.sample);
     if (sel && home) document.querySelector(`#${home} button${sel}`)?.focus({ preventScroll: true });
     if (!$('answer').hidden) answer();

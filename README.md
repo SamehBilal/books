@@ -23,7 +23,6 @@ shelf, unfolding sheet and ink reveal, with Arabic where the original has Japane
 | Section | What goes there | Movement from the `templates` repo |
 |---|---|---|
 | Most wanted | The books you want most, new or replacements | 3D Book Shelf (Sumit) |
-| Reading now | Only while a book is being read: pages this week, days in a row, and each open book with its share read | |
 | Want to buy | Books you don't have yet | Animated Books, hardcover (Marco Barría, Codrops) |
 | Books I have | Everything you own, with finished, lent and "needs a better copy" marks | Reading Room (Pavel Troshkin) |
 | Want to read | Your reading list, owned or not | Manga Reading List |
@@ -106,7 +105,7 @@ Typing in the search box shows the quick answer underneath. Enter, or "All resul
 
 ## Reading progress
 
-"To read" shows the books being read first, under "Currently reading", each with a bar and a box for the page reached; the opened book has the same. Starting a book stores the day (`started`) and the page it starts from; every page typed in after that goes into the book's `log` as `[day, page]`, keeping each day's first and latest entry, and reaching the last page marks it finished. Reports turn the log into "Reading now" (books being read, pages in the last 7 and 30 days, days in a row, average days per book), "How far along each book is", "Pages read each day" for the last 30 days and "Days each book took". Edit has "Started on" and "Page reached" for corrections.
+"To read" shows the books being read first, under "Currently reading", with pages this week, days in a row and pages to go above them, each with a bar and a box for the page reached; the opened book has the same. Starting a book stores the day (`started`) and the page it starts from; every page typed in after that goes into the book's `log` as `[day, page]`, keeping each day's first and latest entry, and reaching the last page marks it finished. Reports turn the log into "Reading now" (books being read, pages in the last 7 and 30 days, days in a row, average days per book), "How far along each book is", "Pages read each day" for the last 30 days and "Days each book took". Edit has "Started on" and "Page reached" for corrections.
 
 ## The site's language
 
