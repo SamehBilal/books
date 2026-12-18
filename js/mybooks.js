@@ -747,6 +747,12 @@ window.MY_READ = [
   [29, ['mine-b18-bukhari'], { cover: 'assets/covers/mine-b18-bukhari.webp', tint: '#c18e5c' }],
   [29, ['mine-b18-ahlam'], { cover: 'assets/covers/mine-b18-ahlam.webp', tint: '#cfcac6' }],
   [29, ['mine-b18-funun'], { cover: 'assets/covers/mine-b18-funun.webp', tint: '#637c8e' }],
+  // Batch 30: what I'm reading on Goodreads, at the page reached there (page counts from Goodreads where mine had none).
+  [30, ['mine-flying'], { read: 'reading', pages: '351', at: '105' }],
+  [30, ['mine-deathpauses'], { read: 'reading', pages: '238', at: '35' }],
+  [30, ['akt-matraqa'], { read: 'reading', pages: '391', at: '43' }],
+  [30, ['mine-solitude'], { read: 'reading', pages: '429', at: '115' }],
+  [30, ['mine-b17-shoemaker'], { read: 'reading' }],
   [18, ['mine-garmendia'], { cover: 'assets/covers/mine-garmendia.webp', tint: '#695d46' }],
   [18, ['mine-mothersland'], { cover: 'assets/covers/mine-mothersland.webp', tint: '#646255' }],
   [18, ['mine-rudin'], { cover: 'assets/covers/mine-rudin.webp', tint: '#736a58' }],

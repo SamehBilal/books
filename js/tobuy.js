@@ -239,3 +239,13 @@ TO_BUY.push(...[
 ].map(([id, title, author, tint, series, volume, translator, publisher, isbn]) => ({
   id, title, author, tint, series, volume, translator, publisher, isbn, topic: 'قصص', language: 'Arabic', own: 'no', buy: true, level: '', cover: `assets/covers/${id}.webp`, batch: 6,
 })));
+// Batch 7: books I'm reading on Goodreads that weren't listed yet. Not to buy: whether I have them is not marked yet.
+TO_BUY.push(...[
+  ['read-midnight', 'The Midnight Library', 'Matt Haig', 'English', '', '', '288', '250'],
+  ['read-whysleep', 'Why We Sleep', 'Matthew Walker', 'English', '', '', '368', '23'],
+  ['read-instahayah', 'انستا حياة', 'محمد صادق', 'Arabic', '', '', '318', '40'],
+  ['read-siege', 'Siege and Storm', 'Leigh Bardugo', 'English', 'Shadow and Bone', '2', '435', '15'],
+  ['read-gilgamesh', 'جلجامش', 'مجهول', 'Arabic', '', '', '', ''],
+].map(([id, title, author, language, series, volume, pages, at]) => ({
+  id, title, author, language, series, volume, pages, at, read: 'reading', own: 'ask', buy: false, level: '', batch: 7,
+})));
