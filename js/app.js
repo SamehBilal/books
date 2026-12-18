@@ -33,7 +33,7 @@
     'Move to': 'انقل إلى', 'Show all': 'اعرض الكل', All: 'الكل', 'Not read': 'لم أقرأه', 'Lent out': 'مُعار', 'Need the original': 'أحتاج الأصل', 'Different edition': 'طبعة مختلفة', 'Old, need new': 'قديم',
     Reports: 'تقارير', 'Add a book to buy': 'أضف كتابًا', 'Add a book you have': 'أضف كتابًا', 'Add something to read': 'أضف كتابًا',
     'I have it': 'عندي', 'I don’t have it': 'ليس عندي', 'Have it': 'عندي', 'Want it': 'أريده', No: 'لا',
-    'Add your first books': 'أضف كتبك', 'Paste a list': 'الصق قائمة', 'Try it with sample books': 'أمثلة',
+    'Add your first books': 'أضف كتبك', 'Paste a list': 'الصق قائمة', 'Try it with sample books': 'أمثلة', 'All results, by category': 'كل النتائج حسب الفئة', 'Reading report': 'تقرير القراءة',
   };
   const bi = en => AR[en] ? `${en} / <span lang="ar" class="ar">${AR[en]}</span>` : en;
   const why = b => have(b) ? `Have it, need ${needs(b).join(' and ')}` : eds(b).some(have) ? 'You have another edition, want this one' : b.own === 'gone' ? 'Had it once, want it back' : 'Don’t have it yet';
@@ -269,6 +269,38 @@
           <span class="rr-slab"></span>${Cover.html(b)}<span class="rr-marks">${marks(b)}</span></button>`).join('')}</div>`).join('') + (list.length < full.length ? `<div class="acts rr-more"><button class="btn cobalt" data-act="liball">${bi('Show all')} <span>(${full.length})</span></button></div>` : ''));
   }
 
+  // Reading now: on the home page, under the most wanted shelf, while a book is open on the nightstand.
+  function drawNow() {
+    const now = books.filter(b => b.read === 'reading').sort((a, b) => (b.log.at(-1)?.[0] || b.started).localeCompare(a.log.at(-1)?.[0] || a.started) || newest(a, b));
+    $('now').hidden = !now.length;
+    if (!now.length) return put('b-now', '');
+    const daily = new Map();
+    for (const b of books) for (const [d, n] of Store.daily(b)) daily.set(d, (daily.get(d) || 0) + n);
+    const ymd = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10), back = k => { const d = new Date(); d.setDate(d.getDate() - k); return ymd(d); };
+    const week = Array.from({ length: 7 }, (x, i) => daily.get(back(i)) || 0).reduce((s, n) => s + n, 0);
+    let streak = 0;
+    for (let i = 0; ; i++) { if (daily.get(back(i))) streak++; else if (i) break; }
+    const left = now.reduce((s, b) => s + Math.max(0, Store.pages(b) - (+b.at || 0)), 0);
+    const last = b => b.log.at(-1)?.[0], ago = b => { const n = last(b) ? days(last(b)) - 1 : 0; return n ? `Last read ${n === 1 ? 'yesterday' : `${n} days ago`}` : last(b) ? 'Read today' : ''; };
+    const card = b => {
+      const P = Store.pages(b), at = +b.at || 0, pct = P ? Math.min(100, Math.round(at / P * 100)) : 0;
+      return `<article class="nw" style="--avg:${Cover.tint(b)}">
+        <button class="nw-pic" data-act="look" data-id="${b.id}" aria-label="Open ${esc(b.title)}">${Cover.html(b)}</button>
+        <div class="nw-t">
+          <p class="nw-pct" aria-hidden="true">${P ? `${pct}<small>%</small>` : at ? `<small>p.</small>${at}` : '—'}</p>
+          <h3 dir="auto"><button class="plain" data-act="look" data-id="${b.id}">${name(b)}</button></h3>
+          <p class="nw-by lbl" dir="auto">${by(b)}</p>
+          ${progress(b, true)}
+          <p class="nw-ago">${[ago(b), P && at < P && count(P - at, 'page', 'pages') + ' to go'].filter(Boolean).join(' · ')}</p>
+          <div class="acts icos">${ico('finish', b, 'Finished it', 'check', 'solid')}${ico('look', b, 'Open', 'read')}</div>
+        </div></article>`;
+    };
+    put('b-now', `<div class="nw-stats">${[[now.length, now.length === 1 ? 'book open' : 'books open', 'أقرؤها الآن'], [week, 'pages this week', 'صفحات هذا الأسبوع'], [streak, streak === 1 ? 'day in a row' : 'days in a row', 'أيام متتالية'], [left, 'pages to go', 'صفحات باقية']]
+        .map(([n, en, a]) => `<p><b>${n.toLocaleString('en')}</b><span>${en} / <span lang="ar" class="ar">${a}</span></span></p>`).join('')}
+        <button class="btn" data-act="reports">${bi('Reading report')}</button></div>
+      <div class="nw-list">${now.map(card).join('')}</div>`);
+  }
+
   // Manga Reading List
   function drawRead() {
     const now = books.filter(b => b.read === 'reading').sort((a, b) => (b.log.at(-1)?.[0] || b.started).localeCompare(a.log.at(-1)?.[0] || a.started) || newest(a, b));
@@ -333,7 +365,7 @@
     if (!$('tabs').firstChild) $('tabs').innerHTML = '<div class="tab-ind" aria-hidden="true"></div>' + SECTIONS.map(([k, l]) => `<a class="lbl" href="#${k}" data-k="${k}">${bi(l)} <i></i></a>`).join('');
     SECTIONS.forEach(([k]) => { const i = $('tabs').querySelector(`[data-k=${k}] i`), n = String(books.filter(is[k]).length); if (i.textContent !== n) i.textContent = n; });
     spy();
-    drawWanted(); drawBuy(); drawLibrary(); drawRead(); drawFix(); drawGo(); drawFoot();
+    drawWanted(); drawNow(); drawBuy(); drawLibrary(); drawRead(); drawFix(); drawGo(); drawFoot();
     $('clearSamples').hidden = !books.some(b => b.sample);
     if (sel && home) document.querySelector(`#${home} button${sel}`)?.focus({ preventScroll: true });
     if (!$('answer').hidden) answer();
@@ -391,9 +423,8 @@
   $('marker').addEventListener('close', () => { if (stale) { stale = false; render(); } });
 
   // ---------- "Do I already have it?" ----------
-  function answer() {
-    const q = $('q').value.trim(), box = $('answer');
-    if (!q) { box.hidden = true; return; }
+  // What the search says about a query: every match, and one line on whether you have it.
+  function judge(q) {
     const hits = Match.search(books, q);
     const same = hits.filter(h => h.score >= 3 || Match.same(h.book, { title: q })).map(h => h.book), exact = [...same];
     // A scanned ISBN is one edition; the others count too.
@@ -410,14 +441,25 @@
       const n = hits.filter(h => have(h.book)).length;
       [kind, head] = ['some', hits[0].score < Match.NEAR ? 'No exact match. Is it one of these?' : hits.length === 1 ? (n ? 'You have a book that matches' : '1 match, and you don’t have it') : `${hits.length} matches, ${n ? `${n} you have` : 'none you have'}`];
     } else [kind, head] = ['none', 'You don’t have it'];
+    return { hits, same, own, wanted, kind, head };
+  }
+  function answer() {
+    const q = $('q').value.trim(), box = $('answer');
+    if (!q) { box.hidden = true; return; }
+    const { hits, same, own, wanted, kind, head } = judge(q);
     box.innerHTML = `<p class="verdict ${kind}">${head}</p>
       <ul>${hits.slice(0, 30).map(({ book: b }) => `<li><button data-act="look" data-id="${b.id}"><span class="mini">${Cover.html(b)}</span><span><b dir="auto">${name(b)}</b><span dir="auto">${by(b)}</span>${edition(b) ? `<em dir="auto">${esc(edition(b))}</em>` : ''}<em>${esc(status(b))}</em></span></button></li>`).join('')}</ul>
-      ${own && !wanted && !enough(own) && !needs(own).length ? `<div class="acts">${ibtn('another', own, 'Want another edition', 'plus')}</div>` : ''}${same.length ? '' : `<div class="acts"><button class="btn small" data-act="add" data-as="buy" data-q>Add to buy list</button><button class="btn small" data-act="add" data-as="own" data-q>Add as a book I have</button></div>`}`;
+      ${own && !wanted && !enough(own) && !needs(own).length ? `<div class="acts">${ibtn('another', own, 'Want another edition', 'plus')}</div>` : ''}${same.length ? '' : `<div class="acts"><button class="btn small" data-act="add" data-as="buy" data-q>Add to buy list</button><button class="btn small" data-act="add" data-as="own" data-q>Add as a book I have</button></div>`}
+      ${hits.length ? `<button class="sr-all" data-act="results">${bi('All results, by category')} <span>(${hits.length})</span> →</button>` : ''}`;
     box.hidden = false;
   }
   $('q').oninput = answer;
   $('q').onfocus = answer;
-  $('find').addEventListener('keydown', e => { if (e.key === 'Escape') { $('q').focus(); $('answer').hidden = true; } });
+  $('find').addEventListener('keydown', e => {
+    if (e.key === 'Escape') { $('q').focus(); $('answer').hidden = true; }
+    // Enter opens the full page of results.
+    if (e.key === 'Enter' && e.target === $('q') && $('q').value.trim()) { e.preventDefault(); ACT.results(); }
+  });
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#find, dialog, #toast')) $('answer').hidden = true; });
   document.addEventListener('keydown', e => {
     if (e.key === '/' && !e.target.closest('input, textarea, select, dialog')) { e.preventDefault(); $('q').focus(); $('q').select(); }
@@ -1005,6 +1047,7 @@
     samples: () => save(SAMPLES.map((b, i) => ({ ...b, sample: true, added: Date.now() - i })), 'Sample books added. Remove them from More.'),
     'clear-samples': () => save([], 'Sample books removed', books.filter(b => b.sample)),
     reports: () => Reports.open(),
+    results: () => { $('answer').hidden = true; Results.open($('q').value.trim()); },
     shopping: () => { drawShopping(); $('shopping').showModal(); },
     fromBookList: () => bringIn(bookListHere()),
     backup, restore: () => $('restoreFile').click(),
@@ -1079,7 +1122,7 @@
   Store.onChange(load);
   navigator.storage?.persist?.();
   // For js/pwa.js: installing, offline, and things sent to the app.
-  window.App = { books: () => books, have, bi, AR, LEVELS, look, toast, openForm, openFile, today, days, act: k => ACT[k](null, document.body) };
+  window.App = { books: () => books, have, bi, AR, LEVELS, look, is, needs, status, edition, name, judge, eds, toast, openForm, openFile, today, days, act: k => ACT[k](null, document.body) };
   // Covers asked for without a connection are looked up when it is back.
   const owed = () => { try { return JSON.parse(localStorage.getItem('covers-owed')) || []; } catch { return []; } };
   function payCovers() {

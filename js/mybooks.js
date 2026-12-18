@@ -730,6 +730,9 @@ window.MY_READ = [
   [26, ['akt-www-3', 'akt-www-5', 'akt-molotov-1', 'akt-molotov-3', 'akt-molotov-4', 'akt-molotov-5', 'akt-molotov-6', 'akt-intro-3', 'akt-intro-5', 'akt-read-1', 'akt-read-2', 'akt-read-3', 'akt-read-9', 'akt-read-15', 'akt-read-19', 'akt-read-21', 'akt-read-22', 'akt-read-23', 'akt-read-24', 'akt-read-25', 'akt-read-26'], { own: 'no', buy: true }],
   [26, ['akt-bley-1', 'akt-bley-2', 'akt-bley-3', 'akt-bley-4', 'akt-bley-5', 'akt-bley-6', 'akt-bley-7', 'akt-bley-8', 'akt-bley-9', 'akt-bley-10', 'akt-bley-11', 'akt-bley-12', 'akt-bley-13', 'akt-bley-14', 'akt-bley-15', 'akt-bley-16', 'akt-bley-18', 'akt-bley-19', 'akt-bley-20', 'akt-after-mokhawzaq', 'akt-after-ayza', 'akt-after-halat', 'akt-read-5', 'akt-read-10', 'akt-read-13', 'akt-read-16', 'akt-read-17'], { own: 'no', buy: false }],
   [27, ['akt-read-1'], { title: 'بين القصرين', series: 'الثلاثية', volume: '1', publisher: 'دار الشروق', year: '2006', isbn: '9789770914915', topic: 'رواية', cover: 'assets/covers/akt-read-1-2.webp', tint: '#b03e2f' }],   // الثلاثية is three books: this is the first, the other two are on To buy (js/tobuy.js batch 5)
+  // Batch 28: باري and ابق حيًا, the تويا copies I have, wait in Better copy for the دار الكرمة edition; that wish replaces their To buy listings.
+  [28, ['mine-bari', 'mine-stayalive'], { newEdition: true, wantEdition: 'دار الكرمة' }],
+  [28, ['buy-211', 'buy-212'], null],
   [18, ['mine-garmendia'], { cover: 'assets/covers/mine-garmendia.webp', tint: '#695d46' }],
   [18, ['mine-mothersland'], { cover: 'assets/covers/mine-mothersland.webp', tint: '#646255' }],
   [18, ['mine-rudin'], { cover: 'assets/covers/mine-rudin.webp', tint: '#736a58' }],

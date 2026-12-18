@@ -145,6 +145,13 @@
     'The app on iPhone and iPad keeps its own list. If you changed anything here, save a backup first and restore it in the app.': 'التطبيق على iPhone وiPad يحتفظ بقائمته الخاصة. إن غيّرت شيئًا هنا فاحفظ نسخة احتياطية أولًا ثم استرجعها في التطبيق.',
     'Open the browser’s menu.': 'افتح قائمة المتصفح.', 'Add to Home screen': 'إضافة إلى الشاشة الرئيسية', 'Most wanted shelf': 'رف الأهم', 'All your books': 'كل كتبك', 'An opened book': 'كتاب مفتوح',
     Search: 'البحث', 'Books to buy': 'كتب للشراء', 'A newer version of this page is ready.': 'نسخة أحدث من الصفحة جاهزة.', 'You’re offline. Your books, search and changes all still work.': 'أنت دون إنترنت. كتبك والبحث والتعديلات كلها تعمل.',
+    // Search results and Reading now
+    'Search results': 'نتائج البحث', 'Close search results': 'أغلق نتائج البحث', 'All results, by category': 'كل النتائج حسب الفئة', 'Where they are': 'أين هي', 'How close the match is': 'مدى التطابق',
+    Authors: 'المؤلفون', Topics: 'الموضوعات', Publishers: 'دور النشر', Languages: 'اللغات', 'Exact match': 'تطابق تام', 'All the words': 'كل الكلمات', 'Some of the words': 'بعض الكلمات',
+    'Had it': 'كان عندي', 'Not mine': 'ليس عندي', 'Every match': 'كل النتائج', 'Type a title, an author or an ISBN.': 'اكتب عنوانًا أو مؤلفًا أو ردمكًا.', 'you have': 'عندك', finished: 'قرأتها',
+    'exact matches': 'تطابق تام', 'exact match': 'تطابق تام', series: 'سلاسل', 'pages together': 'صفحة معًا', author: 'مؤلف', authors: 'مؤلفون', 'Share of each list': 'نصيب كل قائمة', 'Show every match': 'اعرض كل النتائج',
+    'Reading now': 'أقرأ الآن', 'Nothing on any of your lists matches': 'لا شيء في قوائمك يطابق', 'Reading report': 'تقرير القراءة', 'book open': 'أقرؤه الآن', 'books open': 'أقرؤها الآن', 'pages this week': 'صفحات هذا الأسبوع', 'day in a row': 'يوم متتالٍ',
+    'days in a row': 'أيام متتالية', 'pages to go': 'صفحات باقية', 'Last read yesterday': 'قرأت فيه أمس', 'Read today': 'قرأت فيه اليوم',
     // Reports
     'Which books': 'أي الكتب', 'No books on this list yet.': 'لا كتب في هذه القائمة بعد.', 'Reading all that is left takes': 'قراءة كل ما بقي تستغرق', at: 'بمعدل', 'Pages a day': 'صفحات في اليوم',
     'rp:Finished': 'مقروءة', 'rp:Reading': 'أقرؤها', 'rp:Want to read': 'أريد قراءتها', 'rp:Read': 'قرأت', Left: 'باقٍ', Missing: 'ناقصة', 'Need a new copy': 'تحتاج نسخة جديدة', 'To let go': 'للاستغناء',
@@ -216,6 +223,19 @@
     [/^Started (\S+)$/, m => `بدأته ${m[1]}`],
     [/^(\d+) pages a day$/, m => `${m[1]} صفحة يوميًا`],
     [/^about (.+) left$/, m => unit(m[1]) && `باقٍ نحو ${unit(m[1])}`],
+    // results.js and Reading now
+    [/^matches? for “(.+)”$/, m => `للبحث عن «${m[1]}»`],
+    [/^Nothing matches “(.+)”\.$/, m => `لا شيء يطابق «${m[1]}».`],
+    [new RegExp(`^You have ${NUM} of ${NUM}, (\\d+%)$`), m => `عندك ${m[1]} من ${m[2]}، ${m[3]}`],
+    [new RegExp(`^${NUM} of ${NUM} you have$`), m => `عندك ${m[1]} من ${m[2]}`],
+    [new RegExp(`^(.+), (\\d+%) of ${NUM}$`), m => unit(m[1]) && `${unit(m[1])}، ${m[2]} من ${m[3]}`],
+    [new RegExp(`^${NUM} others$`), m => count(m[1], 'other')],
+    [/^(.+) with none written\.$/, m => unit(m[1]) && `${unit(m[1])} بلا قيمة مكتوبة.`],
+    [/^(\d+)% match$/, m => `تطابق ${m[1]}%`],
+    [/^Last read (\d+) days ago$/, m => `آخر قراءة قبل ${count(m[1], 'day')}`],
+    [/^(.+) to go$/, m => unit(m[1]) && `باقٍ ${unit(m[1])}`],
+    [/^Open (.+)$/, m => `افتح ${m[1]}`],
+    [/^(.+): (.+), (\d+)%$/, m => { const a = core(m[1], ctx), b = unit(m[2]); return b && `${a || m[1]}: ${b}، ${m[3]}%`; }],
     // pwa.js
     [/^Saving for offline: (\d+) of (\d+)$/, m => `أحفظ للعمل دون إنترنت: ${m[1]} من ${m[2]}`],
     [/^(\d+) of (\d+) pictures saved\. The rest download when you’re online\.$/, m => `حُفظت ${m[1]} من ${m[2]} صورة. الباقي يُنزَّل حين تتصل.`],
@@ -275,7 +295,7 @@
     if (v == null && mode === 'ar') { ctx = c; v = core(t, c); }
     return v == null ? null : m[1] + v + m[3];
   }
-  const where = el => { const c = []; if (el.closest('#reports, #rpList')) c.push('rp'); const p = el.closest('legend, h3, dt, th'); if (p) c.push(p.localName); return c; };
+  const where = el => { const c = []; if (el.closest('#reports, #rpList, #results')) c.push('rp'); const p = el.closest('legend, h3, dt, th'); if (p) c.push(p.localName); return c; };
   api.t = s => (mode === 'ar' ? say(s, []) : side(s)) ?? s;
 
   // ---------- The glosses ----------

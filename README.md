@@ -23,6 +23,7 @@ shelf, unfolding sheet and ink reveal, with Arabic where the original has Japane
 | Section | What goes there | Movement from the `templates` repo |
 |---|---|---|
 | Most wanted | The books you want most, new or replacements | 3D Book Shelf (Sumit) |
+| Reading now | Only while a book is being read: pages this week, days in a row, and each open book with its share read | |
 | Want to buy | Books you don't have yet | Animated Books, hardcover (Marco Barría, Codrops) |
 | Books I have | Everything you own, with finished, lent and "needs a better copy" marks | Reading Room (Pavel Troshkin) |
 | Want to read | Your reading list, owned or not | Manga Reading List |
@@ -86,7 +87,7 @@ Titles, authors and ISBNs you add or look up are sent to openlibrary.org, and Ar
 ## Code
 - `js/match.js`: search and duplicate detection, English and Arabic. Test with `node tests/match.test.js`.
 - `js/lookup.js`: the online catalogues. `js/import.js`: Goodreads and book-list files. Test with `node tests/import.test.js`.
-- `js/i18n.js`: the site's words in Arabic, English or both.
+- `js/i18n.js`: the site's words in Arabic, English or both. `js/reports.js`: Reports. `js/results.js`: the page of search results.
 - `js/store.js`: saving, and checking of backup files. `js/cover.js`: covers and spines. `js/shelf3d.js`: the 3D shelf. `js/app.js`: the rest.
 - `css/app.css`: page, search and forms. `css/templates.css`: covers, shelf and sections.
 - Fonts (Open Font License): Newsreader, Inter Tight and Instrument Serif; Markazi Text and Noto Sans Arabic for Arabic; Noto Kufi Arabic and Amiri for the Midad look.
@@ -98,6 +99,10 @@ The Codrops designs may be used and built upon, but not republished as they are.
 More → Reports (also in "Books I have", at the foot of the page, and at `index.html?do=reports`) counts what is read and what is left, in books and pages, and charts series, authors, translators, publishers, topics, lengths, years and lists. `js/reports.js` works everything out from the books each time it draws; every bar opens the books behind it, and "Show numbers" turns the charts into tables.
 
 Page counts for the books that come with the page are in `js/pages.js`, by id. A number typed in Edit → Pages wins. Books without a sure number are left out of the page totals, and the report says how many. Marking a book as finished stores that day's date, for the monthly charts.
+
+## Search results
+
+Typing in the search box shows the quick answer underneath. Enter, or "All results, by category" at the bottom of it, opens the full page of results (`js/results.js`, drawn like Reports): how many match and what share you have, have on the buy list and have finished; one bar cut by list; then bars by reading, how close the match is, author, series, topic, publisher and language, each with its count and percentage. Pressing a bar keeps only those books in the list below, which groups them by list; each book shows how close it is to what was typed.
 
 ## Reading progress
 
