@@ -753,6 +753,9 @@ window.MY_READ = [
   [30, ['akt-matraqa'], { read: 'reading', pages: '391', at: '43' }],
   [30, ['mine-solitude'], { read: 'reading', pages: '429', at: '115' }],
   [30, ['mine-b17-shoemaker'], { read: 'reading' }],
+  // Batch 31: of those added from Goodreads, I have all but جلجامش.
+  [31, ['read-midnight', 'read-whysleep', 'read-instahayah', 'read-siege'], { own: 'yes' }],
+  [31, ['read-gilgamesh'], { own: 'no' }],
   [18, ['mine-garmendia'], { cover: 'assets/covers/mine-garmendia.webp', tint: '#695d46' }],
   [18, ['mine-mothersland'], { cover: 'assets/covers/mine-mothersland.webp', tint: '#646255' }],
   [18, ['mine-rudin'], { cover: 'assets/covers/mine-rudin.webp', tint: '#736a58' }],
