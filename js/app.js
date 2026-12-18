@@ -453,6 +453,8 @@
       ${hits.length ? `<button class="sr-all" data-act="results">${bi('All results, by category')} <span>(${hits.length})</span> →</button>` : ''}`;
     box.hidden = false;
   }
+  // The example in "Add a list of books" is in the site's language, or both.
+  { const t = document.querySelector('#bulk textarea[name=list]'), ex = { en: 'Dune - Frank Herbert\nThe Stranger - Albert Camus', ar: 'أولاد حارتنا - نجيب محفوظ\nيوتوبيا - أحمد خالد توفيق' }; if (t && ex[I18N.mode]) t.placeholder = ex[I18N.mode]; }
   $('q').oninput = answer;
   $('q').onfocus = answer;
   $('find').addEventListener('keydown', e => {
@@ -484,7 +486,7 @@
         ${rise(`<p class="pg-status">${esc(status(b))}.</p>`)}
         ${rise(facts(b) && `<dl>${facts(b)}</dl>`)}
         ${rise(`<div class="acts">${main}${toBuy ? links(b) : ''}${toBuy ? ibtn('links', b, 'Store link', 'link') : ''}${ibtn('edit', b, 'Edit', 'pen')}${eds(b).length ? ibtn('eds', b, 'Editions', 'layers').replace('Editions', `Editions (${eds(b).length + 1}) / <span lang="ar" class="ar">الطبعات</span>`) : ''}<span class="pg-move">${glyph('move')}${mover(b)}</span></div>`)}
-        ${rise(`<p class="pg-links lbl">Reviews: <a href="https://www.goodreads.com/search?q=${encodeURIComponent(`${b.title} ${b.author}`.trim())}" target="_blank" rel="noopener">Goodreads</a> / <a href="https://www.abjjad.com/search?kw=${encodeURIComponent(b.title)}" target="_blank" rel="noopener" lang="ar" class="ar">أبجد</a></p>`)}</div>`,
+        ${rise(`<p class="pg-links lbl">Reviews: <a href="https://www.goodreads.com/search?q=${encodeURIComponent(`${b.title} ${b.author}`.trim())}" target="_blank" rel="noopener">Goodreads</a> / <a href="https://www.abjjad.com/search?kw=${encodeURIComponent(b.title)}" target="_blank" rel="noopener" lang="ar" class="ar">${I18N.mode === 'en' ? 'Abjjad' : 'أبجد'}</a></p>`)}</div>`,
       `<div class="pg-cover"><div class="poster">${Cover.html(b)}</div></div>`],
       [`<div class="pg"><h3>The book</h3><div class="togs">${have(b)
           ? onoff(b, 'original', 'It’s a copy, need the original', 'copy') + onoff(b, 'newEdition', 'Swap for another edition', 'layers') + onoff(b, 'fresh', 'Old, need a new one', 'renew') + onoff(b, 'letgo', 'Get rid of it', 'out')
