@@ -226,3 +226,10 @@ TO_BUY.push(...[
 ].map(([id, title, author, tint, publisher, isbn]) => ({
   id, title, author, tint, publisher, isbn, wantEdition: publisher, language: 'العربية', own: 'no', buy: true, level: 'maybe', cover: `assets/covers/${id}.webp`, batch: 4,
 })));
+// Batch 5: the rest of نجيب محفوظ's الثلاثية, beside بين القصرين (akt-read-1), in the same دار الشروق edition.
+TO_BUY.push(...[
+  ['buy-213', 'قصر الشوق', 'نجيب محفوظ', '#717065', 'الثلاثية', '2', '', 'دار الشروق', '9789770914984'],
+  ['buy-214', 'السكرية', 'نجيب محفوظ', '#437952', 'الثلاثية', '3', '', 'دار الشروق', '9789770914977'],
+].map(([id, title, author, tint, series, volume, translator, publisher, isbn]) => ({
+  id, title, author, tint, series, volume, translator, publisher, isbn, year: '2006', topic: 'رواية', language: 'Arabic', own: 'no', buy: true, level: '', cover: `assets/covers/${id}.webp`, batch: 5,
+})));
