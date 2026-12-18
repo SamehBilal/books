@@ -233,3 +233,9 @@ TO_BUY.push(...[
 ].map(([id, title, author, tint, series, volume, translator, publisher, isbn]) => ({
   id, title, author, tint, series, volume, translator, publisher, isbn, year: '2006', topic: 'رواية', language: 'Arabic', own: 'no', buy: true, level: '', cover: `assets/covers/${id}.webp`, batch: 5,
 })));
+// Batch 6: the tenth book of كتاب المعتكف الكتابي, beside the nine I have.
+TO_BUY.push(...[
+  ['buy-215', 'تذكرة واحدة للحياة', 'المعتكف الكتابي', '#abbebf', 'كتاب المعتكف الكتابي', '10', '', 'ليان', ''],
+].map(([id, title, author, tint, series, volume, translator, publisher, isbn]) => ({
+  id, title, author, tint, series, volume, translator, publisher, isbn, topic: 'قصص', language: 'Arabic', own: 'no', buy: true, level: '', cover: `assets/covers/${id}.webp`, batch: 6,
+})));
