@@ -1,6 +1,6 @@
 (function () {
   const $ = id => document.getElementById(id), esc = Cover.esc;
-  let books = [], libFilter = 'all', fixFilter = 'all', fixPick = null, rowSize = 0, buyFilter = 'all', libSeries = '', libAll = false, buyAll = false;
+  let books = [], libFilter = 'all', fixFilter = 'all', fixPick = null, rowSize = 0, buyFilter = 'all', libSeries = '', libAll = false, buyAll = false, readAll = false;
   const byId = id => books.find(b => b.id === id);
 
   // ---------- What each book is ----------
@@ -286,14 +286,14 @@
   // Manga Reading List
   function drawRead() {
     const now = books.filter(b => b.read === 'reading').sort((a, b) => (b.log.at(-1)?.[0] || b.started).localeCompare(a.log.at(-1)?.[0] || a.started) || newest(a, b));
-    const later = books.filter(b => b.read === 'want').sort(newest);
+    const wants = books.filter(b => b.read === 'want').sort(newest), later = readAll || wants.length <= 30 ? wants : wants.slice(0, 24);
     const card = b => `<article class="mg ${b.read === 'reading' ? 'now' : ''}" style="--avg:${Cover.tint(b)}">
         <div class="mg-pic" data-act="look" data-id="${b.id}" aria-hidden="true">${Cover.html(b)}</div>
         <h3 dir="auto"><button class="plain" data-act="look" data-id="${b.id}">${name(b)}</button></h3>
         ${b.read === 'reading' ? progress(b, true) : `<p class="lbl">${have(b) ? 'On your shelf' : 'Not bought yet'}</p>`}
         <div class="acts icos">${b.read === 'reading' ? ico('finish', b, 'Finished it', 'check', 'solid') : ico('start', b, 'Start reading', 'read', 'solid')}${icoMover(b)}</div></article>`;
-    const part = (en, ar, list) => list.length ? `<h3 class="mg-h">${en} / <span lang="ar" class="ar">${ar}</span> <i>${list.length}</i></h3><div class="mg-grid">${list.map(card).join('')}</div>` : '';
-    put('b-read', now.length || later.length ? (now.length ? readStats(now) : '') + part('Currently reading', 'أقرؤها الآن', now) + part('Want to read', 'أريد قراءتها', later)
+    const part = (en, ar, list, n = list.length) => list.length ? `<h3 class="mg-h">${en} / <span lang="ar" class="ar">${ar}</span> <i>${n}</i></h3><div class="mg-grid">${list.map(card).join('')}</div>` : '';
+    put('b-read', now.length || later.length ? (now.length ? readStats(now) : '') + part('Currently reading', 'أقرؤها الآن', now) + part('Want to read', 'أريد قراءتها', later, wants.length) + (later.length < wants.length ? `<div class="acts rr-more"><button class="btn cobalt" data-act="readall">${bi('Show all')} <span>(${wants.length})</span></button></div>` : '')
       : empty('Your reading list is clear.', 'data-act="quick" data-as="read"', 'Add something to read'));
   }
 
@@ -1025,6 +1025,7 @@
     tog: (b, el) => change(b, { [el.dataset.k]: !b[el.dataset.k], ...(el.dataset.k === 'buy' && b.buy ? { top: false } : {}) }),
     reading: (b, el) => change(b, { read: b.read === el.dataset.v ? '' : el.dataset.v }),
     lib: (b, el) => { libFilter = el.dataset.k; libAll = false; redraw(drawLibrary, 'chips', el); },
+    readall: () => { const at = $('b-read').querySelectorAll('.mg').length; readAll = true; drawRead(); dispatchEvent(new Event('drawn')); $('b-read').querySelectorAll('.mg')[at]?.querySelector('.plain').focus({ preventScroll: true }); },
     liball: () => { const at = $('b-library').querySelectorAll('.rr-book').length; libAll = true; drawLibrary(); dispatchEvent(new Event('drawn')); $('b-library').querySelectorAll('.rr-book')[at]?.focus({ preventScroll: true }); },
     fixtab: (b, el) => { fixFilter = el.dataset.k; redraw(drawFix, 'fixTabs', el); },
     bulk: () => { $('bulkForm').reset(); $('bulkForm').oninput(); $('bulk').showModal(); },

@@ -3,18 +3,21 @@
 (function (root) {
   const STOP = new Set(['the', 'a', 'an', 'of', 'and', 'in', 'to']);
 
-  function norm(s) {
-    return String(s || '').normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+  // Each string is cleaned once: a big import compares thousands of books against thousands.
+  const memo = fn => { const seen = new Map(); return s => { s = String(s || ''); let v = seen.get(s); if (v === undefined) { if (seen.size > 50000) seen.clear(); v = fn(s); seen.set(s, v); } return v; }; };
+  const norm = memo(function (s) {
+    return s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
       .replace(/ـ/g, '').replace(/[ٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
       .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
       .replace(/['’`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  }
+  });
 
-  function tokens(s) {
+  // Callers only read the list, never change it, so one list per string is shared.
+  const tokens = memo(function (s) {
     const all = norm(s).split(' ').filter(Boolean).map(t => (t.length > 4 && t.startsWith('ال') ? t.slice(2) : t));
     const kept = all.filter(t => !STOP.has(t));
     return kept.length ? kept : all;
-  }
+  });
 
   function distance(a, b, max) {
     if (Math.abs(a.length - b.length) > max) return max + 1;
@@ -29,6 +32,16 @@
     return prev[b.length];
   }
 
+  // distance(a, b, 1) <= 1 in one pass: one letter changed, added or dropped at most.
+  function oneEdit(a, b) {
+    if (a === b) return true;
+    if (a.length < b.length) [a, b] = [b, a];
+    if (a.length - b.length > 1) return false;
+    let i = 0;
+    while (i < b.length && a[i] === b[i]) i++;
+    return a.length === b.length ? a.slice(i + 1) === b.slice(i + 1) : a.slice(i + 1) === b.slice(i);
+  }
+
   const isNum = t => /^\d+$/.test(t);
 
   // How well one typed word fits one stored word, 0 to 1. Numbers must be exact or a prefix.
@@ -36,7 +49,7 @@
     if (q === t) return 1;
     if (q.length >= 2 && t.startsWith(q)) return 0.9;
     if (isNum(q) || isNum(t)) return 0;
-    if (q.length >= 4 && t.length >= 4 && distance(q, t, 1) <= 1) return 0.75;
+    if (q.length >= 4 && t.length >= 4 && oneEdit(q, t)) return 0.75;
     if (q.length >= 7 && distance(q, t, 2) <= 2) return 0.65;
     if (q.length >= 4 && t.includes(q)) return 0.6;
     return 0;
@@ -80,24 +93,28 @@
   }
 
   const mainTitle = s => String(s || '').split(/[:(–—]/)[0];
-  const covers = (a, b) => a.every(x => b.some(y => x === y || (x.length >= 4 && !isNum(x) && !isNum(y) && distance(x, y, 1) <= 1)));
+  const covers = (a, b) => a.every(x => b.some(y => x === y || (x.length >= 4 && !isNum(x) && !isNum(y) && oneEdit(x, y))));
   const sameWords = (a, b) => a.length > 0 && b.length > 0 && covers(a, b) && covers(b, a);
 
   // Same work, whatever the edition: equal ISBN, or the same title by a compatible author.
+  // What same() needs of one book, worked out once per title, volume and ISBN.
+  const facts = memo(key => {
+    const [title, volume, isbn] = key.split('\u0001'), t = tokens(title);
+    return { isbn: isbn13(isbn), t, nums: [...t.filter(isNum), ...tokens(volume)].sort().join(), comic: /مصوره|كوميكس/.test(norm(title)),
+      main: tokens(mainTitle(title)), whole: norm(mainTitle(title)) === norm(title) };
+  });
+  const factsOf = x => facts(`${x.title || ''}\u0001${x.volume || ''}\u0001${x.isbn || ''}`);
   function same(a, b) {
-    const ia = isbn13(a.isbn), ib = isbn13(b.isbn);
-    if (ia && ia === ib) return true;
-    const ta = tokens(a.title), tb = tokens(b.title);
-    const nums = (t, v) => [...t.filter(isNum), ...tokens(v)].sort().join();
-    const na = nums(ta, a.volume), nb = nums(tb, b.volume);
+    const fa = factsOf(a), fb = factsOf(b);
+    if (fa.isbn && fa.isbn === fb.isbn) return true;
+    const ta = fa.t, tb = fb.t, na = fa.nums, nb = fb.nums;
     if (na && nb && na !== nb) return false;
     // The comic made from a novel is another book.
-    const comic = x => /مصوره|كوميكس/.test(norm(x.title));
-    if (comic(a) !== comic(b)) return false;
+    if (fa.comic !== fb.comic) return false;
     const full = sameWords(ta, tb);
-    const ma = tokens(mainTitle(a.title)), mb = tokens(mainTitle(b.title));
+    const ma = fa.main, mb = fb.main;
     // "Dune" and "Dune: Deluxe Edition" are one book; two different subtitles are not.
-    const oneHasSubtitle = norm(mainTitle(a.title)) === norm(a.title) || norm(mainTitle(b.title)) === norm(b.title);
+    const oneHasSubtitle = fa.whole || fb.whole;
     if (!full && !(oneHasSubtitle && sameWords(ma, mb))) return false;
     const aa = tokens(a.author), ab = tokens(b.author);
     if (!aa.length || !ab.length) return true;
@@ -109,7 +126,7 @@
 
   // Editions of one work, found fast: books are sorted into boxes by their main title once, then compared inside the box.
   function editions(books) {
-    const key = b => tokens(mainTitle(b.title)).sort().join(' '), box = new Map();
+    const key = b => [...tokens(mainTitle(b.title))].sort().join(' '), box = new Map();
     books.forEach(b => { const k = key(b); box.has(k) ? box.get(k).push(b) : box.set(k, [b]); });
     return b => (box.get(key(b)) || []).filter(x => x !== b && x.id !== b.id && same(x, b));
   }

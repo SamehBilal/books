@@ -11,6 +11,7 @@ Dummy books for trying the design are in `js/samples.js`. They no longer load by
 Deleted ones stay deleted. To add more books later, give them the next `batch` number: browsers that already have the earlier ones get only the new batch. The first list and covers (`assets/covers/`) come from the `ahmed-khaled-tawfik` project; the cover art belongs to its publishers.
 
 `js/tobuy.js` does the same for 198 books in "To buy", marked Maybe. Different editions of one title are separate, with the edition noted.
+`js/goodreads.js` brings in the Goodreads library export (2,282 books): the books not here yet go in through `TO_BUY` (batch 8), want to read ones as not owned, read ones as not marked yet, owned ones as books I have, each linked to its Goodreads page; books already here get their Goodreads reading (read with the day, want to read, owned) as `MY_READ` batch 32.
 
 ## Moving books between lists
 **Move to** is on every card and in the opened book: To buy, I have, To read, Better copy, Let go, Most wanted. Each move can be undone.
