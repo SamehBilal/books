@@ -706,6 +706,9 @@ for (const [batch, list] of [[2, [
   ['mine-b19-morning', 'صباح استثنائي كل يوم', 'ديمون زهاريس', '', '', '', '', 'تنمية ذاتية'],
   ['mine-b19-pleasing', 'توقف عن إرضاء الآخرين', 'باتريك كينغ', '', '', '', '', 'تنمية ذاتية'],
   ['mine-b19-babylon', 'أغنى رجل في بابل', 'جورج كلاسون', '', '', '', '', 'مال'],
+]], [20, [
+  ['mine-b20-hamel', 'أنا حامل', 'ياسمين شاهين', '', '', '', '', ''],
+  ['mine-b20-taghiya', 'ليلة سقوط الطاغية', 'محمد أبو العمايم', '', '', '', '', ''],
 ]]]) MY_BOOKS.push(...list.map(([id, title, author, translator, publisher, year, isbn, topic, tint = '', series = '', volume = '', read = '', extra = {}]) => ({
   id, title, author, translator, publisher, year, isbn, topic, tint, series, volume, read, language: 'العربية', own: 'yes', batch, cover: tint && `assets/covers/${id}.webp`, ...extra,
 })));
@@ -801,3 +804,5 @@ window.MY_READ = [
 ];
 // Batch 10: the new covers again, for copies that were already listed under another id (ابنة الحظ was).
 MY_READ.push(...MY_READ.filter(r => r[0] < 10 && r[2]?.cover && r[1][0].startsWith('mine-')).map(([, ids, patch]) => [10, ids, patch]));
+// Batch 34: books already listed (to read from Goodreads, or read) that are mine: فردقان, النبي المفقود أخناتون, انستا حياة, ثاني أكسيد الحب, أنت: فليبدأ العبث, أقسى من الموت.
+MY_READ.push([34, ['gr-42600074', 'gr-60306915', 'read-instahayah', 'gr-37844201', 'gr-33625117', 'gr-240669405'], { own: 'yes' }]);
