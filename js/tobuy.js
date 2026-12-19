@@ -249,3 +249,20 @@ TO_BUY.push(...[
 ].map(([id, title, author, language, series, volume, pages, at]) => ({
   id, title, author, language, series, volume, pages, at, read: 'reading', own: 'ask', buy: false, level: '', batch: 7,
 })));
+// Batch 9: the rest of two series I have some of: العلماء صغار السن (I have 1 and 11) and كل شيء عن (I have the others, js/mybooks.js batch 21).
+TO_BUY.push(...[
+  ['buy-scientists-2', 'العلماء صغار السن', 'نوري فيتاشي', '', 'العلماء صغار السن', 2],
+  ['buy-scientists-3', 'العلماء صغار السن', 'نوري فيتاشي', '', 'العلماء صغار السن', 3],
+  ['buy-scientists-4', 'العلماء صغار السن', 'نوري فيتاشي', '', 'العلماء صغار السن', 4],
+  ['buy-scientists-5', 'العلماء صغار السن', 'نوري فيتاشي', '', 'العلماء صغار السن', 5],
+  ['buy-scientists-6', 'العلماء صغار السن', 'نوري فيتاشي', '', 'العلماء صغار السن', 6],
+  ['buy-scientists-7', 'العلماء صغار السن', 'نوري فيتاشي', '', 'العلماء صغار السن', 7],
+  ['buy-scientists-8', 'العلماء صغار السن', 'نوري فيتاشي', '', 'العلماء صغار السن', 8],
+  ['buy-scientists-9', 'العلماء صغار السن', 'نوري فيتاشي', '', 'العلماء صغار السن', 9],
+  ['buy-scientists-10', 'العلماء صغار السن', 'نوري فيتاشي', '', 'العلماء صغار السن', 10],
+  ['buy-scientists-12', 'العلماء صغار السن', 'نوري فيتاشي', '', 'العلماء صغار السن', 12],
+  ['buy-kul-2', 'كل شيء عن عجائب الكيمياء', '', 'علوم', 'كل شيء عن', 2],
+  ['buy-kul-15', 'كل شيء عن مجموعة من أشهر المخترعين ومخترعاتهم', '', 'علوم', 'كل شيء عن', 15],
+].map(([id, title, author, topic, series, volume]) => ({
+  id, title, author, topic, series, volume: String(volume), language: 'Arabic', own: 'no', buy: true, level: '', batch: 9,
+})));
