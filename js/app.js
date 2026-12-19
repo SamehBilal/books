@@ -1166,8 +1166,10 @@
     // A book from js/mybooks.js that was already listed (to buy, not marked yet) kept that listing's id,
     // but took its cover from js/mybooks.js: found by that cover then.
     const find = id => books.find(x => x.id === id) || books.find(x => x.cover === `assets/covers/${id}.webp`);
-    for (const [, ids, patch = { read: 'done' }] of MY_READ.filter(r => r[0] > had)) for (const id of ids) {
+    for (const [, ids, all = { read: 'done' }, fill] of MY_READ.filter(r => r[0] > had)) for (const id of ids) {
       const x = find(id), b = x && (changed.get(x.id) || x);
+      // 'fill' only fills what's empty: a cover the book already has (found or added by hand) stays.
+      const patch = fill === 'fill' && all && b ? Object.fromEntries(Object.entries(all).filter(([k]) => !b[k] && !(k === 'tint' && b.cover))) : all;
       // null takes a listing off, unless it was bought by then; 'delete' takes it off anyway (a book listed by mistake).
       if (patch === null || patch === 'delete') { if (b && (patch === 'delete' || !have(b))) { gone.add(b.id); changed.delete(b.id); } continue; }
       if (b && !gone.has(b.id) && Object.keys(patch).some(k => b[k] !== patch[k])) changed.set(b.id, { ...b, ...patch });
