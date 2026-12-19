@@ -793,6 +793,9 @@ for (const [batch, list] of [[2, [
   ['mine-b22-troy', 'Troy', '', '', 'HarperCollins', '', '', '', '', 'Collins Classics', '', '', { language: 'English' }],
 ]], [23, [
   ['mine-b23-lovecraft', 'Selected Stories', 'H. P. Lovecraft', '', 'HarperCollins', '', '', 'رعب', '', 'Collins Classics', '', '', { language: 'English' }],
+]], [24, [
+  ['mine-b24-prophet', 'The Prophet', 'Kahlil Gibran', '', 'HarperCollins', '', '', '', '', 'Collins Classics', '', '', { language: 'English' }],
+  ['mine-b24-1984', 'Nineteen Eighty-Four', 'George Orwell', '', 'HarperCollins', '', '', 'رواية', '', 'Collins Classics', '', '', { language: 'English' }],
 ]]]) MY_BOOKS.push(...list.map(([id, title, author, translator, publisher, year, isbn, topic, tint = '', series = '', volume = '', read = '', extra = {}]) => ({
   id, title, author, translator, publisher, year, isbn, topic, tint, series, volume, read, language: 'العربية', own: 'yes', batch, cover: tint && `assets/covers/${id}.webp`, ...extra,
 })));
@@ -897,3 +900,6 @@ MY_READ.push([35, ['gr-34268', 'gr-54479', 'gr-20814879', 'gr-17245', 'gr-623395
 // Batch 36: more Collins Classics on the Goodreads list. 20,000 Leagues is already the HarperCollins edition; I have it in Arabic too (mine-leagues).
 MY_READ.push([36, ['gr-1934', 'gr-10210', 'gr-2956', 'gr-11344931'], { own: 'yes', series: 'Collins Classics', publisher: 'HarperCollins', isbn: '', year: '' }],
   [36, ['gr-8618596'], { own: 'yes', series: 'Collins Classics', volume: '' }]);
+// Batch 37: twelve more Collins Classics, ten of them on the Goodreads list. White Fang there is already the Collins edition.
+MY_READ.push([37, ['gr-153747', 'gr-8829005', 'gr-2494', 'gr-12997379', 'gr-348914', 'gr-2998', 'gr-8829007', 'gr-8909', 'gr-5297'], { own: 'yes', series: 'Collins Classics', publisher: 'HarperCollins', isbn: '', year: '' }],
+  [37, ['gr-23018881'], { own: 'yes', series: 'Collins Classics' }]);
