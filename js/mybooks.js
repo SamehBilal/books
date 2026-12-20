@@ -903,3 +903,12 @@ MY_READ.push([36, ['gr-1934', 'gr-10210', 'gr-2956', 'gr-11344931'], { own: 'yes
 // Batch 37: twelve more Collins Classics, ten of them on the Goodreads list. White Fang there is already the Collins edition.
 MY_READ.push([37, ['gr-153747', 'gr-8829005', 'gr-2494', 'gr-12997379', 'gr-348914', 'gr-2998', 'gr-8829007', 'gr-8909', 'gr-5297'], { own: 'yes', series: 'Collins Classics', publisher: 'HarperCollins', isbn: '', year: '' }],
   [37, ['gr-23018881'], { own: 'yes', series: 'Collins Classics' }]);
+// Batch 38: covers found by the site's own search (Open Library, archive.org) for books that had none; only where a book still has none.
+MY_READ.push(
+  [38, ['mine-b19-fullempty'], { cover: 'assets/covers/mine-b19-fullempty.webp', tint: '#f5cdcc' }, 'fill'],
+  [38, ['mine-b22-protocols'], { cover: 'assets/covers/mine-b22-protocols.webp', tint: '#201817' }, 'fill'],
+  [38, ['mine-b24-prophet'], { cover: 'assets/covers/mine-b24-prophet.webp', tint: '#cdb898' }, 'fill'],
+  [38, ['read-midnight'], { cover: 'assets/covers/read-midnight.webp', tint: '#292f41' }, 'fill'],
+  [38, ['read-whysleep'], { cover: 'assets/covers/read-whysleep.webp', tint: '#0f2a4a' }, 'fill'],
+  [38, ['akt-read-10'], { cover: 'assets/covers/akt-read-10.webp', tint: '#baa29b' }, 'fill'],
+);
