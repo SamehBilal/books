@@ -1321,3 +1321,34 @@ MY_READ.push([58, ['mine-b35-89'], { title: 'الدعوات المأثورة: ا
 MY_READ.push([58, ['mine-b35-91'], { author: 'عبد الحميد كشك' }]);
 // Batch 59: the title is المأثورات after all.
 MY_READ.push([59, ['mine-b35-89'], { title: 'الدعوات المأثورات: اللهم' }]);
+// Batch 61: covers the site's own cover search found for books I have, checked by eye (2026-12-20).
+MY_READ.push(...[
+  ['mine-b25-bashmuri', '#898989'],
+  ['mine-b27-digitalfortress', '#838c65'],
+  ['mine-b27-ikigai', '#95becb'],
+  ['mine-b27-lambs', '#d4d5dd'],
+  ['mine-b27-leader', '#cd9b81'],
+  ['mine-b27-marriage', '#b1b09d'],
+  ['mine-b27-moretales', '#535457'],
+  ['mine-b27-pygmalion', '#717f7c'],
+  ['mine-b27-roommate', '#a17a81'],
+  ['mine-b27-songwhale', '#324e5a'],
+  ['mine-b27-tempwife', '#5e3e50'],
+  ['mine-b27-walk', '#8a6d53'],
+  ['mine-b27-wrongbride', '#6e5b59'],
+  ['mine-b28-petitprince', '#91856c'],
+  ['mine-b30-diyana', '#c9c9c9'],
+  ['mine-b30-hausa', '#bdcab5'],
+  ['mine-b30-imta', '#4f4c55'],
+  ['mine-b30-masudi', '#efefef'],
+  ['mine-b33-ghazal', '#a9a8a8'],
+  ['mine-b33-kul', '#d8d8d8'],
+  ['mine-b33-shath', '#dbdbdb'],
+  ['mine-b34-rasail', '#f4f1e9'],
+  ['mine-b34-shaytan', '#e4e4e4'],
+  ['mine-b35-17', '#bfbfbf'],
+  ['mine-b35-65', '#b6d5e3'],
+  ['mine-b35-74', '#a29071'],
+  ['mine-b35-89', '#f0f0f0'],
+  ['mine-b35-91', '#efd2ad'],
+].map(([id, tint]) => [61, [id], { cover: `assets/covers/${id}.webp`, tint }]));
