@@ -1182,3 +1182,7 @@ MY_READ.push([50, ['alamiya-78'], { own: 'no', buy: true, level: '' }]);
 MY_READ.push([52, ['gr-48759859', 'gr-28816829', 'gr-3280293'], { own: 'yes' }]);
 // Batch 53: الجريمة العثمانية and الباحث عن الذهب are mine.
 MY_READ.push([53, ['gr-56481752', 'gr-13569397'], { own: 'yes' }]);
+// Batch 54: نساء مغاربيات is really نساء محاربات by صوفي عبد الله (مكتبة الأسرة 2017), with its cover.
+MY_READ.push([54, ['mine-b33-maghribiyat'], { title: 'نساء محاربات', author: 'صوفي عبد الله', year: '2017', series: 'مكتبة الأسرة', topic: 'أدب', cover: 'assets/covers/mine-b33-maghribiyat.webp', tint: '#767c91' }]);
+// Batch 55: حياة المسيح (the untitled spine at the bottom of the stack) is mine.
+MY_READ.push([55, ['gr-6048335'], { own: 'yes' }]);
