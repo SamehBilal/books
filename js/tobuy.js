@@ -266,3 +266,14 @@ TO_BUY.push(...[
 ].map(([id, title, author, topic, series, volume]) => ({
   id, title, author, topic, series, volume: String(volume), language: 'Arabic', own: 'no', buy: true, level: '', batch: 9,
 })));
+// Batch 10: books whose covers I found (2026-12-20). ألف ليلة وليلة 3 and 4 are the الدار المصرية اللبنانية set; Goodreads has 1 and 2 to read.
+TO_BUY.push(...[
+  ['buy-karawan', 'دعاء الكروان', 'طه حسين', '#676d6c', '', '', 'الدار المصرية اللبنانية', 'رواية'],
+  ['buy-ayyam', 'الأيام', 'طه حسين', '#7b6b57', '', '', 'الدار المصرية اللبنانية', 'سيرة'],
+  ['buy-ecstasy', 'اكستاسي: 65 يوم في وسط الظلام', 'عبد الهادي العشان', '#101010', '', '', '', 'رواية'],
+  ['buy-zilnaeem', 'ظل النعيم', 'دعاء عبد الرحمن', '#444e50', 'داو', '2', 'عصير الكتب', 'رواية'],
+  ['buy-alflayla-3', 'ألف ليلة وليلة، الجزء الثالث', 'مجهول', '#5c5746', 'ألف ليلة وليلة', '3', 'الدار المصرية اللبنانية', ''],
+  ['buy-alflayla-4', 'ألف ليلة وليلة، الجزء الرابع', 'مجهول', '#776f59', 'ألف ليلة وليلة', '4', 'الدار المصرية اللبنانية', ''],
+].map(([id, title, author, tint, series, volume, publisher, topic]) => ({
+  id, title, author, tint, series, volume, publisher, topic, wantEdition: publisher, language: 'Arabic', own: 'no', buy: true, level: '', cover: `assets/covers/${id}.webp`, batch: 10,
+})));

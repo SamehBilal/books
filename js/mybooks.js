@@ -1027,3 +1027,5 @@ MY_READ.push(
   [40, ['gr-38376078'], { cover: 'assets/covers/gr-38376078.webp', tint: '#cc9095' }],
   [40, ['gr-35494467'], { cover: 'assets/covers/gr-35494467-2.webp', tint: '#3f92cb' }],
 );
+// Batch 41: شمياطس, the cover of my copy.
+MY_READ.push([41, ['mine-b17-shamyatis'], { cover: 'assets/covers/mine-b17-shamyatis-2.webp', tint: '#3d443a' }]);
