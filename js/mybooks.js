@@ -854,6 +854,10 @@ for (const [batch, list] of [[2, [
   ['mine-b27-kingwrath', 'King of Wrath', 'Ana Huang', '', '', '', '', 'رواية', '', 'Kings of Sin', '1', '', { language: 'English' }],
   ['mine-b27-kinggreed', 'King of Greed', 'Ana Huang', '', '', '', '', 'رواية', '', 'Kings of Sin', '3', '', { language: 'English' }],
   ['mine-b27-lambs', 'Lambs\' Tales from Shakespeare', 'Charles Lamb, Mary Lamb', '', '', '', '', '', '', '', '', '', { language: 'English' }],
+]], [28, [
+  ['mine-b28-mursi', 'Sheikh Mursi Marries the Land: A Collection of Egyptian Short Stories', 'Mahmoud Kamel', '', 'General Egyptian Book Organization', '', '', 'قصص', '#526372', '', '', '', { language: 'English', cover: 'assets/covers/mine-b28-mursi.webp' }],
+  ['mine-b28-eveninglake', 'Evening Lake and Other Stories', 'Ibrahim Aslan', 'Hoda El-Sadda', 'General Egyptian Book Organization', '1991', '', 'قصص', '#977b5e', 'Contemporary Arabic Literature', '25', '', { language: 'English', cover: 'assets/covers/mine-b28-eveninglake.webp' }],
+  ['mine-b28-petitprince', 'Le Petit Prince', 'Antoine de Saint-Exupéry', '', '', '', '', 'رواية', '', '', '', '', { language: 'English', notes: 'In French / بالفرنسية' }],
 ]]]) MY_BOOKS.push(...list.map(([id, title, author, translator, publisher, year, isbn, topic, tint = '', series = '', volume = '', read = '', extra = {}]) => ({
   id, title, author, translator, publisher, year, isbn, topic, tint, series, volume, read, language: 'العربية', own: 'yes', batch, cover: tint && `assets/covers/${id}.webp`, ...extra,
 })));
