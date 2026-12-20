@@ -2365,3 +2365,5 @@ MY_READ.push([48, ['safari-3'], { notes: 'My rating: 4/5', finished: '2021-12-21
 MY_READ.push([49, ['akt-read-7', 'gr-23699270', 'gr-32829006', 'gr-33001239'], 'delete'],
   [49, ['gr-58285070'], { series: 'ألف ليلة وليلة', volume: '1' }],
   [49, ['gr-58285126'], { series: 'ألف ليلة وليلة', volume: '2' }]);
+// Batch 51: ألف ليلة وليلة 1 and 2 go to To buy, with 3 and 4.
+MY_READ.push([51, ['gr-58285070', 'gr-58285126'], { buy: true, level: '', read: '', wantEdition: 'الدار المصرية اللبنانية' }]);
