@@ -822,6 +822,38 @@ for (const [batch, list] of [[2, [
   ['mine-b26-maskuna', 'المرأة المسكونة', 'جيوكوندا بيلي', '', 'الهيئة المصرية العامة للكتاب', '', '', 'رواية', '', 'سلسلة الجوائز', ''],
   ['mine-b26-jara', 'مذكرات جارة طيبة', 'دوريس ليسنج', '', 'الهيئة المصرية العامة للكتاب', '', '', 'رواية', '', 'سلسلة الجوائز', ''],
   ['mine-b26-kulrajul', 'كل رجل', 'فيليب روث', 'مصطفى محمود', 'الهيئة المصرية العامة للكتاب', '', '', 'رواية', '', 'سلسلة الجوائز', '74'],
+]], [27, [
+  ['mine-b27-ladybird-colours', 'Colours', '', '', 'Ladybird', '', '', 'أطفال', '', 'Ladybird Early Learning', '', '', { language: 'English' }],
+  ['mine-b27-ladybird-gingerbread', 'The Gingerbread Man', '', '', 'Ladybird', '', '', 'أطفال', '', 'Ladybird Read It Yourself', '4', '', { language: 'English' }],
+  ['mine-b27-transformers-autobots', 'Autobots\' Lightning Strike', '', '', 'Ladybird', '', '', 'أطفال', '', 'Transformers', '', '', { language: 'English' }],
+  ['mine-b27-ladybird-babyanimals', 'My Best Book About Baby Animals', '', '', 'Ladybird', '', '', 'أطفال', '', '', '', '', { language: 'English' }],
+  ['mine-b27-ladybird-multiplication', 'Junior Maths: Multiplication', '', '', 'Ladybird', '', '', 'أطفال', '', 'Ladybird Junior Maths', '', '', { language: 'English' }],
+  ['mine-b27-ladybird-subtraction', 'Junior Maths: Subtraction', '', '', 'Ladybird', '', '', 'أطفال', '', 'Ladybird Junior Maths', '', '', { language: 'English' }],
+  ['mine-b27-ladybird-park', 'First Words and Pictures: Park', '', '', 'Ladybird', '', '', 'أطفال', '', 'Ladybird First Words and Pictures', '', '', { language: 'English' }],
+  ['mine-b27-ladybird-townmouse', 'The Town Mouse and the Country Mouse', '', '', 'Ladybird', '', '', 'أطفال', '', 'Ladybird Read It Yourself', '2', '', { language: 'English' }],
+  ['mine-b27-ladybird-everyday', 'Everyday Words', '', '', 'Ladybird', '', '', 'أطفال', '', 'Ladybird Early Learning', '', '', { language: 'English' }],
+  ['mine-b27-allmysons', 'All My Sons', 'Arthur Miller', '', 'York Press', '', '', '', '', 'York Simplified Classics', '4', '', { language: 'English' }],
+  ['mine-b27-moretales', 'More Tales from Shakespeare', 'Charles Lamb, Mary Lamb', '', 'York Press', '', '', '', '', 'York Simplified Classics', '', '', { language: 'English' }],
+  ['mine-b27-pygmalion', 'Pygmalion', 'George Bernard Shaw', '', 'York Press', '', '', '', '', '', '', '', { language: 'English' }],
+  ['mine-b27-startswithus', 'It Starts with Us', 'Colleen Hoover', '', 'Atria', '', '', 'رواية', '', 'It Ends with Us', '2', '', { language: 'English' }],
+  ['mine-b27-solitude-en', 'One Hundred Years of Solitude', 'Gabriel García Márquez', 'Gregory Rabassa', 'Harper Perennial Modern Classics', '', '', 'رواية', '', '', '', '', { language: 'English' }],
+  ['mine-b27-hsm-bands', 'Battle of the Bands', 'N. B. Grace', '', 'Disney Press', '', '', 'أطفال', '', 'High School Musical: Stories from East High', '1', '', { language: 'English' }],
+  ['mine-b27-songwhale', 'Song for a Whale', 'Lynne Kelly', '', 'Piccadilly', '', '', 'رواية', '', '', '', '', { language: 'English' }],
+  ['mine-b27-ikigai', 'Ikigai', 'Héctor García, Francesc Miralles', '', '', '', '', '', '', '', '', '', { language: 'English' }],
+  ['mine-b27-leader', 'The Leader Who Had No Title', 'Robin Sharma', '', '', '', '', '', '', '', '', '', { language: 'English' }],
+  ['mine-b27-marriage', 'The Seven Principles for Making Marriage Work', 'John M. Gottman, Nan Silver', '', 'Harmony Books', '', '', '', '', '', '', '', { language: 'English' }],
+  ['mine-b27-sarrag', 'Human Dies More Than Once', 'Hamdy El Sarrag', 'Iman Ayman (Ramad)', 'Ebhar', '', '', '', '', '', '', '', { language: 'English' }],
+  ['mine-b27-walk', 'A Walk to Remember', 'Nicholas Sparks', '', 'Grand Central', '', '', 'رواية', '', '', '', '', { language: 'English' }],
+  ['mine-b27-notebook', 'The Notebook', 'Nicholas Sparks', '', 'Warner Vision', '', '', 'رواية', '', '', '', '', { language: 'English' }],
+  ['mine-b27-digitalfortress', 'Digital Fortress', 'Dan Brown', '', 'Corgi', '', '', 'رواية', '', '', '', '', { language: 'English' }],
+  ['mine-b27-roommate', 'My Roommate Is a Vampire', 'Jenna Levine', '', '', '', '', 'رواية', '', '', '', '', { language: 'English' }],
+  ['mine-b27-powerless', 'Powerless', 'Lauren Roberts', '', '', '', '', 'رواية', '', 'The Powerless Trilogy', '1', '', { language: 'English' }],
+  ['mine-b27-wicked', 'Kingdom of the Wicked', 'Kerri Maniscalco', '', '', '', '', 'رواية', '', 'Kingdom of the Wicked', '1', '', { language: 'English' }],
+  ['mine-b27-tempwife', 'The Temporary Wife', 'Catharina Maura', '', '', '', '', 'رواية', '', '', '', '', { language: 'English' }],
+  ['mine-b27-wrongbride', 'The Wrong Bride', 'Catharina Maura', '', '', '', '', 'رواية', '', '', '', '', { language: 'English' }],
+  ['mine-b27-kingwrath', 'King of Wrath', 'Ana Huang', '', '', '', '', 'رواية', '', 'Kings of Sin', '1', '', { language: 'English' }],
+  ['mine-b27-kinggreed', 'King of Greed', 'Ana Huang', '', '', '', '', 'رواية', '', 'Kings of Sin', '3', '', { language: 'English' }],
+  ['mine-b27-lambs', 'Lambs\' Tales from Shakespeare', 'Charles Lamb, Mary Lamb', '', '', '', '', '', '', '', '', '', { language: 'English' }],
 ]]]) MY_BOOKS.push(...list.map(([id, title, author, translator, publisher, year, isbn, topic, tint = '', series = '', volume = '', read = '', extra = {}]) => ({
   id, title, author, translator, publisher, year, isbn, topic, tint, series, volume, read, language: 'العربية', own: 'yes', batch, cover: tint && `assets/covers/${id}.webp`, ...extra,
 })));
@@ -1074,3 +1106,5 @@ MY_READ.push([44, ['gr-18716583', 'gr-13631502', 'gr-20757730', 'gr-12811691', '
   [44, ['gr-9468365'], { volume: '62' }, 'fill']);
 // Batch 45: هناك حيث النمور في أوطانها is two parts, not two copies.
 MY_READ.push([45, ['mine-b26-numur'], { title: 'هناك حيث النمور في أوطانها: الجزء الأول' }], [45, ['mine-b26-numur-2'], { title: 'هناك حيث النمور في أوطانها: الجزء الثاني' }]);
+// Batch 47: English books on my shelves that Goodreads lists.
+MY_READ.push([47, ['gr-2612', 'gr-8829006', 'gr-1953', 'gr-20821174', 'gr-13455782', 'gr-13104080', 'gr-36307634', 'gr-14061957', 'gr-22299763', 'gr-23437156', 'gr-34076952', 'gr-27362503', 'gr-12371502', 'gr-875983', 'gr-36072', 'gr-34217438', 'gr-29496432', 'gr-53642699', 'gr-37502596', 'gr-1303', 'gr-40121378', 'gr-834713', 'gr-3228917', 'gr-1274', 'gr-25541028', 'gr-960', 'gr-968', 'gr-894017', 'gr-8537944', 'gr-53275961', 'gr-49127718'], { own: 'yes' }]);
