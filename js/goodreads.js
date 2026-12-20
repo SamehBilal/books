@@ -2358,3 +2358,6 @@ const GR_COVERS_46 = new Map([
 ].join(' ').split(' ').map(x => x.split(':')).map(([id, tint]) => [id, '#' + tint]));
 for (const [id, tint] of GR_COVERS_46) GR_COVERS.set(id, tint);
 MY_READ.push(...[...GR_COVERS_46].map(([gid, tint]) => [46, ['gr-' + gid], { cover: `assets/covers/gr-${gid}.webp`, tint }, 'fill']));
+// Batch 48: Goodreads listings of books already in I have or To buy, removed. الحريق keeps its Goodreads rating and day on سافاري 3.
+MY_READ.push([48, ['safari-3'], { notes: 'My rating: 4/5', finished: '2021-12-21', publisher: 'المؤسسة العربية الحديثة للطبع والنشر والتوزيع', year: '2001' }, 'fill'],
+  [48, ['gr-6024637', 'gr-18593559', 'gr-18593562', 'gr-28867590', 'gr-60210626', 'gr-43621593', 'gr-256799688', 'gr-113358261', 'gr-36583327', 'gr-39717275', 'gr-43262421', 'gr-9218631', 'gr-11703962', 'gr-6022557'], 'delete']);
