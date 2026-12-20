@@ -1112,3 +1112,6 @@ MY_READ.push([44, ['gr-18716583', 'gr-13631502', 'gr-20757730', 'gr-12811691', '
 MY_READ.push([45, ['mine-b26-numur'], { title: 'هناك حيث النمور في أوطانها: الجزء الأول' }], [45, ['mine-b26-numur-2'], { title: 'هناك حيث النمور في أوطانها: الجزء الثاني' }]);
 // Batch 47: English books on my shelves that Goodreads lists.
 MY_READ.push([47, ['gr-2612', 'gr-8829006', 'gr-1953', 'gr-20821174', 'gr-13455782', 'gr-13104080', 'gr-36307634', 'gr-14061957', 'gr-22299763', 'gr-23437156', 'gr-34076952', 'gr-27362503', 'gr-12371502', 'gr-875983', 'gr-36072', 'gr-34217438', 'gr-29496432', 'gr-53642699', 'gr-37502596', 'gr-1303', 'gr-40121378', 'gr-834713', 'gr-3228917', 'gr-1274', 'gr-25541028', 'gr-960', 'gr-968', 'gr-894017', 'gr-8537944', 'gr-53275961', 'gr-49127718'], { own: 'yes' }]);
+// Batch 29: روايات عالمية للجيب 50 and 51 back in browsers that had removed them; I have the whole series but 78.
+MY_BOOKS.push(...MY_BOOKS.filter(b => ['alamiya-50', 'alamiya-51'].includes(b.id)).map(b => ({ ...b, batch: 29 })));
+MY_READ.push([50, ['alamiya-78'], { own: 'no', buy: true, level: '' }]);
