@@ -2345,3 +2345,16 @@ MY_READ.push([33, ['gr-53168568', 'gr-58019636', 'gr-28103609', 'gr-35494467'], 
 // The covers, for the browsers that already have these books: only where a book has none yet (batch 33).
 MY_READ.push(...[...GR_COVERS].map(([gid, tint]) => [33, ['gr-' + gid], { cover: `assets/covers/gr-${gid}.webp`, tint }, 'fill']));
 MY_READ.push(...[...GR_COVERS_38].map(([gid, tint]) => [38, ['gr-' + gid], { cover: `assets/covers/gr-${gid}.webp`, tint }, 'fill']));
+// Batch 46: 79 more Goodreads covers (second slow pass, 2026-12-20).
+const GR_COVERS_46 = new Map([
+  '2156:946a68 2175:b6a67b 2623:8e6457 5890:3c3635 6708:aec9b9 7190:8a8e8d 18133:cfbfa7 18254:362c2a 24220:6b645d 52529:b1724b',
+  '179780:342721 5953951:c5c29f 6001786:d4c9b4 6001809:c3c0bb 6382836:cfc8b7 6479879:18764a 7243020:c8c674 8626285:dbd7ba 11256011:cdcbbd 11256459:c0bfa4',
+  '11846306:c9c8c6 11925454:d1c9b6 12878132:577e7d 13164112:b3aea7 13254289:afaa9d 13329904:b3ac9c 13415554:19191b 13419891:18191a 13432992:d3d0b4 13546173:16181a',
+  '13558158:d3d1c6 13565676:15181a 13613603:cac1ae 15784770:86b19f 16075962:6e606b 18668485:876c53 18716583:d5cea9 18750024:864941 18892134:524749 19161852:3c4946',
+  '19208103:443b55 20930832:a9ad99 21428346:d1d1c7 22367120:d9d7cb 22917292:938976 22918050:898894 23981103:7f7927 24494310:d7d0ad 25005214:0e0f0e 25816163:d4dede',
+  '25931104:e0dfd0 27511536:878569 27917357:5f4a52 28253070:4c4240 29095344:69504c 29154990:905731 30165203:265886 33124137:a5917d 33231785:4d7e88 33832747:6d7087',
+  '39787933:287b64 40874032:b82032 41118857:cbced1 41556894:4c4b49 41556895:4b4b49 42083967:413441 42761261:9f8563 43189874:94c4a9 43480332:6e6a6a 43514655:8e5681',
+  '51901147:36452a 53451162:eae6ec 53774017:ffffff 54306211:f7f5f1 56481752:20594e 57628162:6f686f 57928536:fdf2de 58442612:485f62 58554361:69483d',
+].join(' ').split(' ').map(x => x.split(':')).map(([id, tint]) => [id, '#' + tint]));
+for (const [id, tint] of GR_COVERS_46) GR_COVERS.set(id, tint);
+MY_READ.push(...[...GR_COVERS_46].map(([gid, tint]) => [46, ['gr-' + gid], { cover: `assets/covers/gr-${gid}.webp`, tint }, 'fill']));
