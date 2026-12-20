@@ -1319,3 +1319,5 @@ MY_READ.push([57, ['gr-646462'], { own: 'yes' }]);
 // Batch 58: the two authors I couldn't read on the covers.
 MY_READ.push([58, ['mine-b35-89'], { title: 'الدعوات المأثورة: اللهم', author: 'محمد عاشور' }]);
 MY_READ.push([58, ['mine-b35-91'], { author: 'عبد الحميد كشك' }]);
+// Batch 59: the title is المأثورات after all.
+MY_READ.push([59, ['mine-b35-89'], { title: 'الدعوات المأثورات: اللهم' }]);
