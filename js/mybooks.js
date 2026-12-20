@@ -858,6 +858,20 @@ for (const [batch, list] of [[2, [
   ['mine-b28-mursi', 'Sheikh Mursi Marries the Land: A Collection of Egyptian Short Stories', 'Mahmoud Kamel', '', 'General Egyptian Book Organization', '', '', 'قصص', '#526372', '', '', '', { language: 'English', cover: 'assets/covers/mine-b28-mursi.webp' }],
   ['mine-b28-eveninglake', 'Evening Lake and Other Stories', 'Ibrahim Aslan', 'Hoda El-Sadda', 'General Egyptian Book Organization', '1991', '', 'قصص', '#977b5e', 'Contemporary Arabic Literature', '25', '', { language: 'English', cover: 'assets/covers/mine-b28-eveninglake.webp' }],
   ['mine-b28-petitprince', 'Le Petit Prince', 'Antoine de Saint-Exupéry', '', '', '', '', 'رواية', '', '', '', '', { language: 'English', notes: 'In French / بالفرنسية' }],
+]], [30, [
+  ['mine-b30-nujum', 'وبالنجم هم يهتدون', 'زين العابدين متولي', '', 'الهيئة المصرية العامة للكتاب', '', '', 'علوم'],
+  ['mine-b30-diyana', 'الديانة المصرية القديمة', '', '', 'الهيئة العامة لقصور الثقافة', '2026', '', 'تاريخ'],
+  ['mine-b30-amthal', 'الأمثال العامية', 'أحمد تيمور باشا', '', '', '', '', 'تراث', '', '', '', '', { edition: 'الطبعة السادسة' }],
+  ['mine-b30-kitaba', 'ما وراء الكتابة: تجربتي مع الإبداع', 'إبراهيم عبد المجيد', '', 'الهيئة المصرية العامة للكتاب', '', '', ''],
+  ['mine-b30-raml', 'محطة الرمل', 'أحمد سلامة', '', 'دار دوِّن', '', '', 'رواية'],
+  ['mine-b30-hikayatna', 'حكاياتنا وحكايات أولادنا', 'سلوى بسيوني', '', 'ليان للنشر والتوزيع', '', '', 'حكايات شعبية'],
+  ['mine-b30-masudi', 'أخبار الزمان ومن أباده الحدثان وعجائب البلدان والغامر بالماء والعمران', 'المسعودي', '', 'الهيئة العامة لقصور الثقافة', '2026', '', 'تاريخ', '', '', '', '', { notes: 'رقم 285 على الكعب' }],
+  ['mine-b30-masriyat', 'مصريات: حكايات شعبية فرعونية', 'جاستون ماسبيرو', '', 'الهيئة المصرية العامة للكتاب', '', '', 'حكايات شعبية'],
+  ['mine-b30-russian', 'الحكايات الشعبية الروسية', '', 'عبد الرحمن عبد الرحمن الخميسي', '', '', '', 'حكايات شعبية'],
+  ['mine-b30-czech', 'حكايات شعبية تشيكية: الكتاب الأول', '', 'عرابي عبد الرحمن الخميسي', '', '', '', 'حكايات شعبية'],
+  ['mine-b30-hausa', 'أمثال الهوسا العامية', '', 'مصطفى حجازي', '', '', '', 'تراث', '', '', '', '', { notes: 'جمع وترجمة وتحليل مصطفى حجازي' }],
+  ['mine-b30-imta', 'الإمتاع والمؤانسة', 'أبو حيان التوحيدي', '', 'الهيئة العامة لقصور الثقافة', '2024', '', 'تراث'],
+  ['mine-b30-asia', 'الحكايات الشعبية لشعوب آسيا', '', '', '', '', '', 'حكايات شعبية'],
 ]]]) MY_BOOKS.push(...list.map(([id, title, author, translator, publisher, year, isbn, topic, tint = '', series = '', volume = '', read = '', extra = {}]) => ({
   id, title, author, translator, publisher, year, isbn, topic, tint, series, volume, read, language: 'العربية', own: 'yes', batch, cover: tint && `assets/covers/${id}.webp`, ...extra,
 })));
@@ -1115,3 +1129,5 @@ MY_READ.push([47, ['gr-2612', 'gr-8829006', 'gr-1953', 'gr-20821174', 'gr-134557
 // Batch 29: روايات عالمية للجيب 50 and 51 back in browsers that had removed them; I have the whole series but 78.
 MY_BOOKS.push(...MY_BOOKS.filter(b => ['alamiya-50', 'alamiya-51'].includes(b.id)).map(b => ({ ...b, batch: 29 })));
 MY_READ.push([50, ['alamiya-78'], { own: 'no', buy: true, level: '' }]);
+// Batch 52: كتاب السما, وقالت لي and رحلة ابن بطوطة are mine.
+MY_READ.push([52, ['gr-48759859', 'gr-28816829', 'gr-3280293'], { own: 'yes' }]);
