@@ -1316,3 +1316,6 @@ MY_READ.push([56, ['gr-17833675', 'gr-202497910', 'gr-57105041', 'gr-23349016', 
 MY_READ.push([56, ['gr-3437465', 'gr-4339191', 'gr-6561620', 'gr-3838932'], { publisher: 'ليان للنشر والتوزيع' }]);
 // Batch 57: my small مصحف is the Goodreads القرآن الكريم.
 MY_READ.push([57, ['gr-646462'], { own: 'yes' }]);
+// Batch 58: the two authors I couldn't read on the covers.
+MY_READ.push([58, ['mine-b35-89'], { title: 'الدعوات المأثورة: اللهم', author: 'محمد عاشور' }]);
+MY_READ.push([58, ['mine-b35-91'], { author: 'عبد الحميد كشك' }]);
