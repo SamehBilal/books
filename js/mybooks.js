@@ -795,6 +795,23 @@ for (const [batch, list] of [[2, [
 ]], [24, [
   ['mine-b24-prophet', 'The Prophet', 'Kahlil Gibran', '', 'HarperCollins', '', '', '', '', 'Collins Classics', '', '', { language: 'English' }],
   ['mine-b24-1984', 'Nineteen Eighty-Four', 'George Orwell', '', 'HarperCollins', '', '', 'رواية', '', 'Collins Classics', '', '', { language: 'English' }],
+]], [25, [
+  ['mine-b25-mahabba', 'وألقيت عليك محبة مني', 'رولا خرسا', '', '', '', '', ''],
+  ['mine-b25-hurra', 'حرة', 'وليد طاهر', '', '', '', '', ''],
+  ['mine-b25-iktafayt', 'وبك اكتفيت', 'أحمد البسيوني', '', '', '', '', '', '', '', '', '', { notes: 'Not mine' }],
+  ['mine-b25-ishq', 'عشق واختيار', 'حنان حيدوس', '', '', '', '', '', '', '', '', '', { notes: 'Not mine' }],
+  ['mine-b25-nazra', 'النظرة الأخيرة', 'دينا طاهر', '', '', '', '', '', '', '', '', '', { notes: 'Not mine' }],
+  ['mine-b25-bahr', 'ما رواه البحر', 'ساندرا سراج', '', '', '', '', '', '', '', '', '', { notes: 'Not mine' }],
+  ['mine-b25-bukhar', 'عود بخار', 'حنان العشماوي', '', '', '', '', '', '', '', '', '', { notes: 'Not mine' }],
+  ['mine-b25-ghaib', 'إلى الغائب', 'ريم سامح', '', '', '', '', '', '', '', '', '', { notes: 'Not mine' }],
+  ['mine-b25-anthropophagy', 'انتروبوفاجيا', 'هيثم موسى', '', '', '', '', ''],
+  ['mine-b25-zill', 'الكائن الظل', 'إسماعيل فهد إسماعيل', '', '', '', '', ''],
+  ['mine-b25-bashmuri', 'البشموري', 'سلوى بكر', '', '', '', '', ''],
+  ['mine-b25-mandira', 'مانديرا', 'محمد محسن', '', '', '', '', ''],
+  ['mine-b25-nuqta', 'نقطة دم', 'هبه عبد العزيز', '', '', '', '', ''],
+  ['mine-b25-madhalaw', 'ماذا لو', 'ساندرا سراج', '', '', '', '', ''],
+  ['mine-b25-nihaya', 'إلى ما لا نهاية', 'ساندرا سراج', '', '', '', '', ''],
+  ['mine-b25-nader-7', 'نادر فوده', 'أحمد يونس', '', '', '', '', 'رعب', '', 'نادر فوده', '7', '', { notes: 'Not mine' }],
 ]]]) MY_BOOKS.push(...list.map(([id, title, author, translator, publisher, year, isbn, topic, tint = '', series = '', volume = '', read = '', extra = {}]) => ({
   id, title, author, translator, publisher, year, isbn, topic, tint, series, volume, read, language: 'العربية', own: 'yes', batch, cover: tint && `assets/covers/${id}.webp`, ...extra,
 })));
@@ -1035,3 +1052,9 @@ MY_READ.push(
   [42, ['mine-b19-qadhifa'], { cover: 'assets/covers/mine-b19-qadhifa-2.webp', tint: '#75503f' }],
   [42, ['mine-b22-protocols'], { cover: 'assets/covers/mine-b22-protocols-2.webp', tint: '#a48862' }],
 );
+// Batch 43: Goodreads books that are mine (فاتتني صلاة, النبوءة الرقمية, كيف بدأ الرعب, ابتسم فأنت ميت, جنة قابيل read), ما لا نبوح به read,
+// and نادر فوده 1-6, which I have but aren't mine.
+MY_READ.push([43, ['gr-43518268', 'gr-81084446', 'gr-207035600', 'gr-28925565', 'gr-33412025'], { own: 'yes' }],
+  [43, ['gr-60318390'], { own: 'yes', read: 'done' }],
+  [43, ['gr-38471934'], { own: 'yes', read: 'done' }],
+  [43, ['gr-34037321', 'gr-36263278', 'gr-38216665', 'gr-43543293', 'gr-50694197', 'gr-58659440'], { own: 'yes', notes: 'Not mine' }]);
