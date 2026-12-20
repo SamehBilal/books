@@ -950,7 +950,7 @@ MY_READ.push(
   [40, ['gr-36203081'], { cover: 'assets/covers/gr-36203081.webp', tint: '#6c3b2a' }],
   [40, ['mine-b19-miraclemorning'], { cover: 'assets/covers/mine-b19-miraclemorning.webp', tint: '#e4d4a3' }],
   [40, ['mine-b17-spock'], { cover: 'assets/covers/mine-b17-spock-2.webp', tint: '#eff2eb' }],
-  [40, ['gr-58019636'], { cover: 'assets/covers/gr-58019636.webp', tint: '#d4d2d0' }],
+  [40, ['gr-58019636'], { cover: 'assets/covers/gr-58019636-2.webp', tint: '#574a3e' }],
   [40, ['mine-b24-prophet'], { cover: 'assets/covers/mine-b24-prophet-2.webp', tint: '#788c8e' }],
   [40, ['gr-28257707'], { cover: 'assets/covers/gr-28257707.webp', tint: '#d94605' }],
   [40, ['gr-623395'], { cover: 'assets/covers/gr-623395-2.webp', tint: '#686e6f' }],
@@ -968,7 +968,7 @@ MY_READ.push(
   [40, ['gr-646462'], { cover: 'assets/covers/gr-646462.webp', tint: '#49432e' }],
   [40, ['gr-43610839'], { cover: 'assets/covers/gr-43610839.webp', tint: '#c09297' }],
   [40, ['mine-b17-far2'], { cover: 'assets/covers/mine-b17-far2.webp', tint: '#a8a9a8' }],
-  [40, ['mine-b19-qadhifa'], { cover: 'assets/covers/mine-b19-qadhifa.webp', tint: '#ded4d0' }],
+  [40, ['mine-b19-qadhifa'], { cover: 'assets/covers/mine-b19-qadhifa-2.webp', tint: '#75503f' }],
   [40, ['gr-33625117'], { cover: 'assets/covers/gr-33625117.webp', tint: '#52493e' }],
   [40, ['mine-b17-janna'], { cover: 'assets/covers/mine-b17-janna-2.webp', tint: '#e17360' }],
   [40, ['mine-b19-ishtahayt'], { cover: 'assets/covers/mine-b19-ishtahayt.webp', tint: '#e1bd09' }],
@@ -1029,3 +1029,9 @@ MY_READ.push(
 );
 // Batch 41: شمياطس, the cover of my copy.
 MY_READ.push([41, ['mine-b17-shamyatis'], { cover: 'assets/covers/mine-b17-shamyatis-2.webp', tint: '#3d443a' }]);
+// Batch 42: two covers cropped to the book (مستنقع جينوس, القذيفة) and the cover of my بروتوكولات حكماء صهيون.
+MY_READ.push(
+  [42, ['gr-58019636'], { cover: 'assets/covers/gr-58019636-2.webp', tint: '#574a3e' }],
+  [42, ['mine-b19-qadhifa'], { cover: 'assets/covers/mine-b19-qadhifa-2.webp', tint: '#75503f' }],
+  [42, ['mine-b22-protocols'], { cover: 'assets/covers/mine-b22-protocols-2.webp', tint: '#a48862' }],
+);
