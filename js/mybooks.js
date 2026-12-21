@@ -1352,3 +1352,19 @@ MY_READ.push(...[
   ['mine-b35-89', '#f0f0f0'],
   ['mine-b35-91', '#efd2ad'],
 ].map(([id, tint]) => [61, [id], { cover: `assets/covers/${id}.webp`, tint }]));
+// Batch 63: covers for numbered-series books I have, from the site's cover search, checked by eye against the issue (2026-12-21).
+MY_READ.push(...[
+  ['mine-b26-kulrajul', '#ccc5b0'],
+  ['mine-b27-allmysons', '#8da590'],
+  ['mine-b27-hsm-bands', '#cd795b'],
+  ['mine-b27-kinggreed', '#ebe8e1'],
+  ['mine-b27-kingwrath', '#cbaf98'],
+  ['mine-b27-powerless', '#1b1f1b'],
+  ['mine-b27-startswithus', '#5dada2'],
+  ['mine-b27-wicked', '#443e33'],
+  ['mine-b35-38', '#cdcdcd'],
+  ['mine-b35-39', '#d3d3d3'],
+  ['mine-b35-41', '#bebebe'],
+  ['mine-b35-46', '#b7b7b7'],
+  ['mine-b35-52', '#bfbfbf'],
+].map(([id, tint]) => [63, [id], { cover: `assets/covers/${id}.webp`, tint }]));
