@@ -1387,3 +1387,24 @@ MY_READ.push(...[
   ['mine-b35-46', '#b7b7b7'],
   ['mine-b35-52', '#bfbfbf'],
 ].map(([id, tint]) => [63, [id], { cover: `assets/covers/${id}.webp`, tint }]));
+// Batch 64: covers for batch 36, cut from the shelf photos (2026-12-21).
+MY_READ.push(...[
+  ['mine-b36-1', '#ae999c'],
+  ['mine-b36-2', '#636777'],
+  ['mine-b36-3', '#897828'],
+  ['mine-b36-4', '#7aa5c2'],
+  ['mine-b36-5', '#a98a75'],
+  ['mine-b36-6', '#b3903b'],
+  ['mine-b36-7', '#9d7e5a'],
+  ['mine-b36-8', '#8f676b'],
+  ['mine-b36-9', '#867782'],
+  ['mine-b36-10', '#af868c'],
+  ['mine-b36-11', '#b88d8a'],
+  ['mine-b36-12', '#968d90'],
+  ['mine-b36-13', '#957263'],
+  ['mine-b36-14', '#483a35'],
+  ['mine-b36-15', '#61393a'],
+  ['mine-b36-16', '#665a59'],
+  ['mine-b36-17', '#84737f'],
+  ['mine-b36-18', '#a5766e'],
+].map(([id, tint]) => [64, [id], { cover: `assets/covers/${id}.webp`, tint }]));
