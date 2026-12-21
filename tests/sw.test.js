@@ -19,6 +19,12 @@ else {
     const m = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
     for (const x of [...m.icons, ...m.screenshots, ...m.shortcuts.flatMap(s => s.icons)]) assert.ok(fs.existsSync(path.join(root, x.src)), x.src);
   });
+  test('the share picture and icons in the page are real files', () => {
+    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), at = 'https://samehbilal.github.io/books/';
+    const found = [...html.matchAll(/(?:property="og:image" content|rel="apple-touch-icon"[^>]* href)="([^"]+)"/g)].map(m => m[1].replace(at, ''));
+    assert.equal(found.length, 2);
+    for (const f of found) assert.ok(fs.existsSync(path.join(root, f)), f);
+  });
   test('every page script and stylesheet is kept for offline', () => {
     const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
     for (const m of html.matchAll(/<(?:script src|link rel="stylesheet" href)="([^"]+)"/g)) assert.ok(files.includes(m[1]), m[1]);

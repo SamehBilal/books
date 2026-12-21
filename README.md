@@ -68,12 +68,12 @@ and a total. Set the hall, stand, shop and price when editing a book. Tick a boo
 
 ## The app, and offline
 **More > Install the app** shows screenshots and installs Maktabty on a phone or computer (on iPhone and iPad: Share > Add to Home Screen).
-After the first visit every page file, cover, font and picture (about 20 MB) is saved, so opening, searching, adding, editing, the shopping list and backups all work without internet.
+After the first visit every page file, cover, font and picture (about 65 MB) is saved, so opening, searching, adding, editing, the shopping list and backups all work without internet.
 Finding new covers and details, and opening store links, needs a connection; covers asked for while offline are looked up when it is back. A phone set to save data is asked before the download.
-- Holding the app's icon offers **Do I have it?**, **Add books** and **Shopping list**. On Android, sharing a page from a store to Maktabty starts a book to buy with its link. On a computer, backup files open with the app.
+- Holding the app's icon offers **Do I have it?**, **Add books**, **Shopping list** and **Reports**. On Android, sharing a page from a store to Maktabty starts a book to buy with its link. On a computer, backup files open with the app.
 - `manifest.webmanifest` describes the app, `js/pwa.js` does the saving, installing and opening, and `sw.js` answers from the saved copy. New scripts and stylesheets go in the list in `sw.js`.
 - **After every change run `node tests/sw.test.js --stamp`**, or visitors keep the old page. It also rewrites `assets/offline.json`, the list of pictures and fonts to save.
-- `assets/screenshots/` is what stores and the install window show. Retake them when the look changes.
+- `assets/screenshots/` is what stores and the install window show. Retake them when the look changes, under new file names, because saved pictures are kept by name. `share.jpg` there is the picture shown when the site's link is shared (its tags are at the top of `index.html`).
 
 The opening logo plays each time the page opens. Books added on one device don't appear on another by themselves: move them with a backup file. On iPhone the installed app also keeps a list of its own, apart from Safari.
 

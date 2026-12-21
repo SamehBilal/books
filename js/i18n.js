@@ -139,7 +139,7 @@
     'Download now': 'نزّلها الآن', 'Saved for offline': 'محفوظ للعمل دون إنترنت', Install: 'ثبّت',
     'Without internet you can open, search, add, edit, move and back up books. Finding new covers and details, and opening store links, needs a connection.': 'دون إنترنت يمكنك فتح الكتب والبحث وإضافتها وتعديلها ونقلها وحفظ نسخة احتياطية. أما إيجاد أغلفة وتفاصيل جديدة وفتح روابط المتاجر فيحتاج اتصالًا.',
     'Offline saving works on the published site.': 'الحفظ للعمل دون إنترنت يعمل على الموقع المنشور.', 'Getting ready to save your library for offline…': 'أستعد لحفظ مكتبتك للعمل دون إنترنت…',
-    'Your phone is set to save data, so the covers haven’t been downloaded yet (about 20 MB).': 'هاتفك مضبوط على توفير البيانات، فلم تُنزَّل الأغلفة بعد (نحو 20 ميجابايت).',
+    'Your phone is set to save data, so the covers haven’t been downloaded yet (about 65 MB).': 'هاتفك مضبوط على توفير البيانات، فلم تُنزَّل الأغلفة بعد (نحو 65 ميجابايت).',
     'Saved on this device. Everything opens without internet.': 'محفوظ على هذا الجهاز. كل شيء يفتح دون إنترنت.', 'Maktabty is installed. Open it from your home screen or apps.': 'ثُبّتت مكتبتي. افتحها من الشاشة الرئيسية أو التطبيقات.',
     Tap: 'اضغط', Share: 'مشاركة', 'in the browser.': 'في المتصفح.', Choose: 'اختر', 'Add to Home Screen': 'إضافة إلى الشاشة الرئيسية', ', then': '، ثم', or: 'أو', 'Install app': 'تثبيت التطبيق',
     'The app on iPhone and iPad keeps its own list. If you changed anything here, save a backup first and restore it in the app.': 'التطبيق على iPhone وiPad يحتفظ بقائمته الخاصة. إن غيّرت شيئًا هنا فاحفظ نسخة احتياطية أولًا ثم استرجعها في التطبيق.',

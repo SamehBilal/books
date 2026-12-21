@@ -2,7 +2,7 @@
   "id": "./index.html",
   "name": "Maktabty · مكتبتي",
   "short_name": "مكتبتي",
-  "description": "Every book I have, want and read. Search them, plan what to buy and keep it all with you, with or without internet.",
+  "description": "Every book I have, want and read. Search them, plan what to buy, follow the reading and keep it all with you, with or without internet.",
   "lang": "en",
   "dir": "auto",
   "start_url": "./index.html",
@@ -59,7 +59,7 @@
       "url": "./index.html?do=search",
       "icons": [
         {
-          "src": "assets/icons/maktabty-192.png",
+          "src": "assets/icons/shortcut-search.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -71,7 +71,7 @@
       "url": "./index.html?do=quick",
       "icons": [
         {
-          "src": "assets/icons/maktabty-192.png",
+          "src": "assets/icons/shortcut-add.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -83,7 +83,7 @@
       "url": "./index.html?do=shopping",
       "icons": [
         {
-          "src": "assets/icons/maktabty-192.png",
+          "src": "assets/icons/shortcut-shopping.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -95,7 +95,7 @@
       "url": "./index.html?do=reports",
       "icons": [
         {
-          "src": "assets/icons/maktabty-192.png",
+          "src": "assets/icons/shortcut-reports.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -127,60 +127,67 @@
   ],
   "screenshots": [
     {
-      "src": "assets/screenshots/phone-shelf.jpg",
+      "src": "assets/screenshots/phone-shelf-2.jpg",
       "sizes": "1080x1920",
       "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "The books I want most"
     },
     {
-      "src": "assets/screenshots/phone-library.jpg",
+      "src": "assets/screenshots/phone-library-2.jpg",
       "sizes": "1080x1920",
       "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "All my books"
     },
     {
-      "src": "assets/screenshots/phone-book.jpg",
+      "src": "assets/screenshots/phone-book-2.jpg",
       "sizes": "1080x1920",
       "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "An opened book"
     },
     {
-      "src": "assets/screenshots/phone-search.jpg",
+      "src": "assets/screenshots/phone-search-2.jpg",
       "sizes": "1080x1920",
       "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "Do I already have it?"
     },
     {
-      "src": "assets/screenshots/phone-buy.jpg",
+      "src": "assets/screenshots/phone-buy-2.jpg",
       "sizes": "1080x1920",
       "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "Books to buy"
     },
     {
-      "src": "assets/screenshots/wide-library.jpg",
+      "src": "assets/screenshots/wide-library-2.jpg",
       "sizes": "1920x1200",
       "type": "image/jpeg",
       "form_factor": "wide",
       "label": "All my books"
     },
     {
-      "src": "assets/screenshots/wide-book.jpg",
+      "src": "assets/screenshots/wide-book-2.jpg",
       "sizes": "1920x1200",
       "type": "image/jpeg",
       "form_factor": "wide",
       "label": "An opened book"
     },
     {
-      "src": "assets/screenshots/wide-shelf.jpg",
+      "src": "assets/screenshots/wide-shelf-2.jpg",
       "sizes": "1920x1200",
       "type": "image/jpeg",
       "form_factor": "wide",
       "label": "The books I want most"
+    },
+    {
+      "src": "assets/screenshots/wide-reports-2.jpg",
+      "sizes": "1920x1200",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Reading reports"
     }
   ]
 }

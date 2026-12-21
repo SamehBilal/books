@@ -54,7 +54,7 @@
     $('appHow').hidden = here || !!offer;
     $('appBar').max = all || 1; $('appBar').value = done; $('appBar').hidden = state !== 'busy';
     $('appSave').hidden = !['ask', 'part'].includes(state);
-    $('appState').textContent = { none: 'Offline saving works on the published site.', wait: 'Getting ready to save your library for offline…', ask: 'Your phone is set to save data, so the covers haven’t been downloaded yet (about 20 MB).',
+    $('appState').textContent = { none: 'Offline saving works on the published site.', wait: 'Getting ready to save your library for offline…', ask: 'Your phone is set to save data, so the covers haven’t been downloaded yet (about 65 MB).',
       busy: `Saving for offline: ${done} of ${all}`, part: `${done} of ${all} pictures saved. The rest download when you’re online.`, ready: 'Saved on this device. Everything opens without internet.' }[state];
   }
 
@@ -67,7 +67,7 @@
       ? '<li>Tap <b>Share</b> in the browser.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>The app on iPhone and iPad keeps its own list. If you changed anything here, save a backup first and restore it in the app.</li>'
       : '<li>Open the browser’s menu.</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li>';
     if (!$('appShots').childElementCount && !installed()) $('appShots').innerHTML = [['shelf', 'Most wanted shelf'], ['library', 'All your books'], ['book', 'An opened book'], ['search', 'Search'], ['buy', 'Books to buy']]
-      .map(([f, t]) => `<figure><img src="assets/screenshots/phone-${f}.jpg" width="1080" height="1920" alt=""><figcaption>${t}</figcaption></figure>`).join('');
+      .map(([f, t]) => `<figure><img src="assets/screenshots/phone-${f}-2.jpg" width="1080" height="1920" alt=""><figcaption>${t}</figcaption></figure>`).join('');
     $('appBox').showModal();
     show();
   }
