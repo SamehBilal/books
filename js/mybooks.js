@@ -1552,3 +1552,5 @@ MY_READ.push(...[
 MY_READ.push([67, ['gr-60084602', 'gr-3831279', 'gr-13445299', 'gr-16031620', 'gr-57628162', 'gr-33832747', 'gr-23981103', 'gr-20323547', 'gr-205406860', 'gr-50608924', 'gr-60230833', 'gr-58372367', 'gr-56445796', 'gr-218501387', 'gr-88563553', 'gr-246941484', 'gr-59929887', 'gr-205971469', 'gr-216152144', 'gr-227932550', 'gr-247965902'], { own: 'yes' }],
   [67, ['gr-245561140'], { own: 'yes', author: 'رضوى الأسود، شيرين هنائي، محمد إسماعيل، ميسرة الدندراوي' }],   // جسر القناديل
   [67, ['buy-175', 'buy-199'], { own: 'yes', buy: false, top: false, level: '' }]);   // صندوق الدمى, نيكروفيليا: were on the buy list
+// Batch 68: في سبيل التاج, the one cover the site's own search found that is the right book.
+MY_READ.push([68, ['mine-b22-taj'], { cover: 'assets/covers/mine-b22-taj.webp', tint: '#d3d3d3' }]);
