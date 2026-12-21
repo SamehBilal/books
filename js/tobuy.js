@@ -324,3 +324,16 @@ TO_BUY.push(...[
 ].map(([id, title, author, topic, series, volume, publisher]) => ({
   id, title, author, topic, series, volume: String(volume), publisher, wantEdition: publisher, language: 'Arabic', own: 'no', buy: true, level: '', batch: 11,
 })));
+// Batch 12: from روايات مصرية's store (2026-12-21): the new روايات عالمية editions of four of أحمد خالد توفيق's translations
+// (I have them as روايات عالمية للجيب 50-51, 24, 55 and 68), must have and most wanted; and هكذا تألم بشارة, maybe.
+// كلب آل باسكرفيل وقصص أخرى also has العالم المفقود and النطاق السام.
+TO_BUY.push(...[
+  ['buy-216', '١٩٨٤', 'جورج أورويل', 'أحمد خالد توفيق', '#9d4135', 'روايات عالمية', '176', '6223019475599', '180', 'must', '%D9%A1%D9%A9%D9%A8%D9%A4', 'رواية'],
+  ['buy-217', 'كلب آل باسكرفيل وقصص أخرى', 'آرثر كونان دويل', 'أحمد خالد توفيق', '#404449', 'روايات عالمية', '320', '6223019475568', '250', 'must', '%D9%83%D9%84%D8%A8-%D8%A2%D9%84-%D8%A8%D8%A7%D8%B3%D9%83%D8%B1%D9%81%D9%8A%D9%84-%D9%88%D9%82%D8%B5%D8%B5-%D8%A3%D8%AE%D8%B1%D9%89', 'رواية'],
+  ['buy-218', 'حكايات أندرسن', 'هانز كريستيان أندرسن', 'أحمد خالد توفيق', '#3a6144', 'روايات عالمية', '142', '6223019475582', '180', 'must', '%D8%AD%D9%83%D8%A7%D9%8A%D8%A7%D8%AA-%D8%A3%D9%86%D8%AF%D8%B1%D8%B3%D9%86', 'قصص'],
+  ['buy-219', 'نداء كتولو وقصص أخرى', 'هـ. ب. لافكرافت', 'أحمد خالد توفيق', '#284b51', 'روايات عالمية', '320', '6223019475575', '280', 'must', '%D9%86%D8%AF%D8%A7%D8%A1-%D9%83%D8%AA%D9%88%D9%84%D9%88', 'رعب'],
+  ['buy-220', 'هكذا تألم بشارة', 'فارس عمرو', '', '#483a2f', 'روايات مصرية للجيب', '', '9789773788889', '120', 'maybe', '%D9%87%D9%83%D8%B0%D8%A7-%D8%AA%D8%A3%D9%84%D9%85-%D8%A8%D8%B4%D8%A7%D8%B1%D8%A9', 'رواية'],
+].map(([id, title, author, translator, tint, series, pages, isbn, price, level, slug, topic]) => ({
+  id, title, author, translator, tint, series, pages, isbn, price, level, topic, top: level === 'must', publisher: 'روايات مصرية', shop: 'روايات مصرية', wantEdition: series === 'روايات عالمية' ? 'روايات مصرية، روايات عالمية' : '',
+  links: [{ name: 'روايات مصرية', url: 'https://rewayatmasreya.com/products/' + slug }], language: 'Arabic', own: 'no', buy: true, cover: `assets/covers/${id}.webp`, batch: 12,
+})));
