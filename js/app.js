@@ -1151,7 +1151,7 @@
   // And every other book of the Ahmed Khaled Tawfik project (js/aktbooks.js), not marked yet.
   async function aktBooks() {
     if (!window.AKT_BOOKS || localStorage.getItem('my-akt') === '1') return;
-    const now = Date.now(), mine = [...books];
+    const now = Date.now(), copies = new Set((window.MY_BOOKS || []).filter(b => b.copy).map(b => b.id)), mine = books.filter(b => !copies.has(b.id));   // a second edition doesn't stand in for the first
     const add = AKT_BOOKS.filter(b => !mine.some(x => x.id === b.id || Match.same(x, b))).map((b, i) => Store.clean({ ...b, added: now - i }));
     if (add.length) { await Store.put(add); await read(); }
     localStorage.setItem('my-akt', '1');
