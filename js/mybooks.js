@@ -1156,6 +1156,8 @@ for (const [batch, list] of [[2, [
   ['spare-utopia-merit', 'يوتوبيا', 'أحمد خالد توفيق', '', 'دار ميريت', '', '', 'رواية', '#b0ab9b', '', '', '', { copy: true, letgo: true, cover: 'assets/covers/buy-109.webp', notes: 'Not the original copy' }],
   ['spare-sanga', 'السنجة', 'أحمد خالد توفيق', '', 'دار بلومزبري – مؤسسة قطر للنشر', '', '', 'رواية', '#b2869d', '', '', '', { copy: true, letgo: true, notes: 'Not the original copy' }],
   ['spare-blue-elephant', 'الفيل الأزرق', 'أحمد مراد', '', 'دار الشروق', '', '', 'رواية', '#574e49', '', '', '', { copy: true, letgo: true, notes: 'I keep the other edition' }],
+]], [42, [
+  ['mine-b42-sticker-animals', 'My Sticker Book of Animals', '', '', 'Vishv Books', '', '', 'أطفال', '#7b527c', 'Ready to Learn', '', '', { language: 'English' }],
 ]]]) MY_BOOKS.push(...list.map(([id, title, author, translator, publisher, year, isbn, topic, tint = '', series = '', volume = '', read = '', extra = {}]) => ({
   id, title, author, translator, publisher, year, isbn, topic, tint, series, volume, read, language: 'العربية', own: 'yes', batch, cover: tint && `assets/covers/${id}.webp`, ...extra,
 })));
