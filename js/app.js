@@ -1142,7 +1142,7 @@
     if (!window.TO_BUY) return;
     const had = +localStorage.getItem('my-tobuy') || 0, last = Math.max(...TO_BUY.map(b => b.batch || 1));
     if (had >= last) return;
-    const now = Date.now(), mine = [...books];
+    const now = Date.now(), spare = new Set((window.MY_BOOKS || []).filter(b => b.copy && b.letgo).map(b => b.id)), mine = books.filter(b => !spare.has(b.id));   // a spare to let go doesn’t stand in for the copy I keep
     // A wish for another edition of a book I have goes in beside it.
     const add = TO_BUY.filter(b => (b.batch || 1) > had && !mine.some(x => x.id === b.id || (Match.same(x, b) && !(b.wantEdition && have(x)))))
       .map((b, i) => Store.clean({ ...b, added: now - i }));

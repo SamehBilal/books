@@ -1142,7 +1142,20 @@ for (const [batch, list] of [[2, [
   ['spare-paranormal-80-1', 'أسطورة الأساطير (الجزء الأول)', 'أحمد خالد توفيق', '', '', '', '', '', '#94806f', 'ما وراء الطبيعة', '80', '', { copy: true, letgo: true, cover: 'assets/covers/paranormal-80-1.webp', notes: 'Second copy' }],
   ['spare-paranormal-80-2', 'أسطورة الأساطير (الجزء الثاني)', 'أحمد خالد توفيق', '', '', '', '', '', '#a69066', 'ما وراء الطبيعة', '80', '', { copy: true, letgo: true, cover: 'assets/covers/paranormal-80-2.webp', notes: 'Second copy' }],
   ['spare-special-2', '36', 'أحمد خالد توفيق', '', 'المؤسسة العربية الحديثة', '2006', '', 'رواية', '#5d5d60', 'الأعداد الخاصة', '2', '', { copy: true, letgo: true, cover: 'assets/covers/akt-special-2.webp', notes: 'Second copy of the larger edition' }],
-  ['mine-b40-36small', '36', 'أحمد خالد توفيق', '', 'المؤسسة العربية الحديثة', '', '', 'رواية', '', 'الأعداد الخاصة', '2', '', { copy: true, notes: 'Small edition' }],
+  ['mine-b40-36small', '36', 'أحمد خالد توفيق', '', 'المؤسسة العربية الحديثة', '', '', 'رواية', '#5d5d60', 'الأعداد الخاصة', '2', '', { copy: true, cover: 'assets/covers/akt-special-2.webp', notes: 'Small edition' }],
+]], [41, [
+  // More to let go, from two photos: second copies, copies that are not the original, and editions I have another of.
+  ['spare-youaremine-1', 'أنت لي', 'منى المرشود', '', 'الدار العربية للعلوم ناشرون', '', '', 'رواية', '#bba6db', 'أنت لي', '1', '', { copy: true, letgo: true, notes: 'Two-part edition; I keep the one-volume book' }],
+  ['spare-youaremine-2', 'أنت لي', 'منى المرشود', '', 'الدار العربية للعلوم ناشرون', '', '', 'رواية', '#ac96c3', 'أنت لي', '2', '', { copy: true, letgo: true, notes: 'Two-part edition; I keep the one-volume book' }],
+  ['spare-plague', 'الطاعون', 'ألبير كامو', 'كوثر عبد السلام البحيري', 'الهيئة المصرية العامة للكتاب', '2021', '', 'رواية', '#7679a6', '', '', '', { copy: true, letgo: true, notes: 'مكتبة الأسرة، مراجعة د. محمد القصاص. I keep the other translation' }],
+  ['spare-khawater', 'خواطر سطحية سخيفة عن الحياة والبشر', 'أحمد خالد توفيق', '', '', '', '', '', '#7d685e', '', '', '', { copy: true, letgo: true, cover: 'assets/covers/buy-164-2.webp', notes: 'Not the original copy' }],
+  ['spare-whale', 'الحوت', 'جان ماري جوستاف لوكليزيو', 'إيمان رياح', 'الهيئة المصرية العامة للكتاب', '2010', '', 'رواية', '#d3cdbd', 'سلسلة الجوائز', '62', '', { copy: true, letgo: true, cover: 'assets/covers/gr-9468365.webp', notes: 'Second copy' }],
+  ['spare-petrified', 'أشجار متحجرة', 'أمبارو دابيلا', 'محمد إبراهيم مبروك', 'الهيئة المصرية العامة للكتاب', '2010', '', 'قصص', '#b3aea7', 'سلسلة الجوائز', '87', '', { copy: true, letgo: true, cover: 'assets/covers/gr-13164112.webp', notes: 'Second copy' }],
+  ['spare-molotov-2', 'عش ولا تقل للموت (لا) مرتين غدًا', 'أحمد خالد توفيق، ميشيل حنا وآخرون', '', 'دار ليلى', '', '', 'مقالات', '#ad9cb8', 'مولوتوف', '2', '', { copy: true, letgo: true, cover: 'assets/covers/akt-molotov-2.webp', notes: 'Second copy' }],
+  ['spare-utopia-shorouk', 'يوتوبيا', 'أحمد خالد توفيق', '', 'دار الشروق', '', '', 'رواية', '#6d614a', '', '', '', { copy: true, letgo: true, cover: 'assets/covers/mine-b39-22.webp', notes: 'Not the original copy' }],
+  ['spare-utopia-merit', 'يوتوبيا', 'أحمد خالد توفيق', '', 'دار ميريت', '', '', 'رواية', '#b0ab9b', '', '', '', { copy: true, letgo: true, cover: 'assets/covers/buy-109.webp', notes: 'Not the original copy' }],
+  ['spare-sanga', 'السنجة', 'أحمد خالد توفيق', '', 'دار بلومزبري – مؤسسة قطر للنشر', '', '', 'رواية', '#b2869d', '', '', '', { copy: true, letgo: true, notes: 'Not the original copy' }],
+  ['spare-blue-elephant', 'الفيل الأزرق', 'أحمد مراد', '', 'دار الشروق', '', '', 'رواية', '#574e49', '', '', '', { copy: true, letgo: true, notes: 'I keep the other edition' }],
 ]]]) MY_BOOKS.push(...list.map(([id, title, author, translator, publisher, year, isbn, topic, tint = '', series = '', volume = '', read = '', extra = {}]) => ({
   id, title, author, translator, publisher, year, isbn, topic, tint, series, volume, read, language: 'العربية', own: 'yes', batch, cover: tint && `assets/covers/${id}.webp`, ...extra,
 })));
@@ -1652,3 +1665,5 @@ MY_READ.push(
 MY_READ.push([72, ['mine-b39-4', 'mine-b39-5', 'mine-b39-6'], { author: 'تامر إبراهيم' }]);
 // Batch 73: the 36 already listed is the larger edition I keep.
 MY_READ.push([73, ['akt-special-2'], { notes: 'Larger edition' }]);
+// Batch 74: the second فتاة الياقة الزرقاء goes too, أشجار متحجرة is number 87, and the small 36 has the same front as the larger one.
+MY_READ.push([74, ['mine-amr-bluecollar2'], { letgo: true }], [74, ['gr-13164112'], { volume: '87' }], [74, ['mine-b40-36small'], { cover: 'assets/covers/akt-special-2.webp', tint: '#5d5d60' }]);
