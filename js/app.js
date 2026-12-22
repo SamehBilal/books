@@ -1128,7 +1128,8 @@
     // One already listed to buy or not marked yet becomes owned in place, keeping its notes. A wish for another edition stays.
     const words = b => Match.tokens(b.translator), other = (x, b) => x.wantEdition || (words(x).length && words(b).length && !words(x).some(w => words(b).includes(w)));
     const taken = new Set(), put = add.map(b => {
-      const x = books.find(x => !have(x) && !x.sample && x.own !== 'gone' && !taken.has(x.id) && Match.same(x, b) && !other(x, b));
+      // A spare to let go never takes over a listing: that one is for the copy I keep.
+      const x = !(b.copy && b.letgo) && books.find(x => !have(x) && !x.sample && x.own !== 'gone' && !taken.has(x.id) && Match.same(x, b) && !other(x, b));
       if (!x) return b;
       taken.add(x.id);
       return Store.clean({ ...x, ...b, id: x.id, notes: x.notes, links: x.links, read: b.read || x.read, buy: false, top: false, level: '' });

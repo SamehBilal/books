@@ -1125,6 +1125,24 @@ for (const [batch, list] of [[2, [
   ['mine-b39-20', 'WWW', 'أحمد خالد توفيق', '', 'دار ليلى', '', '', 'رعب', '#b58a80', '', '', '', { copy: true, notes: 'طبعة خاصة، دار ليلى مع الشرق' }],
   ['mine-b39-21', 'يوتوبيا', 'أحمد خالد توفيق', '', 'دار ميريت', '', '', 'رواية', '', '', '', '', { copy: true, notes: 'Red spine' }],
   ['mine-b39-22', 'يوتوبيا', 'أحمد خالد توفيق', '', 'دار الشروق', '2014', '', 'رواية', '#6d614a', '', '', '', { copy: true, pages: '184' }],
+]], [40, [
+  // The spare copies of ما وراء الطبيعة and 36 to let go, beside the ones I keep. 36 is three copies: a small one and two larger ones.
+  ['spare-paranormal-7', 'أسطورة حارس الكهف', 'أحمد خالد توفيق', '', '', '', '', '', '#ac977c', 'ما وراء الطبيعة', '7', '', { copy: true, letgo: true, cover: 'assets/covers/paranormal-7.webp', notes: 'Second copy' }],
+  ['spare-paranormal-20', 'حكايات التاروت', 'أحمد خالد توفيق', '', '', '', '', '', '#a49383', 'ما وراء الطبيعة', '20', '', { copy: true, letgo: true, cover: 'assets/covers/paranormal-20.webp', notes: 'Second copy' }],
+  ['spare-paranormal-42', 'أسطورة الكلمات السبع', 'أحمد خالد توفيق', '', '', '', '', '', '#8d8687', 'ما وراء الطبيعة', '42', '', { copy: true, letgo: true, cover: 'assets/covers/paranormal-42.webp', notes: 'Second copy' }],
+  ['spare-paranormal-69', 'أسطورة نادي الغيلان', 'أحمد خالد توفيق', '', '', '', '', '', '#7d725c', 'ما وراء الطبيعة', '69', '', { copy: true, letgo: true, cover: 'assets/covers/paranormal-69.webp', notes: 'Second copy' }],
+  ['spare-paranormal-72', 'أسطورة الطوطم', 'أحمد خالد توفيق', '', '', '', '', '', '#ae9476', 'ما وراء الطبيعة', '72', '', { copy: true, letgo: true, cover: 'assets/covers/paranormal-72.webp', notes: 'Second copy' }],
+  ['spare-paranormal-73', 'أسطورة شبه مخيفة', 'أحمد خالد توفيق', '', '', '', '', '', '#b69d90', 'ما وراء الطبيعة', '73', '', { copy: true, letgo: true, cover: 'assets/covers/paranormal-73.webp', notes: 'Second copy' }],
+  ['spare-paranormal-74', 'أسطورة أغنية الموت', 'أحمد خالد توفيق', '', '', '', '', '', '#977b64', 'ما وراء الطبيعة', '74', '', { copy: true, letgo: true, cover: 'assets/covers/paranormal-74.webp', notes: 'Second copy' }],
+  ['spare-paranormal-75', 'أسطورة الطفيل', 'أحمد خالد توفيق', '', '', '', '', '', '#b17c56', 'ما وراء الطبيعة', '75', '', { copy: true, letgo: true, cover: 'assets/covers/paranormal-75.webp', notes: 'Second copy' }],
+  ['spare-paranormal-76', 'أسطورة معرض الرعب', 'أحمد خالد توفيق', '', '', '', '', '', '#a38b6f', 'ما وراء الطبيعة', '76', '', { copy: true, letgo: true, cover: 'assets/covers/paranormal-76.webp', notes: 'Second copy' }],
+  ['spare-paranormal-77', 'أسطورة الفتاة الزرقاء', 'أحمد خالد توفيق', '', '', '', '', '', '#c7a18a', 'ما وراء الطبيعة', '77', '', { copy: true, letgo: true, cover: 'assets/covers/paranormal-77.webp', notes: 'Second copy' }],
+  ['spare-paranormal-78', 'أسطورة حامل الضياء (الجزء الأول)', 'أحمد خالد توفيق', '', '', '', '', '', '#97796a', 'ما وراء الطبيعة', '78', '', { copy: true, letgo: true, cover: 'assets/covers/paranormal-78.webp', notes: 'Second copy' }],
+  ['spare-paranormal-79', 'أسطورة حامل الضياء (الجزء الثاني)', 'أحمد خالد توفيق', '', '', '', '', '', '#9a7d6f', 'ما وراء الطبيعة', '79', '', { copy: true, letgo: true, cover: 'assets/covers/paranormal-79.webp', notes: 'Second copy' }],
+  ['spare-paranormal-80-1', 'أسطورة الأساطير (الجزء الأول)', 'أحمد خالد توفيق', '', '', '', '', '', '#94806f', 'ما وراء الطبيعة', '80', '', { copy: true, letgo: true, cover: 'assets/covers/paranormal-80-1.webp', notes: 'Second copy' }],
+  ['spare-paranormal-80-2', 'أسطورة الأساطير (الجزء الثاني)', 'أحمد خالد توفيق', '', '', '', '', '', '#a69066', 'ما وراء الطبيعة', '80', '', { copy: true, letgo: true, cover: 'assets/covers/paranormal-80-2.webp', notes: 'Second copy' }],
+  ['spare-special-2', '36', 'أحمد خالد توفيق', '', 'المؤسسة العربية الحديثة', '2006', '', 'رواية', '#5d5d60', 'الأعداد الخاصة', '2', '', { copy: true, letgo: true, cover: 'assets/covers/akt-special-2.webp', notes: 'Second copy of the larger edition' }],
+  ['mine-b40-36small', '36', 'أحمد خالد توفيق', '', 'المؤسسة العربية الحديثة', '', '', 'رواية', '', 'الأعداد الخاصة', '2', '', { copy: true, notes: 'Small edition' }],
 ]]]) MY_BOOKS.push(...list.map(([id, title, author, translator, publisher, year, isbn, topic, tint = '', series = '', volume = '', read = '', extra = {}]) => ({
   id, title, author, translator, publisher, year, isbn, topic, tint, series, volume, read, language: 'العربية', own: 'yes', batch, cover: tint && `assets/covers/${id}.webp`, ...extra,
 })));
@@ -1632,3 +1650,5 @@ MY_READ.push(
 );
 // Batch 72: ميجا 1-3 are by تامر إبراهيم, for browsers that added them before.
 MY_READ.push([72, ['mine-b39-4', 'mine-b39-5', 'mine-b39-6'], { author: 'تامر إبراهيم' }]);
+// Batch 73: the 36 already listed is the larger edition I keep.
+MY_READ.push([73, ['akt-special-2'], { notes: 'Larger edition' }]);
