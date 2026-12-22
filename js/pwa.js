@@ -66,8 +66,8 @@
     $('appHow').innerHTML = apple
       ? '<li>Tap <b>Share</b> in the browser.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>The app on iPhone and iPad keeps its own list. If you changed anything here, save a backup first and restore it in the app.</li>'
       : '<li>Open the browser’s menu.</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li>';
-    if (!$('appShots').childElementCount && !installed()) $('appShots').innerHTML = [['shelf', 'Most wanted shelf'], ['library', 'All your books'], ['book', 'An opened book'], ['search', 'Search'], ['buy', 'Books to buy']]
-      .map(([f, t]) => `<figure><img src="assets/screenshots/phone-${f}-2.jpg" width="1080" height="1920" alt=""><figcaption>${t}</figcaption></figure>`).join('');
+    if (!$('appShots').childElementCount && !installed()) $('appShots').innerHTML = [['shelf-2', 'Most wanted shelf'], ['library-2', 'All your books'], ['book-3', 'An opened book'], ['search-2', 'Search'], ['buy-2', 'Books to buy']]
+      .map(([f, t]) => `<figure><img src="assets/screenshots/phone-${f}.jpg" width="1080" height="1920" alt=""><figcaption>${t}</figcaption></figure>`).join('');
     $('appBox').showModal();
     show();
   }

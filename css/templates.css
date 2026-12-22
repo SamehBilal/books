@@ -170,6 +170,10 @@
 .pg-notes { font: 400 16px/1.45 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; }
 .pg-notes[tabindex] { max-height: 7.3em; overflow-y: auto; scrollbar-width: thin; }
 .pg dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 5px 20px; }
+/* Room around each line, so its mask cuts no letters or button shadows. */
+.pg-info .d-rise { padding: 5px 8px 7px; box-sizing: border-box; }
+.pg-info .d-mask { margin: -5px -8px -7px; max-width: calc(100% + 16px); }
+.pg-info .d-mask:has(dl) { width: calc(100% + 16px); }
 .d-rise:has(> dl) { width: 100%; }
 .d-mask:has(dl) { width: 100%; }
 .pg dl div { display: grid; grid-template-columns: 76px 1fr; gap: 10px; align-items: baseline; }

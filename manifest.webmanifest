@@ -141,7 +141,7 @@
       "label": "All my books"
     },
     {
-      "src": "assets/screenshots/phone-book-2.jpg",
+      "src": "assets/screenshots/phone-book-3.jpg",
       "sizes": "1080x1920",
       "type": "image/jpeg",
       "form_factor": "narrow",
@@ -169,7 +169,7 @@
       "label": "All my books"
     },
     {
-      "src": "assets/screenshots/wide-book-2.jpg",
+      "src": "assets/screenshots/wide-book-3.jpg",
       "sizes": "1920x1200",
       "type": "image/jpeg",
       "form_factor": "wide",
