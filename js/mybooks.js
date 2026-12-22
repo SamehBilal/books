@@ -1673,3 +1673,5 @@ MY_READ.push([73, ['akt-special-2'], { notes: 'Larger edition' }]);
 MY_READ.push([74, ['mine-amr-bluecollar2'], { letgo: true }], [74, ['gr-13164112'], { volume: '87' }], [74, ['mine-b40-36small'], { cover: 'assets/covers/akt-special-2.webp', tint: '#5d5d60' }]);
 // Batch 75: the ميريت يوتوبيا I have is the white cover, so that edition is off the buy list.
 MY_READ.push([75, ['mine-b39-21'], { cover: 'assets/covers/buy-109.webp', tint: '#b0ab9b' }], [75, ['buy-109'], null]);
+// Batch 76: the cover of مولوتوف 8.
+MY_READ.push([76, ['akt-molotov-8'], { cover: 'assets/covers/akt-molotov-8.webp', tint: '#a68932' }]);
