@@ -462,41 +462,58 @@
     const kin = books.filter(x => x !== b && !Match.same(x, b) && ((b.series && Match.norm(x.series) === Match.norm(b.series)) || (b.author && Match.norm(x.author) === Match.norm(b.author))))
       .sort((x, y) => (y.series === b.series) - (x.series === b.series) || inSeries(x, y));
     const main = is.buy(b) ? ibtn('got', b, 'I bought it', 'check', 'cobalt') : needs(b).length ? ibtn('replaced', b, 'I replaced it', 'check', 'cobalt') : b.letgo ? ibtn('gone', b, 'It’s gone', 'out', 'cobalt') : b.own === 'ask' ? ibtn('got', b, 'I have it', 'check', 'cobalt') + ibtn('lack', b, 'I don’t have it', 'cross') : '';
-    return [
-      [`<div class="pg">${rise(b.author && `<p class="pg-by lbl" dir="auto">${by(b)}</p>`)}${rise(`<h2 dir="auto">${name(b)}</h2>`)}
+    const info = `<div class="pg-info">${rise(b.author && `<p class="pg-by lbl" dir="auto">${by(b)}</p>`)}${rise(`<h2 dir="auto">${name(b)}</h2>`)}
         ${rise(`<p class="pg-meta lbl">${[b.year, b.publisher, Store.language(b), b.format].filter(Boolean).map(v => `<bdi>${esc(v)}</bdi>`).join(' / ')}</p>`)}
         ${rise(`<p class="pg-status">${esc(status(b))}.</p>`)}
         ${rise(facts(b) && `<dl>${facts(b)}</dl>`)}
-        ${rise(`<div class="acts">${main}${toBuy ? links(b) : ''}${toBuy ? ibtn('links', b, 'Store link', 'link') : ''}${ibtn('edit', b, 'Edit', 'pen')}${eds(b).length ? ibtn('eds', b, 'Editions', 'layers').replace('Editions', `Editions (${eds(b).length + 1}) / <span lang="ar" class="ar">الطبعات</span>`) : ''}<span class="pg-move">${glyph('move')}${mover(b)}</span></div>`)}
-        ${rise(`<p class="pg-links lbl">Reviews: <a href="https://www.goodreads.com/search?q=${encodeURIComponent(`${b.title} ${b.author}`.trim())}" target="_blank" rel="noopener">Goodreads</a> / <a href="https://www.abjjad.com/search?kw=${encodeURIComponent(b.title)}" target="_blank" rel="noopener" lang="ar" class="ar">${I18N.mode === 'en' ? 'Abjjad' : 'أبجد'}</a></p>`)}</div>`,
-      `<div class="pg-cover"><div class="poster">${Cover.html(b)}</div></div>`],
-      [`<div class="pg"><h3>The book</h3><div class="togs">${have(b)
+        ${rise(`<div class="acts">${main}${toBuy ? links(b) : ''}${toBuy ? ibtn('links', b, 'Store link', 'link') : ''}${ibtn('edit', b, 'Edit', 'pen')}${eds(b).length ? ibtn('eds', b, 'Editions', 'layers', 'to-eds').replace('Editions', `Editions (${eds(b).length + 1}) / <span lang="ar" class="ar">الطبعات</span>`) : ''}<span class="pg-move">${glyph('move')}${mover(b)}</span></div>`)}
+        ${rise(`<p class="pg-links lbl">Reviews: <a href="https://www.goodreads.com/search?q=${encodeURIComponent(`${b.title} ${b.author}`.trim())}" target="_blank" rel="noopener">Goodreads</a> / <a href="https://www.abjjad.com/search?kw=${encodeURIComponent(b.title)}" target="_blank" rel="noopener" lang="ar" class="ar">${I18N.mode === 'en' ? 'Abjjad' : 'أبجد'}</a></p>`)}</div>`;
+    const cover = `<div class="pg-cover"><div class="poster">${Cover.html(b)}</div></div>`;
+    const marks = `<div class="pg-marks"><div><h3>The book</h3><div class="togs">${have(b)
           ? onoff(b, 'original', 'It’s a copy, need the original', 'copy') + onoff(b, 'newEdition', 'Swap for another edition', 'layers') + onoff(b, 'fresh', 'Old, need a new one', 'renew') + onoff(b, 'letgo', 'Get rid of it', 'out')
-          : onoff(b, 'buy', 'Want to buy', 'shop')}${!have(b) || needs(b).length ? onoff(b, 'top', 'Most wanted', b.top ? 'starred' : 'star') : ''}</div>
-        ${toBuy ? `<h3>How much you want it</h3><div class="togs row">${LEVELS.filter(l => l[0]).map(([v, l]) => tog(b, 'level', b.level === v, l, 'flag', `data-v="${v}"`)).join('')}</div>` : ''}
-        ${have(b) || is.buy(b) ? '' : `<div class="acts">${ibtn('got', b, 'I have it now', 'check')}</div>`}</div>`,
-      `<div class="pg"><h3>Reading</h3><div class="togs">${[['want', 'Want to read', 'keep'], ['reading', 'Reading', 'read'], ['done', 'Finished', 'check']].map(([v, l, i]) =>
+          : onoff(b, 'buy', 'Want to buy', 'shop')}${!have(b) || needs(b).length ? onoff(b, 'top', 'Most wanted', b.top ? 'starred' : 'star') : ''}${have(b) || is.buy(b) || b.own === 'ask' ? '' : ibtn('got', b, 'I have it now', 'check').replace('btn small', 'tog lbl')}</div></div>
+        ${toBuy ? `<div><h3>How much you want it</h3><div class="togs">${LEVELS.filter(l => l[0]).map(([v, l]) => tog(b, 'level', b.level === v, l, 'flag', `data-v="${v}"`)).join('')}</div></div>` : ''}
+        <div><h3>Reading</h3><div class="togs">${[['want', 'Want to read', 'keep'], ['reading', 'Reading', 'read'], ['done', 'Finished', 'check']].map(([v, l, i]) =>
           tog(b, 'reading', b.read === v, l, i, `data-v="${v}"`)).join('')}</div>
-        ${b.read === 'reading' ? progress(b, true) : b.read === 'done' && b.started && b.finished ? `<p class="prog-note">Read in ${count(days(b.started, b.finished), 'day', 'days')}, ${b.started} to ${b.finished}.</p>` : ''}
-        <h3>Notes</h3><p class="pg-notes" dir="auto">${esc(b.notes) || '<span class="hint">No notes yet. Use Edit to write some.</span>'}</p></div>`],
-      editionPages(b),
-      ...(kin.length ? [[`<div class="pg"><h3>Related books</h3><p>You have ${kin.filter(have).length} of ${kin.length}.</p></div>`,
-        `<div class="pg"><ul class="kin">${kin.slice(0, 100).map(x => `<li><button data-act="look" data-id="${x.id}"><span class="mini">${Cover.html(x)}</span><span><b dir="auto">${name(x)}</b><em>${esc(status(x))}</em></span></button></li>`).join('')}</ul></div>`]] : []),
-    ];
+        ${b.read === 'reading' ? progress(b, true) : b.read === 'done' && b.started && b.finished ? `<p class="prog-note">Read in ${count(days(b.started, b.finished), 'day', 'days')}, ${b.started} to ${b.finished}.</p>` : ''}</div>
+        <div><h3>Notes</h3><p class="pg-notes"${b.notes ? ' dir="auto" tabindex="0"' : ''}>${esc(b.notes) || '<span class="hint">No notes yet. Use Edit to write some.</span>'}</p></div></div>`;
+    const more = `<div class="pg-more">${editionsOf(b)}${kin.length ? `<div class="pg-kin"><div class="pg-head"><h3>Related books</h3><p>You have ${kin.filter(have).length} of ${kin.length}.</p></div>
+        <ul class="kin">${kin.slice(0, 100).map(x => `<li><button data-act="look" data-id="${x.id}"><span class="mini">${Cover.html(x)}</span><span><b dir="auto">${name(x)}</b><em>${esc(status(x))}</em></span></button></li>`).join('')}</ul></div>` : ''}</div>`;
+    // Everything on one page on a computer; on a phone the book first, then what to do with it.
+    return $('look').classList.contains('tall') ? [cover + info, marks + more] : [info + cover + marks + more];
   }
   // Every edition of this book, and whether one is enough or another is wanted.
-  const EDS = 2;
-  function editionPages(b) {
+  function editionsOf(b) {
     const all = [b, ...eds(b)].sort((x, y) => have(y) - have(x) || is.buy(y) - is.buy(x) || order(edition(x), edition(y))), mine = all.filter(have), wish = all.filter(is.buy);
     const say = mine.length ? `You have ${count(mine.length, 'edition', 'editions')}${wish.length ? `, and want ${wish.length === 1 ? 'one more' : `${wish.length} more`}` : enough(b) ? '. That’s enough' : ''}.`
       : wish.length > 1 ? `${wish.length} editions are on your buy list. Keep them all, or choose the one you want.` : 'You don’t have any edition yet.';
-    return [`<div class="pg"><h3>Editions / <span lang="ar">الطبعات</span></h3><p class="pg-status">${say}</p><div class="togs">${mine.length ? tog(b, 'enough', enough(b), 'One is enough', 'check') : ''}
-        ${ibtn('another', b, 'Want another edition', 'plus').replace('btn small', 'tog lbl')}</div></div>`,
-      `<div class="pg"><ul class="kin eds">${all.map(x => `<li><button data-act="look" data-id="${x.id}"${x === b ? ' aria-current="true"' : ''}><span class="mini">${Cover.html(x)}</span><span><b dir="auto">${esc(edition(x)) || 'Edition not written'}</b><em>${have(x) ? 'You have this one' : is.buy(x) ? `On your buy list${x.level ? ' · ' + levelName(x).toLowerCase() : ''}` : 'Not wanted'}</em></span></button>
-        ${have(x) ? '' : `<div class="acts">${!mine.length && wish.length > 1 && is.buy(x) ? ibtn('only', x, 'Only this one', 'check') : ''}${is.buy(x) ? ibtn('edwant', x, 'Don’t want it', 'cross') : ibtn('edwant', x, 'Want this one', 'shop')}</div>`}</li>`).join('')}</ul></div>`];
+    return `<div class="pg-eds"><div class="pg-head"><h3>Editions / <span lang="ar">الطبعات</span></h3><p>${say}</p>${mine.length ? tog(b, 'enough', enough(b), 'One is enough', 'check') : ''}${ibtn('another', b, 'Want another edition', 'plus').replace('btn small', 'tog lbl')}</div>
+      ${all.length < 2 ? '' : `<ul class="kin eds">${all.map(x => `<li><button data-act="look" data-id="${x.id}"${x === b ? ' aria-current="true"' : ''}><span class="mini">${Cover.html(x)}</span><span><b${edition(x) ? ' dir="auto"' : ''}>${esc(edition(x)) || 'Edition not written'}</b><em>${have(x) ? 'You have this one' : is.buy(x) ? `On your buy list${x.level ? ' · ' + levelName(x).toLowerCase() : ''}` : 'Not wanted'}</em></span></button>
+        ${have(x) ? '' : `<div class="acts">${!mine.length && wish.length > 1 && is.buy(x) ? ibtn('only', x, 'Only this one', 'check') : ''}${is.buy(x) ? ibtn('edwant', x, 'Don’t want it', 'cross') : ibtn('edwant', x, 'Want this one', 'shop')}</div>`}</li>`).join('')}</ul>`}</div>`;
   }
-  // On a phone the cover comes first, above the words.
-  const spread = ([l, r], i) => (i === 0 && $('look').classList.contains('tall') ? [r, l] : [l, r]).map(h => `<div class="bb-side">${h}</div>`).join('');
+  // Long titles and small windows: the page's contents get a little smaller until they fit without scrolling.
+  function fit() {
+    const d = $('look');
+    if (!d.open) return;
+    for (const pg of d.querySelectorAll('.bb-item > .pg')) {
+      const item = pg.parentElement, was = item.style.cssText, least = .65;
+      item.style.cssText += ';display:block;visibility:hidden';
+      let z = 1;
+      do pg.style.setProperty('--z', z.toFixed(2)); while (pg.scrollHeight > pg.clientHeight + 1 && (z -= .04) >= least);
+      item.style.cssText = was;
+    }
+  }
+  // Again once js/i18n.js has put the page in one language, and when the letters arrive.
+  function refit() { fit(); requestAnimationFrame(fit); document.fonts?.ready.then(fit); }
+  const narrow = matchMedia('(max-width: 760px), (max-height: 480px)');
+  addEventListener('resize', () => { if (!$('look').open || folding) return; if ($('look').classList.contains('tall') !== narrow.matches) look(looking); else fit(); });
+  // A mouse wheel moves the rows of books sideways.
+  $('look').addEventListener('wheel', e => {
+    const row = e.target.closest('.kin');
+    if (!row || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || row.scrollWidth <= row.clientWidth) return;
+    e.preventDefault();
+    row.scrollLeft += (row.matches(':dir(rtl)') ? -1 : 1) * e.deltaY * (e.deltaMode ? 30 : 1);
+  }, { passive: false });
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let from = null, folding = false;
   function look(id, at = 0, rect) {
@@ -507,17 +524,20 @@
     looking = id;
     $('answer').hidden = true;
     if (d.contains($('toast'))) document.body.append($('toast'));
-    const list = pages(b), tall = matchMedia('(max-width: 760px)').matches;
+    const tall = narrow.matches;
     d.style.setProperty('--tint', Cover.tint(b));
     d.classList.toggle('tall', tall);
+    const list = pages(b);
     d.setAttribute('aria-label', b.title);
-    d.innerHTML = `<div class="look-in"><div class="bb-bookblock">${list.map((p, i) => `<div class="bb-item">${spread(p, i)}</div>`).join('')}</div></div>
+    d.innerHTML = `<div class="look-in"><div class="bb-bookblock">${list.map(p => `<div class="bb-item"><div class="pg">${p}</div></div>`).join('')}</div></div>
       <div class="look-top"><button class="btn box" data-close>${glyph('cross')}<span>${bi('Close')}</span></button><div class="logo" aria-hidden="true"><span class="logo-ar">مكتبتي</span><span class="logo-en">MAKTABTY</span></div></div>
       <nav class="lbl">${[...document.querySelectorAll('.s3-arrow svg')].map((s, i) => `<button class="turn" data-turn="${i ? 'next' : 'prev'}" aria-label="${i ? 'Next' : 'Previous'} page">${s.outerHTML}</button>`).join('<span id="pageNo"></span>')}</nav>`;
     if (!d.open) d.showModal();
+    d.querySelector('nav').hidden = list.length < 2;
+    refit();
     bb = new BookBlock(d.querySelector('.bb-bookblock'), {
       speed: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 700, shadowSides: .25, shadowFlip: .12,
-      orientation: tall ? 'horizontal' : 'vertical', startPage: Math.min(at, list.length - 1) + 1, onEndFlip: pageNo,
+      orientation: 'vertical', startPage: Math.min(at, list.length - 1) + 1, onEndFlip: pageNo,
     });
     pageNo();
     if (opening && !calm.matches) unfold(d);
@@ -552,7 +572,7 @@
     folding = true;
     const o = { duration: 240, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' };
     d.querySelectorAll('.d-rise').forEach(el => el.animate([{ transform: 'none' }, { transform: 'translateY(110%)' }], o));
-    d.querySelectorAll('.look-top, nav, .pg-cover, .bb-item:not(:first-child) .pg').forEach(el => el.animate([{ opacity: 1 }, { opacity: 0 }], o));
+    d.querySelectorAll('.look-top, nav, .pg-cover, .pg-marks, .pg-more').forEach(el => el.animate([{ opacity: 1 }, { opacity: 0 }], o));
     const all = [d.animate([FLAT, clipFrom()], { duration: 780, easing: 'cubic-bezier(.76,0,.18,1)', fill: 'forwards' }), d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 480, easing: 'ease-out', fill: 'forwards' })];
     setTimeout(() => { d.close(); all.forEach(a => a.cancel()); folding = false; }, 790);
   }
@@ -568,7 +588,12 @@
     if (!b) { d.close(); return; }
     const list = pages(b), items = [...d.querySelectorAll('.bb-item')], a = document.activeElement?.dataset || {};
     if (list.length !== items.length || bb.isAnimating) look(looking, bb.currentIdx);
-    else items.forEach((it, i) => { it.innerHTML = spread(list[i], i); });
+    else {
+      const at = [...d.querySelectorAll('.kin')].map(k => k.scrollLeft);
+      items.forEach((it, i) => { it.firstElementChild.innerHTML = list[i]; });
+      refit();
+      d.querySelectorAll('.kin').forEach((k, i) => { k.scrollLeft = at[i] || 0; });
+    }
     d.style.setProperty('--tint', Cover.tint(b));
     if (a.act) d.querySelector(`[data-act="${a.act}"]${a.id ? `[data-id="${a.id}"]` : ''}${a.k ? `[data-k="${a.k}"]` : ''}${a.v ? `[data-v="${a.v}"]` : ''}`)?.focus();
   }
@@ -1002,7 +1027,7 @@
     lack: b => change(b, { own: 'no' }, 'Marked as not yours. Search will still remember it.'),
     sort: openSort, mark,
     keep: b => change(b, { letgo: false }, 'Keeping it'),
-    eds: b => $('look').open && looking === b.id ? bb.jump(EDS + 1) : look(b.id, EDS),
+    eds: b => $('look').open && looking === b.id ? turn('next') : look(b.id, 1),
     enough: b => {
       const all = [b, ...eds(b)], mine = all.filter(have), off = all.filter(is.buy);
       if (enough(b)) return save(mine.map(x => ({ ...x, enough: false })), 'Open to other editions again');

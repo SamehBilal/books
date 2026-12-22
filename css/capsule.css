@@ -16,7 +16,7 @@
 .m-menu :is(.btn.solid, .btn.cobalt:not(.shop)):hover { background: var(--soft-ink); border-color: var(--soft-ink); }
 .m-menu .sheet .btn { border-radius: 99px; }
 .m-menu .sheet .btn.small { height: 38px; }
-.m-menu :is(.sheet footer, .pg, .rr-more) .btn { height: 44px; padding: 0 20px; }
+.m-menu :is(.sheet footer, .rr-more) .btn { height: 44px; padding: 0 20px; }
 .m-menu .sheet .quick-line .btn { height: 54px; }
 .m-menu button.link { min-height: 36px; padding: 0 14px; border: 1px solid var(--edge); border-radius: 99px; background: var(--fill); font: 600 11.5px/1.2 var(--sans); }
 .m-menu .sheet footer button.link { min-height: 44px; padding-inline: 18px; }
@@ -75,7 +75,8 @@
 .m-menu select.level.now { background-color: var(--stop); }
 .m-menu select.level.soon { border-color: var(--cobalt); color: var(--cobalt); }
 .m-menu select.level.maybe { border-style: solid; }
-.m-menu .pg select.level { height: 44px; padding: 0 38px 0 20px; background-position: right 17px center; }
+.m-menu .pg select.level { height: 36px; padding: 0 34px 0 14px; background-position: right 14px center; }
+.m-menu[dir=rtl] .pg select.level { padding: 0 14px 0 34px; background-position: left 14px center; }
 /* The opened list, where the browser lets a page draw it (Chrome and Edge); others show the device's own. */
 @supports (appearance: base-select) {
   .m-menu select, .m-menu ::picker(select) { appearance: base-select; }
@@ -138,7 +139,6 @@
   .m-menu .sheet footer { gap: 6px; padding-inline: 12px; }
   .m-menu .sheet footer :is(.btn, button.link) { padding-inline: 13px; }
 }
-.m-menu .look.tall .bb-item > .bb-side:last-child > .pg { padding-bottom: 96px; }
 .m-font .buyat legend { letter-spacing: .02em; text-transform: none; font-size: 11.5px; }
 .m-menu .sort-note { border-radius: 24px; border-color: var(--edge); box-shadow: var(--lift); }
 .m-menu .sort-acts .tog { border-radius: 99px; }

@@ -91,7 +91,7 @@
     // An opened book
     Edition: 'الطبعة', 'Looking for': 'أبحث عن', 'Buy at': 'أشتريه من', Price: 'السعر', Pages: 'الصفحات', Started: 'بدأته', Translator: 'المترجم', Topic: 'الموضوع', 'Kept in': 'مكانه', ISBN: 'الردمك',
     'dt:Finished': 'أنهيته', 'Reviews:': 'مراجعات:', 'The book': 'الكتاب', 'How much you want it': 'ما مدى رغبتك فيه', 'h3:Reading': 'القراءة', Notes: 'ملاحظات',
-    'No notes yet. Use Edit to write some.': 'لا ملاحظات بعد. اكتب بعضها من «تعديل».', 'Related books': 'كتب ذات صلة', 'You don’t have any edition yet.': 'ليس عندك أي طبعة بعد.',
+    'Edition not written': 'الطبعة غير مكتوبة', 'No notes yet. Use Edit to write some.': 'لا ملاحظات بعد. اكتب بعضها من «تعديل».', 'Related books': 'كتب ذات صلة', 'You don’t have any edition yet.': 'ليس عندك أي طبعة بعد.',
     'You have this one': 'هذه عندك', 'On your buy list': 'في قائمة الشراء', 'Not wanted': 'غير مطلوبة', 'Next page': 'الصفحة التالية', 'Previous page': 'الصفحة السابقة', Page: 'صفحة',
     // Saving
     'Moved to your most wanted shelf': 'نُقل إلى رف الأهم', 'Moved to your buy list': 'نُقل إلى قائمة الشراء', 'Moved to the books you have': 'نُقل إلى الكتب التي عندك', 'Added to your reading list': 'أُضيف إلى قائمة القراءة',

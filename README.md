@@ -15,6 +15,8 @@ Deleted ones stay deleted. To add more books later, give them the next `batch` n
 
 ## Moving books between lists
 **Move to** is on every card and in the opened book: To buy, I have, To read, Better copy, Let go, Most wanted. Each move can be undone.
+
+An opened book shows everything on one page on a computer (details, cover, marks, reading, notes, editions and related books) and on two on a phone. `fit()` in `js/app.js` makes the contents a little smaller when a window is too short for them.
 "To read" is added on top of the book's other list, because reading a book and owning it are separate.
 
 ## Sections
@@ -36,7 +38,7 @@ shelf, unfolding sheet and ink reveal, with Arabic where the original has Japane
 They don't count as yours until marked: **Which ones do you have?** (over Books I have, or in More) lists them with **Have it**, **Want it** and **No**. `own: 'ask'` is that state.
 
 ## Editions
-Books with the same title and author are treated as editions of one book. The opened book has an Editions page: **One is enough** takes the other editions off the buy list, **Want another edition** adds one to it.
+Books with the same title and author are treated as editions of one book. The opened book lists them: **One is enough** takes the other editions off the buy list, **Want another edition** adds one to it.
 "Swap for another edition" is separate: it means the copy you have should be replaced, and puts it in Better copy.
 
 ## Midad look (on trial)

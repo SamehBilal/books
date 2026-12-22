@@ -147,48 +147,83 @@
 .look::backdrop { background: none; }
 .look-in { position: absolute; inset: 0; }
 .look .bb-bookblock { width: 100%; height: 100%; perspective: 2000px; }
-.bb-side { position: relative; float: left; width: 50%; height: 100%; overflow: auto; background-color: var(--sheet); }
-.pg { min-height: 100%; padding: 104px 6vw 80px 7vw; display: grid; gap: 18px; align-content: center; justify-items: start; }
-.pg > * { max-width: 520px; }
-.bb-item:not(:first-child) .pg { align-content: start; padding-top: max(104px, 22vh); }
-.bb-side:nth-child(2) > .pg { padding-inline: 4vw 7vw; }
+/* Everything about the book on one page: its details, the cover, what to mark, and rows of its editions and related books. --z is set by fit() in js/app.js. */
+.look .pg { position: absolute; inset: 0; overflow: hidden auto; background-color: var(--sheet); }
+.pg { --z: 1; padding: 0 4.5vw; display: grid; grid-template: "info cover marks" minmax(min-content, 1fr) "more more more" auto / minmax(0, 1.15fr) auto minmax(0, 1fr); gap: 22px 4vw; zoom: var(--z); }
+.look:not(.tall) .pg { padding-top: calc(88px / var(--z)); padding-bottom: 20px; }
+.pg-info { grid-area: info; display: grid; gap: 14px; align-content: center; justify-items: start; min-width: 0; }
+.pg-cover { grid-area: cover; display: grid; place-items: center; }
+.pg-marks { grid-area: marks; display: grid; gap: 16px; align-content: center; min-width: 0; }
+.pg-more { grid-area: more; display: flex; gap: 14px 4vw; min-width: 0; padding-top: 14px; border-top: 1px solid var(--line); }
+.pg-more > * { flex: 1 1 0; min-width: 0; }
+.pg-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 6px; }
+.pg-head p { color: var(--muted); font: 400 15px/1.35 var(--serif); }
+.look:not(.tall) .to-eds { display: none; }
 .d-mask { overflow: hidden; max-width: 100%; }
-.pg h2 { font: 400 clamp(36px, 4.8vw, 78px)/1.02 var(--serif); letter-spacing: -.025em; overflow-wrap: anywhere; padding-bottom: .1em; margin-bottom: -.1em; }
+.pg h2 { font: 400 clamp(30px, 3.5vw, 60px)/1.04 var(--serif); letter-spacing: -.025em; overflow-wrap: anywhere; padding-bottom: .1em; margin-bottom: -.1em; }
 .pg h2:dir(rtl) { letter-spacing: 0; }
-.pg h3 { font: 400 31px/1.12 var(--serif); letter-spacing: -.01em; }
-.pg h3:not(:first-child) { margin-top: 14px; }
+.pg h3 { font: 400 21px/1.15 var(--serif); letter-spacing: -.01em; }
+.pg-marks h3 { margin-bottom: 8px; }
 .pg-by { color: var(--cobalt); }
 .pg-meta { color: var(--muted); line-height: 1.5; }
-.pg-status { font: 400 17px/1.5 var(--serif); max-width: 42ch; }
-.pg-notes { font: 400 17px/1.5 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; }
-.pg dl { display: grid; gap: 5px; }
-.pg dl div { display: grid; grid-template-columns: 104px 1fr; gap: 12px; align-items: baseline; }
+.pg-status { font: 400 16px/1.4 var(--serif); max-width: 46ch; }
+.pg-notes { font: 400 16px/1.45 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; }
+.pg-notes[tabindex] { max-height: 7.3em; overflow-y: auto; scrollbar-width: thin; }
+.pg dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 5px 20px; }
+.d-rise:has(> dl) { width: 100%; }
+.d-mask:has(dl) { width: 100%; }
+.pg dl div { display: grid; grid-template-columns: 76px 1fr; gap: 10px; align-items: baseline; }
 .pg dt { color: var(--muted); }
-.pg dd { font: 400 16px/1.4 var(--serif); overflow-wrap: anywhere; }
-.pg .btn { height: 44px; padding: 0 20px; }
+.pg dd { font: 400 16px/1.4 var(--serif); overflow-wrap: anywhere; text-align: left; }
+html[dir=rtl] .pg dd { text-align: right; }
+:is(html, .m-menu) .pg .btn { height: 36px; padding: 0 14px; }
 .pg-links { color: var(--muted); }
 .pg-links a { color: var(--cobalt); text-underline-offset: .2em; }
-.pg-cover { height: 100%; min-height: 0; display: grid; place-items: center; padding: 60px 0 40px; }
-.poster { position: relative; height: min(74vh, 60vw); aspect-ratio: 3/5; }
+.poster { position: relative; width: min(23vw, 35vh, 420px); aspect-ratio: 3/5; }
 .ink { position: absolute; inset: -6%; width: 112%; height: 112%; z-index: 5; pointer-events: none; }
-.togs { display: grid; justify-items: start; gap: 8px; }
+.togs { display: flex; flex-wrap: wrap; gap: 7px; }
 .tog { min-height: 33px; padding: 0 13px; border: 1px solid var(--rule); background: none; text-align: start; transition: background-color .35s var(--ease), color .35s var(--ease); }
-.togs.row { display: flex; flex-wrap: wrap; }
 .tog[aria-pressed=true] { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
 .look-top { position: absolute; z-index: 1000; inset: 0 0 auto; height: 84px; display: grid; place-items: center; pointer-events: none; }
 .look-top .box { position: absolute; left: 32px; pointer-events: auto; }
 .look > nav { position: absolute; z-index: 1000; left: 50%; bottom: 18px; translate: -50% 0; display: flex; align-items: center; gap: 6px; }
 .turn { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; }
 .turn:disabled { opacity: .25; }
-.kin button[data-act=look] { display: flex; gap: 14px; align-items: center; width: 100%; padding: 10px 0; background: none; border: 0; text-align: start; }
-.kin { width: 100%; }
-.look.tall .bb-side { float: none; width: 100%; height: 50%; }
-.look.tall .bb-item .pg { padding: 22px 24px; align-content: start; gap: 12px; }
-.look.tall .bb-item > .bb-side:first-child > .pg { padding-top: 78px; }
-.look.tall .bb-item > .bb-side:last-child > .pg { padding-bottom: 76px; }
-.look.tall .pg h2 { font-size: 36px; }
-.look.tall .pg-cover { padding: 66px 0 8px; }
-.look.tall .poster { height: 100%; }
+/* A row that moves sideways, so any number of books fits. */
+.kin { display: flex; gap: 0 20px; width: 100%; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; padding-bottom: 6px; }
+.kin li { flex: none; width: 214px; border: 0 !important; }
+.kin button[data-act=look] { display: flex; gap: 12px; align-items: center; width: 100%; padding: 6px 0; background: none; border: 0; text-align: start; }
+.kin button[data-act=look] > span:last-child { min-width: 0; }
+.pg .kin b { font-size: 16px; }
+.kin :is(b, em) { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* On a phone: two pages, the book and then what to do with it. */
+.look.tall .pg { padding: calc(68px / var(--z)) 20px 18px; gap: 14px; }
+.look.tall .logo { display: none; }
+.look.tall > nav { left: auto; right: 16px; top: 9px; bottom: auto; translate: none; }
+.look.tall > nav .turn { width: 40px; height: 36px; }
+.look.tall .pg:has(.pg-info) { grid-template: "cover" minmax(124px, 1fr) "info" auto / minmax(0, 1fr); }
+.look.tall .pg:has(.pg-marks) { grid-template: "marks" auto "more" auto / minmax(0, 1fr); align-content: start; }
+.look.tall .pg-info { gap: 9px; }
+.look.tall .pg h2 { font-size: 29px; }
+.look.tall .pg-cover { position: relative; min-height: 0; }
+.look.tall .poster { position: absolute; inset: 0; margin: auto; width: auto; height: 100%; max-height: 62vw; }
+.look.tall .pg-marks { gap: 12px; }
+.look.tall .pg-marks h3 { margin-bottom: 6px; }
+.look.tall .pg-marks .togs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.look.tall .pg-marks .togs:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); }
+.look.tall .togs:has(> :nth-child(3):last-child) .gl { display: none; }
+.look.tall .pg .tog { min-height: 40px; padding: 3px 11px; line-height: 1.3; justify-content: center; text-align: center; }
+.look.tall .pg-notes[tabindex] { max-height: 4.4em; }
+.look.tall .pg-head { gap: 6px; }
+.look.tall .pg-head .tog { flex: 1 1 40%; }
+.look.tall .pg-more { flex-direction: column; gap: 10px; padding-top: 12px; }
+.look.tall .pg-more > * { flex: none; }
+@media (max-height: 480px) {
+  .look.tall .pg:has(.pg-info) { grid-template: "cover info" minmax(min-content, 1fr) / 24vw minmax(0, 1fr); gap: 24px; }
+  .look.tall .pg-marks { grid-template-columns: 1.3fr 1fr; }
+  .look.tall .pg-more { flex-direction: row; }
+  .look.tall .pg-more > * { flex: 1 1 0; }
+}
 
 @media (max-width: 767px) {
   .s3 { --H: min(62vw, 41svh); }
@@ -216,7 +251,7 @@
 @media (max-width: 760px) { .acts .move { height: 33px; } }
 .ab.far .ab-book > * { display: none; }
 .mg .move { display: block; width: 100%; height: 29px; margin-top: 8px; }
-.pg .move { height: 44px; padding: 0 12px; }
+.pg .move { height: 36px; padding: 0 12px; }
 
 /* ---------- Card actions: round icons in one row, named on hover ---------- */
 .icos { gap: 7px; }
@@ -282,16 +317,15 @@
 .pg-move { position: relative; display: inline-grid; align-items: center; max-width: 100%; }
 .pg-move .gl { grid-area: 1/1; z-index: 1; margin-inline-start: 18px; pointer-events: none; }
 .pg-move .move { grid-area: 1/1; }
-.eds li { display: grid; gap: 0 14px; padding: 4px 0 12px; }
-.eds .acts { padding-inline-start: 47px; }
-.eds .acts .btn { height: 36px; padding: 0 14px; }
+.kin.eds li { width: 236px; }
+.eds .acts { padding-inline-start: 45px; flex-wrap: nowrap; }
+:is(html, .m-menu) .pg .eds .acts .btn { height: 30px; padding: 0 11px; }
 .eds [aria-current] b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
 .ed-line { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; min-height: 24px; padding: 0; border: 0; background: none; text-align: start; line-height: 1.4; }
 .ed-line .gl { width: 15px; height: 15px; }
 .ed-line:hover span { text-decoration: underline; text-underline-offset: .2em; }
 .eds b { text-align: left; }
-:is(html, .m-menu) .look.tall .pg .btn { height: 40px; padding: 0 13px; }
-:is(html, .m-menu) .look.tall .pg .move { height: 40px; }
+:is(html, .m-menu) .look.tall .pg :is(.btn, .move) { height: 40px; }
 .tog:has(.gl) { padding-block: 6px; line-height: 1.45; }
 
 /* Reading progress: a thin bar, the page reached (typed in place) and the pace. */
@@ -299,7 +333,7 @@
 .mg-h ~ .mg-h { margin-top: 56px; }
 .mg-h i { font-style: normal; color: var(--muted); font-weight: 400; margin-inline-start: 4px; }
 .prog { width: min(100%, 220px); display: grid; gap: 6px; text-align: center; }
-.pg .prog { width: 100%; margin: 14px 0 4px; text-align: start; }
+.pg .prog { width: 100%; margin: 10px 0 0; text-align: start; }
 .prog-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .prog-bar i { display: block; height: 100%; border-radius: 3px; background: var(--cobalt); transition: width .4s ease; }
 .prog-at { margin: 0; }
