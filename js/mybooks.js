@@ -1123,7 +1123,7 @@ for (const [batch, list] of [[2, [
   ['mine-b39-18', 'الآن نفتح الصندوق', 'أحمد خالد توفيق', '', 'دار ليلى', '', '', 'رعب', '', 'الآن نفتح الصندوق', '3', '', { copy: true, notes: 'Older edition' }],
   ['mine-b39-19', 'موسوعة الظلام', 'أحمد خالد توفيق', '', 'دار ليلى', '', '', 'رعب', '#58524e', '', '', '', { copy: true, notes: 'Older edition' }],
   ['mine-b39-20', 'WWW', 'أحمد خالد توفيق', '', 'دار ليلى', '', '', 'رعب', '#b58a80', '', '', '', { copy: true, notes: 'طبعة خاصة، دار ليلى مع الشرق' }],
-  ['mine-b39-21', 'يوتوبيا', 'أحمد خالد توفيق', '', 'دار ميريت', '', '', 'رواية', '', '', '', '', { copy: true, notes: 'Red spine' }],
+  ['mine-b39-21', 'يوتوبيا', 'أحمد خالد توفيق', '', 'دار ميريت', '', '', 'رواية', '#b0ab9b', '', '', '', { copy: true, cover: 'assets/covers/buy-109.webp', notes: 'Red spine' }],
   ['mine-b39-22', 'يوتوبيا', 'أحمد خالد توفيق', '', 'دار الشروق', '2014', '', 'رواية', '#6d614a', '', '', '', { copy: true, pages: '184' }],
 ]], [40, [
   // The spare copies of ما وراء الطبيعة and 36 to let go, beside the ones I keep. 36 is three copies: a small one and two larger ones.
@@ -1667,3 +1667,5 @@ MY_READ.push([72, ['mine-b39-4', 'mine-b39-5', 'mine-b39-6'], { author: 'تام�
 MY_READ.push([73, ['akt-special-2'], { notes: 'Larger edition' }]);
 // Batch 74: the second فتاة الياقة الزرقاء goes too, أشجار متحجرة is number 87, and the small 36 has the same front as the larger one.
 MY_READ.push([74, ['mine-amr-bluecollar2'], { letgo: true }], [74, ['gr-13164112'], { volume: '87' }], [74, ['mine-b40-36small'], { cover: 'assets/covers/akt-special-2.webp', tint: '#5d5d60' }]);
+// Batch 75: the ميريت يوتوبيا I have is the white cover, so that edition is off the buy list.
+MY_READ.push([75, ['mine-b39-21'], { cover: 'assets/covers/buy-109.webp', tint: '#b0ab9b' }], [75, ['buy-109'], null]);
