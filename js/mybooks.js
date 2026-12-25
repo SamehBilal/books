@@ -1675,3 +1675,5 @@ MY_READ.push([74, ['mine-amr-bluecollar2'], { letgo: true }], [74, ['gr-13164112
 MY_READ.push([75, ['mine-b39-21'], { cover: 'assets/covers/buy-109.webp', tint: '#b0ab9b' }], [75, ['buy-109'], null]);
 // Batch 76: the cover of مولوتوف 8.
 MY_READ.push([76, ['akt-molotov-8'], { cover: 'assets/covers/akt-molotov-8.webp', tint: '#a68932' }]);
+// Batch 77: رجال في الشمس, on Goodreads to read, goes to To buy in the منشورات الرمال edition, like my أرض البرتقال الحزين.
+MY_READ.push([77, ['gr-4653511'], { own: 'no', buy: true, level: '', publisher: 'منشورات الرمال', year: '', wantEdition: 'منشورات الرمال', cover: 'assets/covers/gr-4653511-rimal.webp', tint: '#5e6f6f' }]);

@@ -337,3 +337,15 @@ TO_BUY.push(...[
   id, title, author, translator, tint, series, pages, isbn, price, level, topic, top: level === 'must', publisher: 'روايات مصرية', shop: 'روايات مصرية', wantEdition: series === 'روايات عالمية' ? 'روايات مصرية، روايات عالمية' : '',
   links: [{ name: 'روايات مصرية', url: 'https://rewayatmasreya.com/products/' + slug }], language: 'Arabic', own: 'no', buy: true, cover: `assets/covers/${id}.webp`, batch: 12,
 })));
+// Batch 13: الطيب صالح's collected novels and stories, the edition with his portrait on the cover.
+TO_BUY.push(...[
+  ['buy-221', 'الأعمال الكاملة: الروايات والقصص', 'الطيب صالح', '#9a804b', 'رواية'],
+].map(([id, title, author, tint, topic]) => ({
+  id, title, author, tint, topic, language: 'Arabic', own: 'no', buy: true, level: '', cover: `assets/covers/${id}.webp`, batch: 13,
+})));
+// Batch 14: the Arabic A Thousand Splendid Suns, beside the English one I have (js/mybooks.js batch 47), from the publisher of my عداء الطائرة الورقية.
+TO_BUY.push(...[
+  ['buy-222', 'ألف شمس ساطعة', 'خالد حسيني', 'إيهاب عبد الحميد', '#d8b87b', 'دار جامعة حمد بن خليفة', 'رواية'],
+].map(([id, title, author, translator, tint, publisher, topic]) => ({
+  id, title, author, translator, tint, publisher, topic, language: 'Arabic', own: 'no', buy: true, level: '', cover: `assets/covers/${id}.webp`, batch: 14,
+})));
