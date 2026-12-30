@@ -349,3 +349,10 @@ TO_BUY.push(...[
 ].map(([id, title, author, translator, tint, publisher, topic]) => ({
   id, title, author, translator, tint, publisher, topic, language: 'Arabic', own: 'no', buy: true, level: '', cover: `assets/covers/${id}.webp`, batch: 14,
 })));
+// Batch 15: Faulkner's Mosquitoes in Arabic, and the third المغامر, beside the two I have (its cover and date weren't found).
+TO_BUY.push(...[
+  ['buy-223', 'البعوض', 'وليم فوكنر', 'جمال الدين الرمادي', '#8e7914', '', '', 'أقلام عربية', 'رواية'],
+  ['buy-mughamer-3', 'المغامر', 'باسم صلاح الدين', '', '', 'المغامر', '3', 'المؤسسة العربية الحديثة', 'كوميكس'],
+].map(([id, title, author, translator, tint, series, volume, publisher, topic]) => ({
+  id, title, author, translator, tint, series, volume, publisher, topic, language: 'Arabic', own: 'no', buy: true, level: '', cover: tint && `assets/covers/${id}.webp`, batch: 15,
+})));

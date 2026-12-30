@@ -1160,6 +1160,8 @@ for (const [batch, list] of [[2, [
   ['mine-b42-sticker-animals', 'My Sticker Book of Animals', '', '', 'Vishv Books', '', '', 'أطفال', '#7b527c', 'Ready to Learn', '', '', { language: 'English' }],
 ]], [43, [
   ['mine-b43-dinosaurs', 'ألعابي الممتعة: الديناصورات', '', '', '', '2025', '', 'أطفال', '#9ead51', 'ألعابي الممتعة', '', '', { pages: '48', notes: 'من 5 سنوات' }],
+]], [44, [
+  ['mine-b44-raffa', 'رفة جناح: مختارات شعرية', 'ماريان ناكيتش', 'عبد الوهاب الشيخ', 'الهيئة العامة لقصور الثقافة', '', '', 'شعر', '#998c8a', 'آفاق عالمية', '96'],
 ]]]) MY_BOOKS.push(...list.map(([id, title, author, translator, publisher, year, isbn, topic, tint = '', series = '', volume = '', read = '', extra = {}]) => ({
   id, title, author, translator, publisher, year, isbn, topic, tint, series, volume, read, language: 'العربية', own: 'yes', batch, cover: tint && `assets/covers/${id}.webp`, ...extra,
 })));
